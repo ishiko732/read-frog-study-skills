@@ -1,0 +1,110 @@
+# Read Frog Study Skills
+
+**English** | [简体中文](./docs/README.zh-CN.md)
+
+Agent skills and a multi-host plugin for **course planning**, **Socratic study sessions**, **atomic flashcards**, and **FSRS-aware weak-point review**, powered by [Read Frog MCP](https://readfrog.app/mcp). Works with Claude Code, OpenAI Codex, Google Antigravity, and any agent that loads open-standard `SKILL.md` skills.
+
+Understanding happens in your agent workspace. Long-term scheduling stays in Read Frog's FSRS-7 engine.
+
+| Skill | Use when | Does |
+| :- | :- | :- |
+| [`study-plan`](./skills/study-plan/SKILL.md) | "I want to learn linear algebra", a syllabus or PDFs, an exam deadline | Discovery, 20–30% buffer feasibility check, P0/P1/P2 triage, Read Frog notebase + card template setup (with UI preview), `course.toml`, no-skip reminders |
+| [`study-session`](./skills/study-session/SKILL.md) | Starting or resuming `current_lesson`, or capturing post-class notes | One question per turn, 4-level hints, adaptive pacing, anti-cheat interactive HTML, honest `mistakes/` logging, atomic flashcards |
+| [`study-review`](./skills/study-review/SKILL.md) | After a lesson, next day, end of unit, before an exam | Read-only Read Frog diagnostics + `mistakes/`, isomorphic drills, minimal card fixes. **Never grades cards for you** |
+
+## Installation
+
+The repository is private: your Git credentials need access to `ishiko732/read-frog-study-skills`.
+
+**skills.sh CLI** (skills only; connect the MCP server yourself, see below):
+
+```bash
+npx skills add ishiko732/read-frog-study-skills
+```
+
+**Claude Code** (skills + MCP):
+
+```text
+/plugin marketplace add ishiko732/read-frog-study-skills
+/plugin install read-frog-study-skills@read-frog-study-skills
+```
+
+**OpenAI Codex** (skills + MCP):
+
+```bash
+codex plugin marketplace add ishiko732/read-frog-study-skills
+codex plugin add read-frog-study-skills@read-frog-study-skills
+```
+
+**Google Antigravity** (skills + MCP from [`mcp_config.json`](./mcp_config.json)):
+
+```bash
+git clone https://github.com/ishiko732/read-frog-study-skills.git
+agy plugin install ./read-frog-study-skills
+```
+
+Manual MCP entry for other clients: `https://api.readfrog.app/api/mcp` over Streamable HTTP. Antigravity's `mcp_config.json` uses `{ "mcpServers": { "read-frog": { "serverUrl": "https://api.readfrog.app/api/mcp" } } }`.
+
+## Read Frog MCP Setup
+
+OAuth 2.1, no API keys. The first tool call opens Read Frog's consent screen, which has five groups: `account`, `notebases`, `notes`, `card_templates`, `study`. Manage grants at [readfrog.app/mcp](https://readfrog.app/mcp).
+
+Recommended grant:
+
+- **Read** `notebases`, `notes`, `card_templates`, `study`. `list_cards` / `get_card` need both `notes:read` and `study:read`.
+- **Write** `notes` for flashcards; `notebases` and `card_templates` during setup.
+- **Optional**: `study:write` only to change daily limits (`update_study_settings`) or put a log notebase to sleep (`set_notebase_sleep`), both after your confirmation. Ratings are never written: the skills never call `record_review`. `account` only if you want `whoami`.
+
+Free accounts get 10 MCP tool calls per day (Pro 50); the skills keep calls to a minimum.
+
+## Course Workspace
+
+```text
+my-study-hub/
+├── profile.md            # learner profile (the current conversation wins on conflict)
+├── SOUL.md               # optional tutor persona (default: gentle companion)
+└── linear-algebra/
+    ├── course.toml       # syllabus, current_lesson, providers, Read Frog field IDs
+    ├── materials/        # textbooks, slides, papers, past exams
+    ├── notes/            # lesson recaps + readfrog-pending.md (cards awaiting sync)
+    ├── mistakes/         # active / resolved weak points
+    └── interactives/     # self-contained HTML widgets (<lesson>-<topic>.html)
+```
+
+A single-course folder puts the same files at its root.
+
+## Guardrails
+
+- **Thin skills**: each `SKILL.md` stays under 200 lines; details load on demand from `references/`. Each skill works when installed alone.
+- **Persona**: follows your `SOUL.md`, otherwise a [warm, patient default](./skills/study-session/references/tutor-persona.md) that affirms sound reasoning first and never mistakes ASCII math or typing friction for confusion.
+- **No snowballing**: reminders always resume `current_lesson` (or its `checkpoint`) and never skip ahead on their own.
+- **Anti-cheat practice**: exploratory widgets react locally; practice widgets never embed answers or grading, and learners send responses back to the agent.
+- **Atomic cards & golden template**: a 7-column schema with a standalone `Source` column, a responsive HTML+Liquid template (a `Rubric: ` / `判分要点：` self-grading box, `<details>`, `--rf-*` theme tokens, 44px tap targets), and `\(...\)` / `\[...\]` math.
+- **Clean FSRS data**: review data is read-only; ratings happen only in Read Frog. Deleting notes or templates, changing cloze numbers, and suspend, bury, sleep, or settings changes all require your confirmation.
+- **Git**: course files are staged with `git add`; nothing is pushed without your permission.
+
+## Repository Layout
+
+```text
+read-frog-study-skills/
+├── skills/                       # single source of truth
+│   ├── study-plan/      (SKILL.md + references/: course-toml-schema, readfrog-notebase-setup, schedule-providers)
+│   ├── study-session/   (SKILL.md + references/: flashcard-guide, interactive-visuals, storage-providers, tutor-persona)
+│   └── study-review/    (SKILL.md)
+├── .claude-plugin/               # Claude Code plugin + marketplace
+├── .codex-plugin/                # Codex plugin
+├── .antigravity-plugin/          # Antigravity plugin
+├── read-frog.mcp.json            # MCP server for Claude Code and Codex
+├── mcp_config.json               # MCP server for Antigravity
+├── skills.sh.json                # skills.sh grouping
+├── .github/                      # CI validation (scripts/validate.mjs)
+├── docs/README.zh-CN.md
+├── LICENSE                       # Apache-2.0
+└── NOTICE
+```
+
+Validate locally: `npm i --no-save yaml@2.6.1 && node .github/scripts/validate.mjs`.
+
+## License
+
+[Apache License 2.0](./LICENSE). Copyright 2026 ishiko.

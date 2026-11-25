@@ -1,0 +1,39 @@
+{
+  "name": "read-frog-study-skills",
+  "version": "0.1.0",
+  "description": "Plan courses, run adaptive Socratic study sessions, capture atomic flashcards, and run FSRS-aware targeted reviews with Read Frog MCP.",
+  "author": {
+    "name": "ishiko",
+    "url": "https://github.com/ishiko732"
+  },
+  "homepage": "https://readfrog.app/mcp",
+  "repository": "https://github.com/ishiko732/read-frog-study-skills.git",
+  "license": "Apache-2.0",
+  "keywords": [
+    "read-frog",
+    "study",
+    "flashcards",
+    "fsrs",
+    "spaced-repetition",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./read-frog.mcp.json",
+  "interface": {
+    "displayName": "Read Frog Study Skills",
+    "shortDescription": "Course planning, interactive tutoring, and FSRS-backed spaced repetition",
+    "developerName": "ishiko",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://readfrog.app/mcp",
+    "privacyPolicyURL": "https://readfrog.app/privacy-policy",
+    "defaultPrompt": [
+      "I want to learn linear algebra before my exam next month—help me plan the course.",
+      "Start or continue my current lesson in course.toml.",
+      "Run a targeted review on my high-lapse Read Frog cards and active mistakes."
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node / tooling
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+
+# Editor / agent local state
+.orca/
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

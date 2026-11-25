@@ -1,0 +1,160 @@
+# Read Frog Notebase & Golden Template Setup
+
+Payload shapes below match the Read Frog MCP server. Do not invent tools or fields.
+
+## 1. Contracts
+
+- **Field IDs, never names**: note cells and template layouts reference field IDs (UUIDs).
+- **Field types**: `string`, `number`, `boolean`, `date`, `select`, `clozeText`. A field's type never changes; `update_notebase_field` only renames it or edits its options.
+- **Primary field**: the first entry of `create_notebase`'s `options.initialColumns`. There is no `isPrimary` input. Calling `create_notebase` without `initialColumns` adds a primary `Text` column you do not want.
+- **Optimistic writes**: `update_notes`, `update_notebase_field`, and `update_card_template` require `expectedUpdatedAt` (from `get_note` / `list_notes`, `get_notebase_schema`, `get_card_template`).
+- **Default templates**: while a notebase has no template, Read Frog may add one when column names fit a built-in shape. Every template generates its own card per note, so update an existing template instead of adding a second one.
+- **Pagination**: list tools return `{ items, hasMore }`; `limit` defaults to 20, max 100.
+- **Call budget**: Free accounts get 10 tool calls per day, Pro 50. Plan calls; the new-notebase flow takes about 6.
+- **Scopes**: setup needs `notebases:write` and `card_templates:write`. `update_study_settings` and `set_notebase_sleep` need `study:write`. `whoami` needs account access.
+
+## 2. Existing Notebase
+
+1. Read `get_notebase_schema` (`id`), `list_card_templates` (`notebaseId`), and `get_card_template` for the current layout.
+2. Show the columns and current card face, and map available columns onto `[readfrog.field_map]` roles (omit roles with no column).
+3. Propose fixes in the same message: a `Source` column if missing (`create_notebase_field`, `config: { "type": "string" }`), and the golden template (§4) if no template fits.
+4. Bind and apply only after the user confirms.
+
+## 3. New Notebase (7 Columns)
+
+| Role (`field_map`) | EN | ZH-CN | Content |
+| :- | :- | :- | :- |
+| `concept` (primary, first) | Concept | 知识点 | Atomic concept title, e.g. `24-02a Modus Tollens` |
+| `question` | Question | 问题 | Specific, unambiguous prompt |
+| `answer` | Answer | 答案 | One fact, formula, or conclusion |
+| `explanation` | Explanation | 讲解 | One `Rubric: ` / `判分要点：` line, then reasoning lines |
+| `example` | Example | 例子 | Worked example or counterexample |
+| `lesson` | Lesson | 课次 | Lesson label, e.g. `24｜Derived Rules` |
+| `source` | Source | 来源 | Standalone citation: book + chapter/page, URL, paper section, or note path |
+
+All seven are `string` fields. For fill-in-the-blank courses, add a `clozeText` column and a separate cloze template (see `get_card_template_guide`).
+
+Sequence, after the user confirms the table and UI preview (§5):
+
+1. `get_card_template_guide` (once per session).
+2. `create_notebase`, all columns in one call, Concept first. Generate a fresh UUID for each `id`; those UUIDs are the field IDs:
+   ```json
+   { "name": "Linear Algebra", "options": { "initialColumns": [
+     { "id": "<uuid-1>", "name": "Concept", "config": { "type": "string" } },
+     { "id": "<uuid-2>", "name": "Question", "config": { "type": "string" } },
+     { "id": "<uuid-3>", "name": "Answer", "config": { "type": "string" } },
+     { "id": "<uuid-4>", "name": "Explanation", "config": { "type": "string" } },
+     { "id": "<uuid-5>", "name": "Example", "config": { "type": "string" } },
+     { "id": "<uuid-6>", "name": "Lesson", "config": { "type": "string" } },
+     { "id": "<uuid-7>", "name": "Source", "config": { "type": "string" } }
+   ] } }
+   ```
+3. `list_card_templates`. If a default template appeared, change it with `update_card_template` in step 5 instead of creating a new one.
+4. `preview_card_template` (`notebaseId`, `config`). This is a lint check, not a UI: it returns both faces as plain text, rendered on the first note (empty on a new notebase), plus `problems`. Fix the layout until `problems` is empty.
+5. `create_card_template` (`notebaseId`, `name`, `config`), then write `notebase_id`, `template_ids`, and `field_map` into `course.toml`.
+
+## 4. Golden Card Template
+
+Config: `{ "type": "basic", "front": { "layout": "<front>" }, "back": { "layout": "<back>" } }`. Replace `<*_field_id>` with real IDs. Localize the visible labels (`Core Answer` / `核心答案`, `Passing Criteria` / `判分要点`, `Explanation · Why` / `讲解 · 为什么`, `Example` / `例子`, `Concept & Source` / `知识点与来源`). The rubric check matches `"Rubric: "` (`slice: 0, 8`) and `"判分要点："` (`slice: 0, 5`).
+
+Front:
+
+```html
+<style>.study-card{max-width:720px;margin:auto;text-align:left;line-height:1.65;overflow-wrap:anywhere}.study-meta{font-size:12px;color:var(--rf-muted-foreground);margin-bottom:12px}.study-question{font-size:21px;line-height:1.6;white-space:pre-wrap}@media(max-width:600px){.study-meta{margin-bottom:6px}.study-question{font-size:18px;line-height:1.55}}</style><div class="study-card"><div class="study-meta">{{ ["<lesson_field_id>"] }}</div><div class="study-question">{{ ["<question_field_id>"] | math }}</div></div>
+```
+
+Back: `--rf-*` theme tokens, `| math` rendering, an accented rubric box for self-grading, `<details>` for the rest, and 44px tap targets on mobile:
+
+```html
+<style>
+.study-card{max-width:640px;margin:auto;text-align:left;color:var(--rf-popover-foreground);line-height:1.8;overflow-wrap:anywhere}
+.study-label{margin-bottom:8px;font-size:12px;color:var(--rf-muted-foreground)}
+.study-answer{margin:0;font-size:21px;font-weight:650;line-height:1.7;white-space:pre-wrap;text-decoration:none}
+.study-check{margin-top:20px;padding:12px 16px;border-left:3px solid var(--rf-accent);border-radius:6px;background:var(--rf-muted);font-size:15px}
+.study-check p{margin:0}
+.study-card details{margin-top:16px;border-top:1px solid var(--rf-border);padding-top:14px;font-size:15px}
+.study-card summary{cursor:pointer;font-weight:600}
+.study-card summary:focus-visible{outline:2px solid var(--rf-ring);outline-offset:4px;border-radius:4px}
+.study-card ul{margin:12px 0 0;padding-left:22px}
+.study-card li+li{margin-top:10px}
+.study-example{margin-top:12px;padding:12px 16px;background:var(--rf-muted);border-radius:8px;white-space:pre-wrap}
+.study-source{margin:12px 0 0;font-size:13px;color:var(--rf-muted-foreground);white-space:pre-wrap}
+@media(max-width:600px){.study-card{line-height:1.65}.study-label{margin-bottom:4px}.study-answer{font-size:18px;line-height:1.6}.study-check{margin-top:12px;padding:10px 12px}.study-card details{margin-top:8px;padding-top:0}.study-card summary{min-height:44px;box-sizing:border-box;padding:10px 0;line-height:24px}.study-card ul{margin-top:4px}.study-example{margin-top:4px;padding:10px 12px}}
+</style>
+<div class="study-card">
+  <div class="study-label">Core Answer</div>
+  <p class="study-answer">{{ ["<answer_field_id>"] | math }}</p>
+  {% assign explanation = ["<explanation_field_id>"] | lines %}
+  {% assign detail_count = 0 %}
+  {% for line in explanation %}
+    {% assign prefix_en = line | slice: 0, 8 %}
+    {% assign prefix_zh = line | slice: 0, 5 %}
+    {% if prefix_en == "Rubric: " %}
+      <div class="study-check">
+        <div class="study-label">Passing Criteria</div>
+        <p>{{ line | remove_first: "Rubric: " | math }}</p>
+      </div>
+    {% elsif prefix_zh == "判分要点：" %}
+      <div class="study-check">
+        <div class="study-label">判分要点</div>
+        <p>{{ line | remove_first: "判分要点：" | math }}</p>
+      </div>
+    {% else %}
+      {% assign detail_count = detail_count | plus: 1 %}
+    {% endif %}
+  {% endfor %}
+  {% if detail_count > 0 %}
+    <details>
+      <summary>Explanation · Why</summary>
+      <ul>
+        {% for line in explanation %}
+          {% assign prefix_en = line | slice: 0, 8 %}
+          {% assign prefix_zh = line | slice: 0, 5 %}
+          {% unless prefix_en == "Rubric: " or prefix_zh == "判分要点：" %}
+            <li>{{ line | math }}</li>
+          {% endunless %}
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+  {% if ["<example_field_id>"] != blank %}
+    <details>
+      <summary>Example</summary>
+      <div class="study-example">{{ ["<example_field_id>"] | math }}</div>
+    </details>
+  {% endif %}
+  {% if ["<concept_field_id>"] != blank or ["<source_field_id>"] != blank %}
+    <details>
+      <summary>Concept & Source</summary>
+      {% if ["<concept_field_id>"] != blank %}
+        <p class="study-source">{{ ["<concept_field_id>"] | math }}</p>
+      {% endif %}
+      {% if ["<source_field_id>"] != blank %}
+        <p class="study-source">{{ ["<source_field_id>"] | math }}</p>
+      {% endif %}
+    </details>
+  {% endif %}
+</div>
+```
+
+If the user wants faces editable without code on Read Frog Web, use a columns face instead (`{ "columns": [...], "style": "headline" | "list" | "compact" }`).
+
+## 5. UI Preview for the User
+
+`preview_card_template` cannot show the UI. To show it, render the golden layout yourself with sample values for one realistic card. Define fallback values for the `--rf-*` tokens, which only exist inside Read Frog. Show Front and Back:
+
+- Orca: write the HTML to `$ORCA_CHAT_SCRATCH_DIR` and emit `::orca-visual{file="..." title="..."}`.
+- Claude / Codex: an HTML artifact or browser preview.
+- CLI: a Markdown Front/Back mockup.
+
+## 6. Destructive Operations
+
+State the exact blast radius and get explicit approval first:
+
+| Call | Removes |
+| :- | :- |
+| `delete_notebase` | Fields, notes, templates, cards, and review history |
+| `delete_card_template` | That template's cards and their review history (notes stay) |
+| `delete_notes` | The notes, their cards, and review history |
+| `delete_notebase_field` | That field's values in every note (no cards or history). Primary fields and fields a template references cannot be deleted |
+| Removing a `{{cN::…}}` group via `update_notes` | That cloze card and its review history |

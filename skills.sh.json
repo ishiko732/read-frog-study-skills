@@ -1,0 +1,15 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Course Study Workflow",
+      "description": "End-to-end course planning, adaptive interactive sessions, atomic flashcard capture, and FSRS-aware review backed by Read Frog MCP.",
+      "skills": [
+        "study-plan",
+        "study-session",
+        "study-review"
+      ]
+    }
+  ]
+}

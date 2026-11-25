@@ -1,0 +1,36 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "read-frog-study-skills",
+  "owner": {
+    "name": "ishiko",
+    "url": "https://github.com/ishiko732"
+  },
+  "metadata": {
+    "description": "Read Frog study skills and MCP workflow plugin for Claude Code",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "read-frog-study-skills",
+      "description": "Plan courses, run adaptive Socratic study sessions, capture atomic flashcards, and consolidate weak points with Read Frog MCP.",
+      "version": "0.1.0",
+      "author": {
+        "name": "ishiko",
+        "url": "https://github.com/ishiko732"
+      },
+      "homepage": "https://readfrog.app/mcp",
+      "repository": "https://github.com/ishiko732/read-frog-study-skills.git",
+      "license": "Apache-2.0",
+      "category": "productivity",
+      "tags": [
+        "read-frog",
+        "study",
+        "flashcards",
+        "fsrs",
+        "spaced-repetition",
+        "mcp"
+      ],
+      "source": "./"
+    }
+  ]
+}

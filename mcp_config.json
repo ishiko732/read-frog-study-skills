@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "read-frog": {
+      "serverUrl": "https://api.readfrog.app/api/mcp"
+    }
+  }
+}
