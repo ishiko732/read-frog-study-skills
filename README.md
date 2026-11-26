@@ -1,6 +1,6 @@
 # Read Frog Study Skills
 
-**English** | [简体中文](./docs/README.zh-CN.md)
+[![English][english-shield]](./README.md) [![简体中文][chinese-shield]](./docs/README.zh-CN.md) [![繁體中文][traditional-chinese-shield]](./docs/README.zh-TW.md) [![日本語][japanese-shield]](./docs/README.ja.md) [![한국어][korean-shield]](./docs/README.ko.md)
 
 Agent skills and a multi-host plugin for **course planning**, **Socratic study sessions**, **atomic flashcards**, and **FSRS-aware weak-point review**, powered by [Read Frog MCP](https://readfrog.app/mcp). Works with Claude Code, OpenAI Codex, Google Antigravity, and any agent that loads open-standard `SKILL.md` skills.
 
@@ -97,14 +97,20 @@ read-frog-study-skills/
 ├── read-frog.mcp.json            # MCP server for Claude Code and Codex
 ├── mcp_config.json               # MCP server for Antigravity
 ├── skills.sh.json                # skills.sh grouping
-├── .github/                      # CI validation (scripts/validate.mjs)
-├── docs/README.zh-CN.md
+├── .github/                      # CI validation (scripts/validate.ts)
+├── docs/                         # README.zh-CN.md, README.zh-TW.md, README.ja.md, README.ko.md
 ├── LICENSE                       # Apache-2.0
 └── NOTICE
 ```
 
-Validate locally: `npm i --no-save yaml@2.6.1 && node .github/scripts/validate.mjs`.
+Validate locally: `mkdir -p /tmp/validate-deps && pnpm add --dir /tmp/validate-deps yaml@2.6.1 && NODE_PATH=/tmp/validate-deps/node_modules node .github/scripts/validate.ts`.
 
 ## License
 
 [Apache License 2.0](./LICENSE). Copyright 2026 ishiko.
+
+[english-shield]: https://img.shields.io/badge/English-gray?style=flat-square
+[chinese-shield]: https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-gray?style=flat-square
+[traditional-chinese-shield]: https://img.shields.io/badge/%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-gray?style=flat-square
+[japanese-shield]: https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-gray?style=flat-square
+[korean-shield]: https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-gray?style=flat-square

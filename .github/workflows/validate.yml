@@ -16,12 +16,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26"
 
       - name: Install YAML parser
-        run: npm install --no-save --no-package-lock --no-audit --no-fund yaml@2.6.1
+        run: mkdir -p /tmp/validate-deps && pnpm add --dir /tmp/validate-deps yaml@2.6.1
 
       - name: Validate repository
-        run: node .github/scripts/validate.mjs
+        env:
+          NODE_PATH: /tmp/validate-deps/node_modules
+        run: node .github/scripts/validate.ts

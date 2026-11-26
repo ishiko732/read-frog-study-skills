@@ -1,6 +1,6 @@
 # Read Frog Study Skills（课程学习技能包）
 
-[English](../README.md) | **简体中文**
+[![English][english-shield]](../README.md) [![简体中文][chinese-shield]](./README.zh-CN.md) [![繁體中文][traditional-chinese-shield]](./README.zh-TW.md) [![日本語][japanese-shield]](./README.ja.md) [![한국어][korean-shield]](./README.ko.md)
 
 一套基于 [Read Frog MCP](https://readfrog.app/mcp) 的 Agent 技能与多端插件，覆盖**课程规划**、**苏格拉底式学习**、**原子闪卡**和**基于 FSRS 的薄弱点复习**。支持 Claude Code、OpenAI Codex、Google Antigravity，以及所有能加载开放标准 `SKILL.md` 的 Agent。
 
@@ -97,14 +97,20 @@ read-frog-study-skills/
 ├── read-frog.mcp.json            # Claude Code 与 Codex 的 MCP 配置
 ├── mcp_config.json               # Antigravity 的 MCP 配置
 ├── skills.sh.json                # skills.sh 分组
-├── .github/                      # CI 校验（scripts/validate.mjs）
-├── docs/README.zh-CN.md
+├── .github/                      # CI 校验（scripts/validate.ts）
+├── docs/                         # README.zh-CN.md、README.zh-TW.md、README.ja.md、README.ko.md
 ├── LICENSE                       # Apache-2.0
 └── NOTICE
 ```
 
-本地校验：`npm i --no-save yaml@2.6.1 && node .github/scripts/validate.mjs`。
+本地校验：`mkdir -p /tmp/validate-deps && pnpm add --dir /tmp/validate-deps yaml@2.6.1 && NODE_PATH=/tmp/validate-deps/node_modules node .github/scripts/validate.ts`。
 
 ## 开源协议
 
 [Apache License 2.0](../LICENSE)。Copyright 2026 ishiko。
+
+[english-shield]: https://img.shields.io/badge/English-gray?style=flat-square
+[chinese-shield]: https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-gray?style=flat-square
+[traditional-chinese-shield]: https://img.shields.io/badge/%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-gray?style=flat-square
+[japanese-shield]: https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-gray?style=flat-square
+[korean-shield]: https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-gray?style=flat-square
