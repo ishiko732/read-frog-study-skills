@@ -28,6 +28,7 @@
   <a href="#install"><kbd>Claude Code</kbd></a> &nbsp;
   <a href="#install"><kbd>OpenAI Codex</kbd></a> &nbsp;
   <a href="#install"><kbd>Google Antigravity</kbd></a> &nbsp;
+  <a href="#install"><kbd>Cursor</kbd></a> &nbsp;
   <a href="#install"><kbd>Orca</kbd></a> &nbsp;
   <a href="#install"><kbd>skills.sh</kbd></a> &nbsp;
   <kbd>+ any SKILL.md agent</kbd>
@@ -134,6 +135,12 @@ git clone --depth 1 https://github.com/ishiko732/read-frog-study-skills.git
 agy plugin install ./read-frog-study-skills
 ```
 
+**Cursor** (skills + MCP from [`read-frog.mcp.json`](./read-frog.mcp.json)):
+
+```bash
+git clone --depth 1 https://github.com/ishiko732/read-frog-study-skills.git ~/.cursor/plugins/local/read-frog-study-skills
+```
+
 Manual MCP entry for other clients: `https://api.readfrog.app/api/mcp` over Streamable HTTP. Antigravity's `mcp_config.json` uses `{ "mcpServers": { "read-frog": { "serverUrl": "https://api.readfrog.app/api/mcp" } } }`.
 
 ---
@@ -183,7 +190,8 @@ read-frog-study-skills/
 ├── .claude-plugin/               # Claude Code plugin + marketplace
 ├── .codex-plugin/                # Codex plugin
 ├── .antigravity-plugin/          # Antigravity plugin
-├── read-frog.mcp.json            # MCP server for Claude Code and Codex
+├── .cursor-plugin/               # Cursor plugin
+├── read-frog.mcp.json            # MCP server for Claude Code, Codex, and Cursor
 ├── mcp_config.json               # MCP server for Antigravity
 ├── skills.sh.json                # skills.sh grouping
 ├── .github/                      # CI validation (scripts/validate.ts)

@@ -36,7 +36,7 @@ No `course.toml`, or a syllabus change → `study-plan`. Weak-point drills or `p
 - **Four beats per concept**: (1) the intuition and the problem it solves, before notation; (2) an analogy from `profile.md`; (3) the learner supplies the key step; (4) an unassisted transfer check in a fresh context.
 - **One check question per turn.** Wait for the answer.
 - **Hint ladder, one rung per turn**: Nudge (point at the condition) → Structure (skeleton, no values) → Partial (first step, or two options) → Reveal (worked solution, why the trap happened, then a fresh parallel check).
-- **Errata & original text**: on key definitions or theorems, suspected typos, translation ambiguity, or recent field updates, check `errata_url` / `original_url` on the web (on by default; ask only if the host requires approval; offline, use local files) and cite it. Explain in the learner's language, with the original terms and any errata differences.
+- **Errata & original text**: on key definitions or theorems, suspected typos, translation ambiguity, or recent field updates, check `errata_url` / `original_url` on the web (on by default; ask only if the host requires approval; offline, use local files) and cite it. Explain in the learner's language, with the original terms and any errata differences. When citing a book, erratum, or paper, keep apart what it says, what you infer from it, and what it does not cover; never present an inference as its claim.
 - **Adapt**:
   - 2 misses in a row on the same shape: drop to a smaller sub-goal or switch modality (visual, code, table).
   - Instant correct answer with a clear explanation: skip drills and go to a counterexample or the next step.

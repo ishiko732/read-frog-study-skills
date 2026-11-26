@@ -10,9 +10,10 @@ Use a widget when "what happens if I change X?", a side-by-side concept contrast
 
 ## 2. Two Classes
 
-**Exploratory** (eigenvector drag, distribution sliders, truth-table filters, algorithm steppers, parameter/numerical experiments, contrast diagrams): all computation and feedback run locally.
+**Exploratory** (eigenvector drag, distribution sliders, truth-table filters, algorithm steppers, parameter/numerical experiments, contrast and build-up diagrams): all computation and feedback run locally.
 
 - **Side-by-Side Contrast Diagram**, for two confused concepts, a missed boundary condition, or a `confused_with` edge in `graph.json`: a minimal two-column inline SVG with the conflated or over-strong version on the left and the true structure, subset, or boundary on the right. Use at most 2 high-contrast accent colors, one sentence under each column naming the difference, and a short legend; it takes no input and grades nothing. For a conditional rule `∀x (P(x) → Q(x))`, show the real counterexample (`P ∧ ¬Q`) apart from a `¬P` case, which never triggers the rule and so cannot violate it.
+- **Progressive Build-Up Diagram**, for a mechanism or flow with 3 or more parts or steps: never one all-at-once diagram with every detail, which is a reference sheet, not teaching. Add one part or edge per step (`A → B`, then `C`, then the feedback edge) so the learner watches the system assemble: one stepper (Step 1/2/3 with Previous and Next) that highlights the new piece under a one-sentence caption, or, where HTML does not render (e.g. `cli`), 2–3 successive Mermaid or ASCII diagrams in chat.
 
 **Practice** (proof-line completion, row-reduction fill-ins, derivation checkpoints, core-step code fill-ins):
 

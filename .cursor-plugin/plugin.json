@@ -1,0 +1,31 @@
+{
+  "name": "read-frog-study-skills",
+  "displayName": "Read Frog Study Skills",
+  "version": "0.1.0",
+  "description": "Structured course planning, interactive adaptive study sessions, atomic flashcard capture, and FSRS-aware spaced-repetition review powered by Read Frog MCP.",
+  "author": {
+    "name": "ishiko"
+  },
+  "homepage": "https://readfrog.app/mcp",
+  "repository": "https://github.com/ishiko732/read-frog-study-skills.git",
+  "license": "Apache-2.0",
+  "logo": "assets/icon.png",
+  "keywords": [
+    "read-frog",
+    "study",
+    "flashcards",
+    "fsrs",
+    "spaced-repetition",
+    "mcp",
+    "agent-skills"
+  ],
+  "category": "productivity",
+  "tags": [
+    "study",
+    "flashcards",
+    "spaced-repetition",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./read-frog.mcp.json"
+}

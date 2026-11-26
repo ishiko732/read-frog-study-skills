@@ -28,6 +28,7 @@
   <a href="#安装"><kbd>Claude Code</kbd></a> &nbsp;
   <a href="#安装"><kbd>OpenAI Codex</kbd></a> &nbsp;
   <a href="#安装"><kbd>Google Antigravity</kbd></a> &nbsp;
+  <a href="#安装"><kbd>Cursor</kbd></a> &nbsp;
   <a href="#安装"><kbd>Orca</kbd></a> &nbsp;
   <a href="#安装"><kbd>skills.sh</kbd></a> &nbsp;
   <kbd>+ any SKILL.md agent</kbd>
@@ -134,6 +135,12 @@ git clone --depth 1 https://github.com/ishiko732/read-frog-study-skills.git
 agy plugin install ./read-frog-study-skills
 ```
 
+**Cursor**（技能 + MCP，MCP 配置来自 [`read-frog.mcp.json`](../read-frog.mcp.json)）：
+
+```bash
+git clone --depth 1 https://github.com/ishiko732/read-frog-study-skills.git ~/.cursor/plugins/local/read-frog-study-skills
+```
+
 其他客户端手动添加 MCP：地址为 `https://api.readfrog.app/api/mcp`（Streamable HTTP）。在 Antigravity 的 `mcp_config.json` 中写作 `{ "mcpServers": { "read-frog": { "serverUrl": "https://api.readfrog.app/api/mcp" } } }`。
 
 ---
@@ -183,7 +190,8 @@ read-frog-study-skills/
 ├── .claude-plugin/               # Claude Code 插件与 Marketplace
 ├── .codex-plugin/                # Codex 插件
 ├── .antigravity-plugin/          # Antigravity 插件
-├── read-frog.mcp.json            # Claude Code 与 Codex 的 MCP 配置
+├── .cursor-plugin/               # Cursor 插件
+├── read-frog.mcp.json            # Claude Code、Codex 与 Cursor 的 MCP 配置
 ├── mcp_config.json               # Antigravity 的 MCP 配置
 ├── skills.sh.json                # skills.sh 分组
 ├── .github/                      # CI 校验（scripts/validate.ts）

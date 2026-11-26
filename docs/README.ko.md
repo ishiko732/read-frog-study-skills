@@ -28,6 +28,7 @@
   <a href="#설치"><kbd>Claude Code</kbd></a> &nbsp;
   <a href="#설치"><kbd>OpenAI Codex</kbd></a> &nbsp;
   <a href="#설치"><kbd>Google Antigravity</kbd></a> &nbsp;
+  <a href="#설치"><kbd>Cursor</kbd></a> &nbsp;
   <a href="#설치"><kbd>Orca</kbd></a> &nbsp;
   <a href="#설치"><kbd>skills.sh</kbd></a> &nbsp;
   <kbd>+ any SKILL.md agent</kbd>
@@ -134,6 +135,12 @@ git clone --depth 1 https://github.com/ishiko732/read-frog-study-skills.git
 agy plugin install ./read-frog-study-skills
 ```
 
+**Cursor** (스킬 + [`read-frog.mcp.json`](../read-frog.mcp.json) 기반 MCP):
+
+```bash
+git clone --depth 1 https://github.com/ishiko732/read-frog-study-skills.git ~/.cursor/plugins/local/read-frog-study-skills
+```
+
 기타 클라이언트에서 수동으로 MCP를 추가할 때는 `https://api.readfrog.app/api/mcp`(Streamable HTTP)를 사용하세요. Antigravity의 `mcp_config.json`에는 `{ "mcpServers": { "read-frog": { "serverUrl": "https://api.readfrog.app/api/mcp" } } }` 형식으로 작성합니다.
 
 ---
@@ -183,7 +190,8 @@ read-frog-study-skills/
 ├── .claude-plugin/               # Claude Code 플러그인 + Marketplace
 ├── .codex-plugin/                # Codex 플러그인
 ├── .antigravity-plugin/          # Antigravity 플러그인
-├── read-frog.mcp.json            # Claude Code 및 Codex용 MCP 설정
+├── .cursor-plugin/               # Cursor 플러그인
+├── read-frog.mcp.json            # Claude Code, Codex 및 Cursor용 MCP 설정
 ├── mcp_config.json               # Antigravity용 MCP 설정
 ├── skills.sh.json                # skills.sh 그룹 설정
 ├── .github/                      # CI 검증 (scripts/validate.ts)

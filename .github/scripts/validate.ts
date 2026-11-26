@@ -61,6 +61,13 @@ function walk(dir: string): string[] {
 
 const files: string[] = walk(root);
 
+const NAME = "read-frog-study-skills";
+const CLAUDE = ".claude-plugin/plugin.json";
+const MARKET = ".claude-plugin/marketplace.json";
+const CODEX = ".codex-plugin/plugin.json";
+const AGY = ".antigravity-plugin/plugin.json";
+const CURSOR = ".cursor-plugin/plugin.json";
+
 // 1. Required files.
 const required: readonly string[] = [
 	"LICENSE",
@@ -71,10 +78,11 @@ const required: readonly string[] = [
 	"docs/README.ja.md",
 	"docs/README.ko.md",
 	"skills.sh.json",
-	".claude-plugin/plugin.json",
-	".claude-plugin/marketplace.json",
-	".codex-plugin/plugin.json",
-	".antigravity-plugin/plugin.json",
+	CLAUDE,
+	MARKET,
+	CODEX,
+	AGY,
+	CURSOR,
 	"read-frog.mcp.json",
 	"mcp_config.json",
 ];
@@ -105,49 +113,122 @@ for (const f of files.filter((filePath) => /\.ya?ml$/.test(filePath))) {
 	parseYaml(fs.readFileSync(f, "utf8"), rel(f));
 }
 
-// 3. Manifest consistency and internal paths.
-const NAME = "read-frog-study-skills";
-const claude = asRecord(json[".claude-plugin/plugin.json"]);
-const market = asRecord(json[".claude-plugin/marketplace.json"]);
-const codex = asRecord(json[".codex-plugin/plugin.json"]);
-const agy = asRecord(json[".antigravity-plugin/plugin.json"]);
+// 3. Manifest consistency and internal paths. Errors name the file and field.
+const claude = asRecord(json[CLAUDE]);
+const market = asRecord(json[MARKET]);
+const codex = asRecord(json[CODEX]);
+const agy = asRecord(json[AGY]);
+const cursor = asRecord(json[CURSOR]);
 const marketPlugins = Array.isArray(market.plugins)
 	? market.plugins.filter(isRecord)
 	: [];
 const entry = marketPlugins.find((p) => p.name === NAME);
-if (!entry) fail(`marketplace.json has no plugin named ${NAME}`);
+const ENTRY = `${MARKET} plugins[name=${NAME}]`;
+if (!entry) {
+	fail(`${MARKET}: plugins[] needs an entry named "${NAME}" with source "./"`);
+}
 
 const manifests: Record<string, JsonObject> = {
-	claude,
-	codex,
-	agy,
-	marketplaceEntry: entry ?? {},
+	[CLAUDE]: claude,
+	[CODEX]: codex,
+	[AGY]: agy,
+	[CURSOR]: cursor,
+	[ENTRY]: entry ?? {},
 };
 const version = claude.version;
-for (const [k, m] of Object.entries(manifests)) {
+for (const [file, m] of Object.entries(manifests)) {
 	if (m.name !== NAME) {
-		fail(`${k}: name ${JSON.stringify(m.name)} !== ${NAME}`);
+		fail(`${file}: name must be "${NAME}", got ${JSON.stringify(m.name)}`);
 	}
 	if (m.version !== version) {
-		fail(`${k}: version ${String(m.version)} !== ${String(version)}`);
+		fail(
+			`${file}: version must match ${CLAUDE} (${String(version)}), got ${JSON.stringify(m.version)}`,
+		);
 	}
 	if (m.license !== "Apache-2.0") {
-		fail(`${k}: license must be Apache-2.0`);
+		fail(
+			`${file}: license must be "Apache-2.0", got ${JSON.stringify(m.license)}`,
+		);
 	}
 }
 
 const marketMetadata = asRecord(market.metadata);
 if (marketMetadata.version !== version) {
-	fail(`marketplace metadata.version !== ${String(version)}`);
+	fail(
+		`${MARKET}: metadata.version must match ${CLAUDE} (${String(version)}), got ${JSON.stringify(marketMetadata.version)}`,
+	);
 }
 const entrySource = asString(entry?.source);
 if (entry && (!entrySource || !exists(entrySource))) {
-	fail(`marketplace source missing: ${String(entry.source)}`);
+	fail(
+		`${ENTRY}: source must be an existing path such as "./", got ${JSON.stringify(entry.source)}`,
+	);
 }
 
-const mcpUrls = new Set<string>();
-const hostManifests: Record<string, JsonObject> = { claude, codex };
-for (const [k, m] of Object.entries(hostManifests)) {
+// Cursor rejects keys outside its manifest schema (additionalProperties:
+// false), so fields copied from the other manifests, such as icon or
+// author.url, break it. Source:
+// https://github.com/cursor/plugins/blob/main/schemas/plugin.schema.json
+const CURSOR_KEYS = new Set<string>([
+	"name",
+	"displayName",
+	"description",
+	"version",
+	"minClientVersions",
+	"author",
+	"publisher",
+	"homepage",
+	"repository",
+	"license",
+	"logo",
+	"keywords",
+	"category",
+	"tags",
+	"commands",
+	"agents",
+	"skills",
+	"rules",
+	"hooks",
+	"variables",
+	"mcpServers",
+]);
+for (const key of Object.keys(cursor)) {
+	if (!CURSOR_KEYS.has(key)) {
+		fail(
+			`${CURSOR}: remove "${key}"; Cursor allows only ${[...CURSOR_KEYS].join(", ")}`,
+		);
+	}
+}
+const cursorAuthor = asRecord(cursor.author);
+for (const key of Object.keys(cursorAuthor)) {
+	if (key !== "name" && key !== "email") {
+		fail(
+			`${CURSOR}: remove author.${key}; Cursor's author allows only name and email`,
+		);
+	}
+}
+for (const [field, value] of Object.entries({
+	displayName: cursor.displayName,
+	description: cursor.description,
+	"author.name": cursorAuthor.name,
+	logo: cursor.logo,
+})) {
+	if (!asString(value)) {
+		fail(`${CURSOR}: ${field} must be a non-empty string`);
+	}
+}
+
+// Claude, Codex, and Cursor load skills/ and read-frog.mcp.json (url);
+// Antigravity reads mcp_config.json (serverUrl). All must name one MCP URL.
+const readFrogMcp = (file: string): JsonObject =>
+	asRecord(asRecord(asRecord(json[file]).mcpServers)["read-frog"]);
+const mcpUrls = new Map<string, string>();
+const hostManifests: Record<string, JsonObject> = {
+	[CLAUDE]: claude,
+	[CODEX]: codex,
+	[CURSOR]: cursor,
+};
+for (const [file, m] of Object.entries(hostManifests)) {
 	const skillsPath = asString(m.skills);
 	if (
 		!skillsPath ||
@@ -155,47 +236,50 @@ for (const [k, m] of Object.entries(hostManifests)) {
 			.statSync(path.resolve(root, skillsPath), { throwIfNoEntry: false })
 			?.isDirectory()
 	) {
-		fail(`${k}: skills path missing: ${String(m.skills)}`);
+		fail(
+			`${file}: skills must name an existing directory such as "./skills/", got ${JSON.stringify(m.skills)}`,
+		);
 	}
-	const mcpServersPath = asString(m.mcpServers) ?? "";
-	const mcp = asRecord(json[path.normalize(mcpServersPath)]);
-	const mcpServers = asRecord(mcp.mcpServers);
-	const readFrogMcp = asRecord(mcpServers["read-frog"]);
-	const mcpUrl = asString(readFrogMcp.url);
+	const mcpFile = path.normalize(asString(m.mcpServers) ?? "");
+	const mcpUrl = asString(readFrogMcp(mcpFile).url);
 	if (!mcpUrl) {
-		fail(`${k}: mcpServers file lacks read-frog url: ${String(m.mcpServers)}`);
+		fail(
+			`${file}: mcpServers must name a JSON file with mcpServers.read-frog.url, such as "./read-frog.mcp.json", got ${JSON.stringify(m.mcpServers)}`,
+		);
 	} else {
-		mcpUrls.add(mcpUrl);
+		mcpUrls.set(mcpFile, mcpUrl);
 	}
 }
 
-const agyMcpConfig = asRecord(json["mcp_config.json"]);
-const agyMcpServers = asRecord(agyMcpConfig.mcpServers);
-const agyReadFrog = asRecord(agyMcpServers["read-frog"]);
-const agyUrl = asString(agyReadFrog.serverUrl);
+const agyUrl = asString(readFrogMcp("mcp_config.json").serverUrl);
 if (!agyUrl) {
-	fail("mcp_config.json lacks mcpServers.read-frog.serverUrl");
+	fail("mcp_config.json: set mcpServers.read-frog.serverUrl to the MCP URL");
 } else {
-	mcpUrls.add(agyUrl);
+	mcpUrls.set("mcp_config.json", agyUrl);
 }
-if (mcpUrls.size > 1) {
-	fail(`MCP URLs differ: ${[...mcpUrls].join(", ")}`);
+if (new Set(mcpUrls.values()).size > 1) {
+	fail(
+		`MCP URLs differ; use one URL in every file: ${[...mcpUrls].map(([f, u]) => `${f}=${u}`).join(", ")}`,
+	);
 }
 
 // Every declared icon must be a file inside the repository.
 const codexUi = asRecord(codex.interface);
 const icons: Record<string, unknown> = {
-	"claude: icon": claude.icon,
-	"agy: logo": agy.logo,
-	"codex: interface.composerIcon": codexUi.composerIcon,
-	"codex: interface.logo": codexUi.logo,
-	"codex: interface.logoDark": codexUi.logoDark,
+	[`${CLAUDE}: icon`]: claude.icon,
+	[`${AGY}: logo`]: agy.logo,
+	[`${CURSOR}: logo`]: cursor.logo,
+	[`${CODEX}: interface.composerIcon`]: codexUi.composerIcon,
+	[`${CODEX}: interface.logo`]: codexUi.logo,
+	[`${CODEX}: interface.logoDark`]: codexUi.logoDark,
 };
 for (const [field, value] of Object.entries(icons)) {
 	if (value === undefined) continue;
 	const iconPath = asString(value);
 	if (!iconPath || !isRepoFile(iconPath)) {
-		fail(`${field} file missing: ${String(value)}`);
+		fail(
+			`${field} must be a file inside the repository, such as "assets/icon.png", got ${JSON.stringify(value)}`,
+		);
 	}
 }
 
@@ -204,7 +288,7 @@ const skillDirs: string[] = fs
 	.readdirSync(path.join(root, "skills"), { withFileTypes: true })
 	.filter((d) => d.isDirectory())
 	.map((d) => d.name);
-if (skillDirs.length === 0) fail("No skills under skills/");
+if (skillDirs.length === 0) fail("skills/: add at least one skill directory");
 
 const ALLOWED_KEYS = new Set<string>([
 	"name",
@@ -218,34 +302,46 @@ const ALLOWED_KEYS = new Set<string>([
 for (const dir of skillDirs) {
 	const file = path.join(root, "skills", dir, "SKILL.md");
 	if (!fs.existsSync(file)) {
-		fail(`Missing skills/${dir}/SKILL.md`);
+		fail(`skills/${dir}/: add a SKILL.md or remove the directory`);
 		continue;
 	}
 	const text = fs.readFileSync(file, "utf8");
 	const lines = text.trimEnd().split(/\r?\n/).length;
-	if (lines > 200) fail(`${rel(file)}: ${lines} lines > 200`);
+	if (lines > 200) {
+		fail(
+			`${rel(file)}: ${lines} lines; keep it within 200 and move detail to references/`,
+		);
+	}
 	const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
 	if (!fm) {
-		fail(`${rel(file)}: no frontmatter`);
+		fail(
+			`${rel(file)}: start the file with --- YAML frontmatter --- (name, description)`,
+		);
 		continue;
 	}
 	const parsed = parseYaml(fm[1], `${rel(file)} frontmatter`);
 	if (!parsed) continue;
 	if (!isRecord(parsed)) {
-		fail(`${rel(file)}: frontmatter must be a mapping`);
+		fail(`${rel(file)}: frontmatter must be a key: value mapping`);
 		continue;
 	}
 	for (const key of Object.keys(parsed)) {
-		if (!ALLOWED_KEYS.has(key)) fail(`${rel(file)}: unknown key ${key}`);
+		if (!ALLOWED_KEYS.has(key)) {
+			fail(
+				`${rel(file)}: remove frontmatter key "${key}"; allowed: ${[...ALLOWED_KEYS].join(", ")}`,
+			);
+		}
 	}
 	if (parsed.name !== dir) {
 		fail(
-			`${rel(file)}: name ${JSON.stringify(parsed.name)} !== directory ${dir}`,
+			`${rel(file)}: name must equal its directory "${dir}", got ${JSON.stringify(parsed.name)}`,
 		);
 	}
 	const skillName = asString(parsed.name) ?? "";
 	if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(skillName) || skillName.length > 64) {
-		fail(`${rel(file)}: invalid name`);
+		fail(
+			`${rel(file)}: name must be kebab-case (a-z, 0-9, -), at most 64 chars`,
+		);
 	}
 	const desc = asString(parsed.description)?.trim() ?? "";
 	if (!desc || desc.length > 1024 || /[<>]/.test(desc)) {
@@ -266,12 +362,14 @@ const grouped = new Set<string>(
 );
 for (const s of grouped) {
 	if (!skillDirs.includes(s)) {
-		fail(`skills.sh.json references unknown skill ${s}`);
+		fail(
+			`skills.sh.json: groupings[].skills lists "${s}", but skills/${s}/ does not exist`,
+		);
 	}
 }
 for (const s of skillDirs) {
 	if (!grouped.has(s)) {
-		fail(`skills.sh.json does not group skill ${s}`);
+		fail(`skills.sh.json: add "${s}" to a groupings[].skills list`);
 	}
 }
 

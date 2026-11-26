@@ -28,6 +28,7 @@
   <a href="#インストール"><kbd>Claude Code</kbd></a> &nbsp;
   <a href="#インストール"><kbd>OpenAI Codex</kbd></a> &nbsp;
   <a href="#インストール"><kbd>Google Antigravity</kbd></a> &nbsp;
+  <a href="#インストール"><kbd>Cursor</kbd></a> &nbsp;
   <a href="#インストール"><kbd>Orca</kbd></a> &nbsp;
   <a href="#インストール"><kbd>skills.sh</kbd></a> &nbsp;
   <kbd>+ any SKILL.md agent</kbd>
@@ -134,6 +135,12 @@ git clone --depth 1 https://github.com/ishiko732/read-frog-study-skills.git
 agy plugin install ./read-frog-study-skills
 ```
 
+**Cursor**（スキル + [`read-frog.mcp.json`](../read-frog.mcp.json) による MCP）：
+
+```bash
+git clone --depth 1 https://github.com/ishiko732/read-frog-study-skills.git ~/.cursor/plugins/local/read-frog-study-skills
+```
+
 その他のクライアントで手動設定する場合の MCP エンドポイントは `https://api.readfrog.app/api/mcp`（Streamable HTTP）です。Antigravity の `mcp_config.json` では `{ "mcpServers": { "read-frog": { "serverUrl": "https://api.readfrog.app/api/mcp" } } }` と記述します。
 
 ---
@@ -183,7 +190,8 @@ read-frog-study-skills/
 ├── .claude-plugin/               # Claude Code プラグイン + Marketplace
 ├── .codex-plugin/                # Codex プラグイン
 ├── .antigravity-plugin/          # Antigravity プラグイン
-├── read-frog.mcp.json            # Claude Code・Codex 用 MCP 設定
+├── .cursor-plugin/               # Cursor プラグイン
+├── read-frog.mcp.json            # Claude Code・Codex・Cursor 用 MCP 設定
 ├── mcp_config.json               # Antigravity 用 MCP 設定
 ├── skills.sh.json                # skills.sh グルーピング
 ├── .github/                      # CI 検証（scripts/validate.ts）
