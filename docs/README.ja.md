@@ -1,20 +1,109 @@
-# Read Frog Study Skills
+<div align="center">
+
+<h1>Read Frog Study Skills</h1>
+
+<p>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-08C?style=flat" alt="License: Apache-2.0" /></a>
+  <a href="https://readfrog.app/mcp"><img src="https://img.shields.io/badge/MCP-Read%20Frog-08C?style=flat" alt="MCP: Read Frog" /></a>
+  <img src="https://img.shields.io/badge/FSRS--7-Spaced%20Repetition-08C?style=flat" alt="FSRS-7" />
+  <img src="https://img.shields.io/badge/Agent%20Skills-SKILL.md-08C?style=flat" alt="Agent Skills: SKILL.md" />
+</p>
 
 [![English][english-shield]](../README.md) [![简体中文][chinese-shield]](./README.zh-CN.md) [![繁體中文][traditional-chinese-shield]](./README.zh-TW.md) [![日本語][japanese-shield]](./README.ja.md) [![한국어][korean-shield]](./README.ko.md)
 
-[Read Frog MCP](https://readfrog.app/mcp) を活用した、**学習計画の設計**、**ソクラテス式対話学習**、**アトミックなフラッシュカード作成**、および **FSRS ベースの弱点復習**を行うためのエージェントスキル＆マルチホストプラグインです。Claude Code、OpenAI Codex、Google Antigravity をはじめ、オープン標準の `SKILL.md` を読み込めるあらゆるエージェントで動作します。
+<h2>エージェントで本質を理解し、Read Frog で長く記憶する。</h2>
 
-理解と演習はエージェントのワークスペースで行い、長期記憶のスケジューリングは Read Frog の FSRS-7 エンジンが担います。
+<p>
+  <a href="https://readfrog.app/mcp">Read Frog MCP</a> を活用した、<strong>学習計画の設計</strong>・<strong>ソクラテス式対話学習</strong>・<strong>アトミックカード</strong>・<strong>FSRS ベースの弱点復習</strong>のためのエージェントスキル＆マルチホストプラグイン。<br />
+  理解と演習はエージェントのワークスペースで行い、長期記憶のスケジューリングは Read Frog の FSRS-7 エンジンが担います。
+</p>
+
+<h3><a href="#インストール"><ins>インストール</ins></a> &nbsp;·&nbsp; <a href="#仕組み"><ins>仕組みを見る →</ins></a></h3>
+
+</div>
+
+<p align="center">
+  <a href="#インストール"><kbd>Claude Code</kbd></a> &nbsp;
+  <a href="#インストール"><kbd>OpenAI Codex</kbd></a> &nbsp;
+  <a href="#インストール"><kbd>Google Antigravity</kbd></a> &nbsp;
+  <a href="#インストール"><kbd>Orca</kbd></a> &nbsp;
+  <a href="#インストール"><kbd>skills.sh</kbd></a> &nbsp;
+  <kbd>+ any SKILL.md agent</kbd>
+</p>
+
+---
+
+## 主な特徴
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 学習計画とトリアージ
+
+目標や教材をヒアリングし、20〜30% の復習バッファを見込んだ実現可能性チェックと `P0` / `P1` / `P2` トリアージ（PDF ページ範囲指定対応）を実行。デフォルトの Web 検索（オフライン時はローカルへ静かにフォールバック）で版ごとの正誤表確認、翻訳書の原書照合、関連論文・公式コードの特定まで行います。
+
+</td>
+<td width="50%" valign="top">
+
+### ソクラテス式の伴走チューター
+
+`SOUL.md` または[温かく忍耐強いデフォルト人格](../skills/study-session/references/tutor-persona.md)に従い、誤りを正す前に妥当な推論をまず肯定します。1 ターン 1 問、4 段階ヒントを 1 段ずつ提示し、理解度に応じてペースを調整。学習間隔が 3 日を超えた場合は 2 分間のウォームアップから再開します。
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### カンニング防止インタラクティブ＆コード実験
+
+直感的な理解を助ける自己完結型・単一ファイルの HTML ウィジェットを `interactives/` に生成。演習用ウィジェットや `experiments/` のコード実験スケルトンには解答・ハッシュ・採点ロジックを一切埋め込まず、回答は必ずエージェントへ返して診断します。
+
+</td>
+<td width="50%" valign="top">
+
+### 前提知識グラフの遡り診断
+
+`graph.json` に `requires` と `confused_with` エッジを記録し、`mistakes/` や高 lapse カードを扱う前に 1〜2 階層上流へ遡って根本原因を特定します。シラバス外の不足は `external` ノードとして記録し、小さな欠落はその場で 2〜5 分補習、大きな欠落は前提レッスン追加や別コース開設を提案します。
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### アトミックカード＆クリーンな FSRS
+
+独立した `Source` 列を含む 7 列構成、レスポンシブな HTML+Liquid ゴールデンテンプレート（`Rubric: ` / `判分要点：` 枠、`<details>`、`--rf-*` トークン、44px タップ領域）、`\(...\)` / `\[...\]` 数式を採用。復習データは読み取り専用で `record_review` は決して呼ばず、削除や状態変更は必ず事前確認します。
+
+</td>
+<td width="50%" valign="top">
+
+### 雪だるま防止リマインダー＆ローカルファースト
+
+リマインダーは常に `current_lesson`（または `checkpoint`）から再開し、勝手に先へスキップしません。コースは `learning → consolidating → completed` の二段階完了モデルで進み、プレーンなディレクトリを `git add`（無断プッシュ厳禁）、オフライン時は未同期カードを `notes/readfrog-pending.md` へ退避します。
+
+</td>
+</tr>
+</table>
+
+---
+
+## 仕組み
+
+各スキルの `SKILL.md` は 200 行以内に保ち、詳細は `references/` からオンデマンドで読み込みます。スキル間リンクを持たず単体でインストールでき、共通のプレーンファイル形式で状態を共有します。
 
 | スキル | 利用シーン | 主な役割 |
 | :- | :- | :- |
-| [`study-plan`](../skills/study-plan/SKILL.md) | 「線形代数を学びたい」、シラバスや PDF の持ち込み、試験日の設定 | ヒアリング、20〜30% のバッファを見込んだ実現可能性チェック、P0/P1/P2 トリアージ、Read Frog Notebase とカードテンプレートのセットアップ（UI プレビュー付き）、`course.toml` 生成、レッスンを飛ばさないリマインダー設定 |
-| [`study-session`](../skills/study-session/SKILL.md) | `current_lesson` の開始・再開、授業後ノートの整理 | 1ターン1問の原則、4段階ヒント、適応的なペース調整、カンニング防止のインタラクティブ HTML、`mistakes/` への正直な記録、アトミックカード生成 |
+| [`study-plan`](../skills/study-plan/SKILL.md) | 「線形代数を学びたい」、シラバスや PDF の持ち込み、試験日の設定 | ヒアリング、20〜30% のバッファを見込んだ実現可能性チェック、`P0`/`P1`/`P2` トリアージ、Read Frog Notebase とカードテンプレートのセットアップ（UI プレビュー付き）、`course.toml` 生成、レッスンを飛ばさないリマインダー設定 |
+| [`study-session`](../skills/study-session/SKILL.md) | `current_lesson` の開始・再開、授業後ノートの整理 | 1 ターン 1 問の原則、4 段階ヒント、適応的なペース調整、カンニング防止のインタラクティブ HTML、`mistakes/` への正直な記録、アトミックカード生成 |
 | [`study-review`](../skills/study-review/SKILL.md) | 授業後、翌日、単元末、試験前 | Read Frog の読み取り専用診断 + `mistakes/`、同型問題のドリル、最小限のカード修正。**あなたの代わりに採点することは決してありません** |
+
+---
 
 ## インストール
 
-本リポジトリはプライベートリポジトリです。`ishiko732/read-frog-study-skills` へのアクセス権を持つ Git 認証情報が必要です。
+> [!NOTE]
+> 本リポジトリはプライベートリポジトリです。`ishiko732/read-frog-study-skills` へのアクセス権を持つ Git 認証情報が必要です。
 
 **skills.sh CLI**（スキルのみ。MCP サーバーは別途接続してください。手順は下記参照）：
 
@@ -45,6 +134,8 @@ agy plugin install ./read-frog-study-skills
 
 その他のクライアントで手動設定する場合の MCP エンドポイントは `https://api.readfrog.app/api/mcp`（Streamable HTTP）です。Antigravity の `mcp_config.json` では `{ "mcpServers": { "read-frog": { "serverUrl": "https://api.readfrog.app/api/mcp" } } }` と記述します。
 
+---
+
 ## Read Frog MCP のセットアップ
 
 API キー不要の OAuth 2.1 を使用します。初回ツール呼び出し時に Read Frog の同意画面が開き、`account`、`notebases`、`notes`、`card_templates`、`study` の 5 つの権限グループを選択できます。付与済み権限は [readfrog.app/mcp](https://readfrog.app/mcp) で管理できます。
@@ -56,6 +147,8 @@ API キー不要の OAuth 2.1 を使用します。初回ツール呼び出し�
 - **任意**：`study:write` は、確認済みの変更（1日の上限変更 `update_study_settings`、カードのサスペンド・埋没、ログ用 Notebase のスリープ設定 `set_notebase_sleep`）を行う場合のみ必要です。スキルは評価を書き込まず、`record_review` を決して呼び出しません。`whoami` を使う場合のみ `account` を許可してください。
 
 Free アカウントでは MCP ツール呼び出しが 1日 10 回まで（Pro は 50 回）に制限されているため、スキルは呼び出し回数を最小限に抑えます。
+
+---
 
 ## 学習ワークスペース
 
@@ -69,25 +162,15 @@ my-study-hub/
     ├── materials/        # 教科書、スライド、論文、過去問
     ├── notes/            # 各回の振り返り + readfrog-pending.md（同期待ちカード）
     ├── mistakes/         # active / resolved の弱点ログ
-    ├── interactives/     # 自己完結型インタラクティブ HTML（<lesson>-<topic>.html）
+    ├── interactives/     # 自包含型インタラクティブ HTML（<lesson>-<topic>.html）
     └── experiments/      # 任意：論文・アルゴリズムのコード実験スケルトン
 ```
 
 単一コースのフォルダーでは、同じファイルをルート直下に配置します。
 
-## ガードレール
+---
 
-- **スリムなスキル設計**：各 `SKILL.md` は 200 行以内に収め、詳細は `references/` からオンデマンドで読み込みます。各スキルは単体でインストールでき（スキル間リンクなし）、共有ワークスペースの形式は `study-plan` が定義します。
-- **人格**：`SOUL.md` があればそれに従い、なければ[温かく忍耐強いデフォルト人格](../skills/study-session/references/tutor-persona.md)を用います。妥当な推論をまず肯定し、ASCII 数式や入力の手間を「理解不足」と誤認しません。
-- **雪だるま式に遅らせない**：リマインダーは常に `current_lesson`（またはその `checkpoint`）から再開し、勝手に先のレッスンへスキップしません。最後のレッスン後は低頻度の定着フェーズに移り、リマインダーを止めるかどうかはあなたが決めます。
-- **前提知識グラフによる遡り診断**：`graph.json` に概念間の `requires` / `confused_with` エッジを記録し、`mistakes/` や高 lapse カードに取り組む前に 1〜2 階層上の前提ノードを確認します。根本原因がシラバス外にあれば `external` ノードとして追加し、小さな欠落はその場で 2〜5 分の補習、大きな欠落は前提レッスンの挿入か別コースの開設を提案します。
-- **Web による確認**：デフォルトで Web 検索を行い（ホストが承認を求める場合のみ許可を申請し、オフライン時は静かにローカルへフォールバック）、版の正誤表（errata・新知見）の確認、翻訳教材の原書原文への遡及（差異は学習言語で解説）、論文の関連研究と公式コードの探索を行います。
-- **カンニング防止の演習**：探索型ウィジェットはローカルで即時連動しますが、演習型ウィジェットとコード実験スケルトン（`experiments/`）には解答や採点ロジックを埋め込まず、回答はエージェントに返して評価します。
-- **アトミックカード＆ゴールデンテンプレート**：独立した `Source` 列を含む 7 列構成。`Rubric: ` / `判分要点：` の自己採点ハイライト枠、`<details>` 折りたたみ、`--rf-*` テーマ変数、44px タップ領域を備えたレスポンシブ HTML+Liquid テンプレートを採用し、数式には `\(...\)` / `\[...\]` を使用します。
-- **FSRS データの保護**：復習データは読み取り専用とし、評価は Read Frog 内でのみ行います。ノートやテンプレートの削除、Cloze 番号の変更、サスペンド、埋没（bury）、スリープ、設定変更はすべて事前の確認が必須です。
-- **Git**：コースファイルは `git add` でステージングし、ユーザーの許可なくプッシュすることはありません。
-
-## リポジトリ構成
+## リポジトリ構成とローカル検証
 
 ```text
 read-frog-study-skills/
@@ -107,7 +190,13 @@ read-frog-study-skills/
 └── NOTICE
 ```
 
-ローカル検証：`mkdir -p /tmp/validate-deps && pnpm add --dir /tmp/validate-deps yaml@2.6.1 && NODE_PATH=/tmp/validate-deps/node_modules node .github/scripts/validate.ts`。
+ローカル検証（`pnpm` と Node 26 が必要）：
+
+```bash
+mkdir -p /tmp/validate-deps && pnpm add --dir /tmp/validate-deps yaml@2.6.1 && NODE_PATH=/tmp/validate-deps/node_modules node .github/scripts/validate.ts
+```
+
+---
 
 ## ライセンス
 

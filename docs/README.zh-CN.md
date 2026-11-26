@@ -1,20 +1,109 @@
-# Read Frog Study Skills（课程学习技能包）
+<div align="center">
+
+<h1>Read Frog Study Skills（课程学习技能包）</h1>
+
+<p>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-08C?style=flat" alt="License: Apache-2.0" /></a>
+  <a href="https://readfrog.app/mcp"><img src="https://img.shields.io/badge/MCP-Read%20Frog-08C?style=flat" alt="MCP: Read Frog" /></a>
+  <img src="https://img.shields.io/badge/FSRS--7-Spaced%20Repetition-08C?style=flat" alt="FSRS-7" />
+  <img src="https://img.shields.io/badge/Agent%20Skills-SKILL.md-08C?style=flat" alt="Agent Skills: SKILL.md" />
+</p>
 
 [![English][english-shield]](../README.md) [![简体中文][chinese-shield]](./README.zh-CN.md) [![繁體中文][traditional-chinese-shield]](./README.zh-TW.md) [![日本語][japanese-shield]](./README.ja.md) [![한국어][korean-shield]](./README.ko.md)
 
-一套基于 [Read Frog MCP](https://readfrog.app/mcp) 的 Agent 技能与多端插件，覆盖**课程规划**、**苏格拉底式学习**、**原子闪卡**和**基于 FSRS 的薄弱点复习**。支持 Claude Code、OpenAI Codex、Google Antigravity，以及所有能加载开放标准 `SKILL.md` 的 Agent。
+<h2>在 Agent 中深度学懂，在 Read Frog 中长久记住。</h2>
 
-理解与练习在 Agent 工作区里完成；长期记忆调度交给 Read Frog 的 FSRS-7 引擎。
+<p>
+  基于 <a href="https://readfrog.app/mcp">Read Frog MCP</a> 的 Agent 技能与多端插件，覆盖<strong>课程规划</strong>、<strong>苏格拉底式学习</strong>、<strong>原子闪卡</strong>与<strong>FSRS 薄弱点复习</strong>。<br />
+  理解与练习在 Agent 工作区里完成；长期记忆调度交给 Read Frog 的 FSRS-7 引擎。
+</p>
+
+<h3><a href="#安装"><ins>立即安装</ins></a> &nbsp;·&nbsp; <a href="#工作原理"><ins>工作原理 →</ins></a></h3>
+
+</div>
+
+<p align="center">
+  <a href="#安装"><kbd>Claude Code</kbd></a> &nbsp;
+  <a href="#安装"><kbd>OpenAI Codex</kbd></a> &nbsp;
+  <a href="#安装"><kbd>Google Antigravity</kbd></a> &nbsp;
+  <a href="#安装"><kbd>Orca</kbd></a> &nbsp;
+  <a href="#安装"><kbd>skills.sh</kbd></a> &nbsp;
+  <kbd>+ any SKILL.md agent</kbd>
+</p>
+
+---
+
+## 核心特性
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 课程规划与优先级裁剪
+
+围绕目标与教材开展摸底，按 20–30% 复习缓冲评估时间可行性，并将大纲裁剪为 `P0` / `P1` / `P2`（含 PDF 页码范围）。默认开启联网核查（无网时静默降级本地），用于核对版次勘误、回溯译文原版原文，并检索论文关联工作与官方代码。
+
+</td>
+<td width="50%" valign="top">
+
+### 苏格拉底式伴学
+
+优先遵循你的 `SOUL.md`，默认使用[温柔耐心的伴学人格](../skills/study-session/references/tutor-persona.md)，先肯定合理思路再纠偏。每轮只问一题，4 级提示逐级递进，依据掌握度动态变速；学习间隔超过 3 天时自动开启 2 分钟热身回顾。
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 防作弊交互实验与代码骨架
+
+在 `interactives/` 中生成自包含单文件交互 HTML，直观探索概念与参数变化。所有练习型页面和 `experiments/` 代码实验骨架严禁内置答案、哈希或判分逻辑，作答统一交回 Agent 评阅诊断。
+
+</td>
+<td width="50%" valign="top">
+
+### 知识点前置图追溯
+
+在 `graph.json` 中记录 `requires` 与 `confused_with` 边，攻克 `mistakes/` 或高 lapse 卡片前向上追溯 1–2 层定位根因。课外前置缺口记为 `external` 节点：小缺口当堂 2–5 分钟补齐，大缺口则提议插入前置课或另开课程。
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 原子闪卡与 FSRS 零污染
+
+采用含独立 `Source` 列的 7 列结构、响应式 HTML+Liquid 黄金模板（带 `Rubric: ` / `判分要点：` 自评框、`<details>` 折叠、`--rf-*` 主题变量与 44px 触控区）及 `\(...\)` / `\[...\]` 公式。复习数据严格只读，Agent 绝不调用 `record_review`，删改均需先经确认。
+
+</td>
+<td width="50%" valign="top">
+
+### 不滚雪球提醒与本地优先
+
+提醒永远从 `current_lesson`（或其 `checkpoint`）继续，绝不擅自跳课。课程遵循 `learning → consolidating → completed` 两段式结课；工作区为普通目录，变更自动 `git add`（绝不私自推送），离线卡片暂存 `notes/readfrog-pending.md` 待同步。
+
+</td>
+</tr>
+</table>
+
+---
+
+## 工作原理
+
+每个技能的 `SKILL.md` 均控制在 200 行以内，细节放在 `references/` 按需加载；各技能可独立安装（无跨技能链接），共享纯文件工作区状态。
 
 | 技能 | 触发场景 | 职责 |
 | :- | :- | :- |
-| [`study-plan`](../skills/study-plan/SKILL.md) | 「我想学线性代数」、带来考纲或 PDF、有考试截止日期 | 摸底、预留 20–30% 缓冲的可行性评估、P0/P1/P2 裁剪、初始化 Read Frog Notebase 与卡片模板（含 UI 预览）、生成 `course.toml`、设置不跳课的提醒 |
+| [`study-plan`](../skills/study-plan/SKILL.md) | 「我想学线性代数」、带来考纲或 PDF、有考试截止日期 | 摸底、预留 20–30% 缓冲的可行性评估、`P0`/`P1`/`P2` 裁剪、初始化 Read Frog Notebase 与卡片模板（含 UI 预览）、生成 `course.toml`、设置不跳课的提醒 |
 | [`study-session`](../skills/study-session/SKILL.md) | 开始或继续 `current_lesson`，或整理课后笔记 | 每轮只问一题、4 级提示、自适应变速、防作弊交互 HTML、如实记录 `mistakes/`、原子闪卡 |
 | [`study-review`](../skills/study-review/SKILL.md) | 课后、隔天、单元结束、考前 | 只读 Read Frog 复习数据 + `mistakes/`、同构变式练习、最小化改卡。**绝不代你评分** |
 
+---
+
 ## 安装
 
-本仓库为私有仓库，需要你的 Git 凭据有 `ishiko732/read-frog-study-skills` 的访问权限。
+> [!NOTE]
+> 本仓库为私有仓库，需要你的 Git 凭据具备 `ishiko732/read-frog-study-skills` 的访问权限。
 
 **skills.sh CLI**（只装技能；MCP 需另行连接，见下文）：
 
@@ -45,6 +134,8 @@ agy plugin install ./read-frog-study-skills
 
 其他客户端手动添加 MCP：地址为 `https://api.readfrog.app/api/mcp`（Streamable HTTP）。在 Antigravity 的 `mcp_config.json` 中写作 `{ "mcpServers": { "read-frog": { "serverUrl": "https://api.readfrog.app/api/mcp" } } }`。
 
+---
+
 ## 连接 Read Frog MCP
 
 使用 OAuth 2.1，无需 API Key。首次调用工具时会打开 Read Frog 授权页，权限分为五组：`account`、`notebases`、`notes`、`card_templates`、`study`。已授权的应用可在 [readfrog.app/mcp](https://readfrog.app/mcp) 管理。
@@ -56,6 +147,8 @@ agy plugin install ./read-frog-study-skills
 - **可选**：只有你确认的变更才需要 `study:write`：调整每日上限（`update_study_settings`）、挂起或搁置卡片、让日志库休眠（`set_notebase_sleep`）。技能从不写入评分，也从不调用 `record_review`。只有需要 `whoami` 时才授予 `account`。
 
 Free 账号每天可调用 10 次 MCP 工具（Pro 为 50 次），技能会尽量少用调用次数。
+
+---
 
 ## 课程工作区
 
@@ -75,19 +168,9 @@ my-study-hub/
 
 单课目录则把这些文件直接放在根目录。
 
-## 设计铁律
+---
 
-- **精简技能**：每个 `SKILL.md` 不超过 200 行，细节放在 `references/` 中按需加载；每个技能可单独安装（无跨技能链接），共享工作区格式以 `study-plan` 为准。
-- **人格**：优先遵循你的 `SOUL.md`，否则使用[温柔耐心的默认人格](../skills/study-session/references/tutor-persona.md)：先肯定合理思路，绝不把 ASCII 公式或打字不便误判为没听懂。
-- **不滚雪球**：提醒永远从 `current_lesson`（或其 `checkpoint`）继续，绝不自行跳课；学完最后一课先进入低频巩固期，再由你决定是否停止提醒。
-- **知识点前置图向上追溯**：`graph.json` 记录知识点间的 `requires` / `confused_with` 边；攻克 `mistakes/` 或高 lapse 卡片前先向上追溯 1–2 层。根因若在课程范围之外则记为 `external` 节点：小缺口当堂 2–5 分钟补上，大缺口则提议插入前置补课或另开前置课程。
-- **联网核查**：默认联网（仅在宿主环境需要时申请权限，无网络则静默降级本地），核查版次勘误（errata / 新结论）、把译文回溯至原版原文并用你的目标语言讲解差异，还会为论文找出最相关的文献与官方代码。
-- **防作弊练习**：探索型组件可以本地实时联动；练习型组件和代码实验骨架（`experiments/`）绝不内置答案或判分逻辑，作答结果交回 Agent 评阅。
-- **原子卡与黄金模板**：7 列结构，其中 `Source` 为独立出处列；响应式 HTML+Liquid 模板，带 `Rubric: ` / `判分要点：` 高亮自评框、`<details>` 折叠、`--rf-*` 主题变量和 44px 触控区；公式用 `\(...\)` / `\[...\]`。
-- **FSRS 数据零污染**：复习数据只读，评分只在 Read Frog 内进行。删除 note 或模板、修改 Cloze 序号、挂起、搁置、休眠或调整设置，都必须先经你确认。
-- **Git**：课程文件自动 `git add`；未经你允许绝不推送。
-
-## 目录结构
+## 仓库结构与本地校验
 
 ```text
 read-frog-study-skills/
@@ -107,7 +190,13 @@ read-frog-study-skills/
 └── NOTICE
 ```
 
-本地校验：`mkdir -p /tmp/validate-deps && pnpm add --dir /tmp/validate-deps yaml@2.6.1 && NODE_PATH=/tmp/validate-deps/node_modules node .github/scripts/validate.ts`。
+本地校验（需使用 `pnpm` 与 Node 26）：
+
+```bash
+mkdir -p /tmp/validate-deps && pnpm add --dir /tmp/validate-deps yaml@2.6.1 && NODE_PATH=/tmp/validate-deps/node_modules node .github/scripts/validate.ts
+```
+
+---
 
 ## 开源协议
 

@@ -1,20 +1,109 @@
-# Read Frog Study Skills（課程學習技能包）
+<div align="center">
+
+<h1>Read Frog Study Skills（課程學習技能包）</h1>
+
+<p>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-08C?style=flat" alt="License: Apache-2.0" /></a>
+  <a href="https://readfrog.app/mcp"><img src="https://img.shields.io/badge/MCP-Read%20Frog-08C?style=flat" alt="MCP: Read Frog" /></a>
+  <img src="https://img.shields.io/badge/FSRS--7-Spaced%20Repetition-08C?style=flat" alt="FSRS-7" />
+  <img src="https://img.shields.io/badge/Agent%20Skills-SKILL.md-08C?style=flat" alt="Agent Skills: SKILL.md" />
+</p>
 
 [![English][english-shield]](../README.md) [![简体中文][chinese-shield]](./README.zh-CN.md) [![繁體中文][traditional-chinese-shield]](./README.zh-TW.md) [![日本語][japanese-shield]](./README.ja.md) [![한국어][korean-shield]](./README.ko.md)
 
-一套基於 [Read Frog MCP](https://readfrog.app/mcp) 的 Agent 技能與多端外掛，涵蓋**課程規劃**、**蘇格拉底式學習**、**原子閃卡**與**基於 FSRS 的弱點複習**。支援 Claude Code、OpenAI Codex、Google Antigravity，以及所有能載入開放標準 `SKILL.md` 的 Agent。
+<h2>在 Agent 中深度學懂，在 Read Frog 中長久記住。</h2>
 
-理解與練習在 Agent 工作區中完成；長期記憶排程交由 Read Frog 的 FSRS-7 引擎負責。
+<p>
+  基於 <a href="https://readfrog.app/mcp">Read Frog MCP</a> 的 Agent 技能與多端外掛，涵蓋<strong>課程規劃</strong>、<strong>蘇格拉底式學習</strong>、<strong>原子閃卡</strong>與<strong>FSRS 弱點複習</strong>。<br />
+  理解與練習在 Agent 工作區中完成；長期記憶排程交由 Read Frog 的 FSRS-7 引擎負責。
+</p>
+
+<h3><a href="#安裝"><ins>立即安裝</ins></a> &nbsp;·&nbsp; <a href="#運作原理"><ins>運作原理 →</ins></a></h3>
+
+</div>
+
+<p align="center">
+  <a href="#安裝"><kbd>Claude Code</kbd></a> &nbsp;
+  <a href="#安裝"><kbd>OpenAI Codex</kbd></a> &nbsp;
+  <a href="#安裝"><kbd>Google Antigravity</kbd></a> &nbsp;
+  <a href="#安裝"><kbd>Orca</kbd></a> &nbsp;
+  <a href="#安裝"><kbd>skills.sh</kbd></a> &nbsp;
+  <kbd>+ any SKILL.md agent</kbd>
+</p>
+
+---
+
+## 核心特色
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 課程規劃與優先級裁剪
+
+圍繞學習目標與教材進行摸底，預留 20–30% 複習緩衝評估時間可行性，並將大綱裁剪為 `P0` / `P1` / `P2`（含 PDF 頁碼範圍）。預設啟用聯網核查（離線時靜默降級本地），核對版次勘誤、將譯文回溯至原版原文，並檢索論文相關文獻與官方程式碼。
+
+</td>
+<td width="50%" valign="top">
+
+### 蘇格拉底式伴學
+
+優先遵循你的 `SOUL.md`，否則採用[溫柔耐心的預設人格](../skills/study-session/references/tutor-persona.md)，先肯定合理思路再修正。每輪僅問一題，4 級提示逐級展開，依掌握度自適應調速；學習中斷超過 3 天時自動開啟 2 分鐘暖身回顧。
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 防作弊互動元件與程式實驗
+
+在 `interactives/` 產生自包含單檔互動 HTML，直覺探索概念與參數變化。所有練習型頁面與 `experiments/` 程式實驗骨架嚴禁內建答案、雜湊或評分邏輯，作答結果一律交回 Agent 評閱診斷。
+
+</td>
+<td width="50%" valign="top">
+
+### 知識點前置圖追溯
+
+在 `graph.json` 中記錄 `requires` 與 `confused_with` 邊，處理 `mistakes/` 或高 lapse 卡片前先向上追溯 1–2 層找出根因。課外前置缺口標記為 `external` 節點：小缺口當堂 2–5 分鐘補齊，大缺口則提議插入前置課或另開課程。
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 原子閃卡與 FSRS 零污染
+
+採用含獨立 `Source` 欄的 7 欄結構、響應式 HTML+Liquid 黃金範本（附 `Rubric: ` / `判分要点：` 自評框、`<details>` 折疊、`--rf-*` 主題變數與 44px 觸控區）以及 `\(...\)` / `\[...\]` 公式。複習資料唯讀，Agent 絕不呼叫 `record_review`，刪改皆須先經確認。
+
+</td>
+<td width="50%" valign="top">
+
+### 不滾雪球提醒與本地優先
+
+提醒永遠從 `current_lesson`（或其 `checkpoint`）接續，絕不自行跳課。課程依循 `learning → consolidating → completed` 兩段式結課；工作區為純文字目錄，變更自動 `git add`（絕不擅自推送），離線時未同步閃卡暫存於 `notes/readfrog-pending.md`。
+
+</td>
+</tr>
+</table>
+
+---
+
+## 運作原理
+
+每個技能的 `SKILL.md` 皆控制在 200 行以內，細節置於 `references/` 按需載入；各技能可單獨安裝（無跨技能連結），共用純檔案工作區格式。
 
 | 技能 | 觸發情境 | 職責 |
 | :- | :- | :- |
-| [`study-plan`](../skills/study-plan/SKILL.md) | 「我想學線性代數」、帶來考綱或 PDF、有考試截止日期 | 摸底、預留 20–30% 緩衝的可行性評估、P0/P1/P2 裁剪、初始化 Read Frog Notebase 與卡片範本（含 UI 預覽）、產生 `course.toml`、設定不跳課的提醒 |
+| [`study-plan`](../skills/study-plan/SKILL.md) | 「我想學線性代數」、帶來考綱或 PDF、有考試截止日期 | 摸底、預留 20–30% 緩衝的可行性評估、`P0`/`P1`/`P2` 裁剪、初始化 Read Frog Notebase 與卡片範本（含 UI 預覽）、產生 `course.toml`、設定不跳課的提醒 |
 | [`study-session`](../skills/study-session/SKILL.md) | 開始或繼續 `current_lesson`，或整理課後筆記 | 每輪只問一題、4 級提示、自適應調速、防作弊互動 HTML、如實記錄 `mistakes/`、原子閃卡 |
 | [`study-review`](../skills/study-review/SKILL.md) | 課後、隔天、單元結束、考前 | 唯讀 Read Frog 複習資料 + `mistakes/`、同構變式練習、最小化改卡。**絕不代你評分** |
 
+---
+
 ## 安裝
 
-本儲存庫為私有儲存庫，需要你的 Git 憑證具備 `ishiko732/read-frog-study-skills` 的存取權限。
+> [!NOTE]
+> 本儲存庫為私有儲存庫，需要你的 Git 憑證具備 `ishiko732/read-frog-study-skills` 的存取權限。
 
 **skills.sh CLI**（僅安裝技能；MCP 需另行連線，見下文）：
 
@@ -45,6 +134,8 @@ agy plugin install ./read-frog-study-skills
 
 其他用戶端手動新增 MCP：位址為 `https://api.readfrog.app/api/mcp`（Streamable HTTP）。在 Antigravity 的 `mcp_config.json` 中寫為 `{ "mcpServers": { "read-frog": { "serverUrl": "https://api.readfrog.app/api/mcp" } } }`。
 
+---
+
 ## 連線 Read Frog MCP
 
 使用 OAuth 2.1，無需 API Key。首次呼叫工具時會開啟 Read Frog 授權頁，權限分為五組：`account`、`notebases`、`notes`、`card_templates`、`study`。已授權的應用程式可在 [readfrog.app/mcp](https://readfrog.app/mcp) 管理。
@@ -56,6 +147,8 @@ agy plugin install ./read-frog-study-skills
 - **選填**：只有你確認的變更才需要 `study:write`：調整每日上限（`update_study_settings`）、暫停或擱置卡片、讓日誌庫休眠（`set_notebase_sleep`）。技能從不寫入評分，也從不呼叫 `record_review`。只有需要 `whoami` 時才授予 `account`。
 
 Free 帳號每天可呼叫 10 次 MCP 工具（Pro 為 50 次），技能會盡量減少呼叫次數。
+
+---
 
 ## 課程工作區
 
@@ -75,19 +168,9 @@ my-study-hub/
 
 單課目錄則把這些檔案直接放在根目錄。
 
-## 設計鐵律
+---
 
-- **精簡技能**：每個 `SKILL.md` 不超過 200 行，細節放在 `references/` 中按需載入；每個技能可單獨安裝（無跨技能連結），共用工作區格式以 `study-plan` 為準。
-- **人格**：優先遵循你的 `SOUL.md`，否則使用[溫柔耐心的預設人格](../skills/study-session/references/tutor-persona.md)：先肯定合理思路，絕不把 ASCII 公式或打字不便誤判為沒聽懂。
-- **不滾雪球**：提醒永遠從 `current_lesson`（或其 `checkpoint`）繼續，絕不自行跳課；學完最後一課先進入低頻鞏固期，再由你決定是否停止提醒。
-- **知識點前置圖向上追溯**：`graph.json` 記錄知識點間的 `requires` / `confused_with` 邊；攻克 `mistakes/` 或高 lapse 卡片前先向上追溯 1–2 層。根因若在課程範圍之外則記為 `external` 節點：小缺口當堂 2–5 分鐘補上，大缺口則提議插入前置補課或另開前置課程。
-- **聯網核查**：預設聯網（僅在宿主環境需要時申請權限，無網路則靜默降級本地），核查版次勘誤（errata / 新結論）、將譯文回溯至原版原文並用你的目標語言講解差異，也會為論文找出最相關的文獻與官方程式碼。
-- **防作弊練習**：探索型元件可以本地即時連動；練習型元件和程式實驗骨架（`experiments/`）絕不內建答案或評分邏輯，作答結果交回 Agent 評閱。
-- **原子卡與黃金範本**：7 欄結構，其中 `Source` 為獨立出處欄；響應式 HTML+Liquid 範本，附 `Rubric: ` / `判分要点：` 高亮自評框、`<details>` 折疊、`--rf-*` 主題變數與 44px 觸控區；公式使用 `\(...\)` / `\[...\]`。
-- **FSRS 資料零污染**：複習資料唯讀，評分只在 Read Frog 內進行。刪除 note 或範本、修改 Cloze 序號、暫停、擱置、休眠或調整設定，都必須先經你確認。
-- **Git**：課程檔案自動 `git add`；未經你允許絕不推送。
-
-## 目錄結構
+## 儲存庫結構與本地驗證
 
 ```text
 read-frog-study-skills/
@@ -107,7 +190,13 @@ read-frog-study-skills/
 └── NOTICE
 ```
 
-本地驗證：`mkdir -p /tmp/validate-deps && pnpm add --dir /tmp/validate-deps yaml@2.6.1 && NODE_PATH=/tmp/validate-deps/node_modules node .github/scripts/validate.ts`。
+本地驗證（需使用 `pnpm` 與 Node 26）：
+
+```bash
+mkdir -p /tmp/validate-deps && pnpm add --dir /tmp/validate-deps yaml@2.6.1 && NODE_PATH=/tmp/validate-deps/node_modules node .github/scripts/validate.ts
+```
+
+---
 
 ## 授權條款
 
