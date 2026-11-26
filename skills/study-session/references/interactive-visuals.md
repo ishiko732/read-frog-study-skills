@@ -10,9 +10,9 @@ Use a widget when "what happens if I change X?", a geometric transformation, ste
 
 ## 2. Two Classes
 
-**Exploratory** (eigenvector drag, distribution sliders, truth-table filters, algorithm steppers): all computation and feedback run locally.
+**Exploratory** (eigenvector drag, distribution sliders, truth-table filters, algorithm steppers, parameter/numerical experiments): all computation and feedback run locally.
 
-**Practice** (proof-line completion, row-reduction fill-ins, derivation checkpoints):
+**Practice** (proof-line completion, row-reduction fill-ins, derivation checkpoints, core-step code fill-ins):
 
 1. Never put answers, expected values, regex matchers, hashes, or pass/fail logic anywhere in HTML or JS. Learners can read the source, and client-side matching misgrades equivalent math.
 2. Check only completeness locally (e.g. "Step 3 is empty").

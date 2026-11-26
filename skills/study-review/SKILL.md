@@ -12,7 +12,7 @@ description: >-
 
 Use Read Frog's real review data and the local `mistakes/` log to drill weak concepts, without touching Read Frog's scheduling data.
 
-Brand-new lessons or post-class capture → `study-session`. Syllabus or notebase changes → `study-plan`.
+Brand-new lessons or post-class capture → `study-session`. No `course.toml`, a new syllabus, or notebase changes → `study-plan`.
 
 ## Iron Law: Never Grade for the Learner
 
@@ -20,20 +20,22 @@ Never call `record_review` or `undo_review`, even if asked. Each rating writes p
 
 ## 1. Read-Only Diagnosis
 
-1. From `course.toml`, read `readfrog.notebase_id` and `field_map`. `profile.md` and `SOUL.md` sit next to it, or one level up in a hub.
+1. From `course.toml`, read `readfrog.notebase_id`, `field_map`, and `phase`; with `phase = "consolidating"`, focus on the last 2–3 lessons. `profile.md` and `SOUL.md` sit next to it, or one level up in a hub.
 2. Read-only Read Frog calls, about 4 of the daily budget (Free accounts get 10):
    - `get_study_stats` and `get_review_backlog` (`notebaseIds: [id]`) for due and overdue pressure.
    - `list_review_history` (`notebaseId`, `limit: 100`, newest first) for repeated `rating: "again"` / `"hard"` and falling `afterRetentionDays90`.
    - `list_cards` (`notebaseId`) or `get_card` for `lapses`, `retentionDays90`, `stability`, and the rendered `front`/`back`. These need `notes:read` and `study:read`.
 3. **Fallback**: if Read Frog is offline, out of calls, or missing a scope, say so in one line and continue from `mistakes/` and `notes/` alone.
-4. Load the `active` entries in `mistakes/`.
-5. Write a weak-point summary of at most 2k characters: the top 3–5 fragile concepts, confusable pairs, and candidate leech or "fat" cards, plus a 3–5 bullet plan. Share it before drilling.
+4. Load `active` entries in `mistakes/`. If `graph.json` exists, trace `requires` 1–2 hops upstream from each `active` or high-lapse concept (cards map to nodes via `readfrog_note_ids`) to find root-cause prerequisites, including gaps outside the syllabus.
+5. Write a weak-point summary of at most 2k characters: the top 3–5 fragile concepts (including any upstream prerequisite gaps), confusable pairs, and candidate leech or "fat" cards, plus a 3–5 bullet plan. Share it before drilling.
 
 **Persona**: follow `SOUL.md` if present; the current conversation overrides it. Otherwise be warm and patient, name what is sound before correcting, and never treat ASCII math or typing friction as a concept gap.
 
 ## 2. Targeted Drills
 
 Ask one question per turn. Escalate hints one rung at a time (Nudge → Structure → Partial → Reveal). After 2 misses in a row, drop to a smaller sub-goal or switch modality.
+
+Probe upstream gaps from the diagnosis first. Record a gap outside the syllabus as an `external` node with a `requires` edge. Small gap: patch it in 2–5 minutes. Large gap: offer a prerequisite lesson in `course.toml` or a separate course via `study-plan`, and change nothing until the user picks.
 
 | Signal | Drill | Card change (proposal) |
 | :- | :- | :- |
@@ -46,12 +48,13 @@ Ask one question per turn. Escalate hints one rung at a time (Nudge → Structur
 ## 3. Sync
 
 1. **`mistakes/`**: mark an entry `resolved` only after an unassisted pass in a later session than the one that logged it. Keep hint-assisted passes `active` with updated notes, and log any new traps as `active`.
-2. **Recap**: write a short consolidation summary via `providers.storage` (default: `notes/<lesson-id>-review-<date>.md`). Inside a Git repository, `git add` the changes.
-3. **New cards**: create them directly with `create_notes`.
+2. **New cards**: create them directly with `create_notes`.
    - Each card holds one fact, stands alone outside the chat, uses `\(...\)` / `\[...\]` math, has a traceable `Source`, and its cells are keyed by field ID.
    - Deduplicate first with one `list_notes` query.
    - If the write fails, append the rows to `notes/readfrog-pending.md` (dated, with `notebase_id`); the next session flushes them.
-4. **Ask first**: `delete_notes` or `delete_card_template` (deletes cards and their review history; replaced fat cards lose their history), removing or renumbering `{{cN::…}}` groups in `update_notes`, `set_card_suspended`, `set_card_buried`, `set_notebase_sleep`, and `update_study_settings`.
+3. **Ask first**: `delete_notes` or `delete_card_template` (deletes cards and their review history; replaced fat cards lose their history), removing or renumbering `{{cN::…}}` groups in `update_notes`, `set_card_suspended`, `set_card_buried`, `set_notebase_sleep`, and `update_study_settings`.
+4. **Recap, graph & Git**: write a short consolidation summary via `providers.storage` (default: `notes/<lesson-id>-review-<date>.md`). Update `graph.json` with new edges or `external` nodes, and replace `readfrog_note_ids` of split or deleted notes. Inside a Git repository, `git add` the changes.
+5. **Course end**: with `phase = "consolidating"`, once the last 2–3 lessons have no `active` mistakes, or the user ends the course, set `phase = "completed"` and ask whether to stop the reminder (Orca: `orca automations edit <id> --trigger none`). Cards keep their FSRS schedule in Read Frog: no sleep, no deletion.
 
 ## Hard Boundaries
 

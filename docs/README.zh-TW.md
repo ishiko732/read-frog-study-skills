@@ -53,7 +53,7 @@ agy plugin install ./read-frog-study-skills
 
 - **讀取**：`notebases`、`notes`、`card_templates`、`study`。`list_cards` / `get_card` 需要同時具備 `notes:read` 和 `study:read`。
 - **寫入**：製卡需要 `notes`；初始化時還需要 `notebases` 和 `card_templates`。
-- **選填**：只有調整每日上限（`update_study_settings`）或讓日誌庫休眠（`set_notebase_sleep`）時才需要 `study:write`，兩者都必須先經你確認。技能從不寫入評分，也從不呼叫 `record_review`。只有需要 `whoami` 時才授予 `account`。
+- **選填**：只有你確認的變更才需要 `study:write`：調整每日上限（`update_study_settings`）、暫停或擱置卡片、讓日誌庫休眠（`set_notebase_sleep`）。技能從不寫入評分，也從不呼叫 `record_review`。只有需要 `whoami` 時才授予 `account`。
 
 Free 帳號每天可呼叫 10 次 MCP 工具（Pro 為 50 次），技能會盡量減少呼叫次數。
 
@@ -65,20 +65,24 @@ my-study-hub/
 ├── SOUL.md               # 選填的伴學人格（預設為溫柔伴學）
 └── linear-algebra/
     ├── course.toml       # 大綱、current_lesson、providers、Read Frog 欄位 ID
+    ├── graph.json        # 輕量知識點依賴圖（requires / confused_with）
     ├── materials/        # 教材、講義、論文、歷屆試題
     ├── notes/            # 課次複盤 + readfrog-pending.md（待同步的卡片）
     ├── mistakes/         # active / resolved 弱點紀錄
-    └── interactives/     # 自包含互動 HTML（<lesson>-<topic>.html）
+    ├── interactives/     # 自包含互動 HTML（<lesson>-<topic>.html）
+    └── experiments/      # 選填：論文／演算法的程式實驗骨架
 ```
 
 單課目錄則把這些檔案直接放在根目錄。
 
 ## 設計鐵律
 
-- **精簡技能**：每個 `SKILL.md` 不超過 200 行，細節放在 `references/` 中按需載入；每個技能單獨安裝也能使用。
+- **精簡技能**：每個 `SKILL.md` 不超過 200 行，細節放在 `references/` 中按需載入；每個技能可單獨安裝（無跨技能連結），共用工作區格式以 `study-plan` 為準。
 - **人格**：優先遵循你的 `SOUL.md`，否則使用[溫柔耐心的預設人格](../skills/study-session/references/tutor-persona.md)：先肯定合理思路，絕不把 ASCII 公式或打字不便誤判為沒聽懂。
-- **不滾雪球**：提醒永遠從 `current_lesson`（或其 `checkpoint`）繼續，絕不自行跳課。
-- **防作弊練習**：探索型元件可以本地即時連動；練習型元件絕不內建答案或評分邏輯，作答結果交回 Agent 評閱。
+- **不滾雪球**：提醒永遠從 `current_lesson`（或其 `checkpoint`）繼續，絕不自行跳課；學完最後一課先進入低頻鞏固期，再由你決定是否停止提醒。
+- **知識點前置圖向上追溯**：`graph.json` 記錄知識點間的 `requires` / `confused_with` 邊；攻克 `mistakes/` 或高 lapse 卡片前先向上追溯 1–2 層。根因若在課程範圍之外則記為 `external` 節點：小缺口當堂 2–5 分鐘補上，大缺口則提議插入前置補課或另開前置課程。
+- **聯網核查**：預設聯網（僅在宿主環境需要時申請權限，無網路則靜默降級本地），核查版次勘誤（errata / 新結論）、將譯文回溯至原版原文並用你的目標語言講解差異，也會為論文找出最相關的文獻與官方程式碼。
+- **防作弊練習**：探索型元件可以本地即時連動；練習型元件和程式實驗骨架（`experiments/`）絕不內建答案或評分邏輯，作答結果交回 Agent 評閱。
 - **原子卡與黃金範本**：7 欄結構，其中 `Source` 為獨立出處欄；響應式 HTML+Liquid 範本，附 `Rubric: ` / `判分要点：` 高亮自評框、`<details>` 折疊、`--rf-*` 主題變數與 44px 觸控區；公式使用 `\(...\)` / `\[...\]`。
 - **FSRS 資料零污染**：複習資料唯讀，評分只在 Read Frog 內進行。刪除 note 或範本、修改 Cloze 序號、暫停、擱置、休眠或調整設定，都必須先經你確認。
 - **Git**：課程檔案自動 `git add`；未經你允許絕不推送。

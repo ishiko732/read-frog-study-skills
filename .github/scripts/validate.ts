@@ -59,6 +59,9 @@ const required: readonly string[] = [
   "NOTICE",
   "README.md",
   "docs/README.zh-CN.md",
+  "docs/README.zh-TW.md",
+  "docs/README.ja.md",
+  "docs/README.ko.md",
   "skills.sh.json",
   ".claude-plugin/plugin.json",
   ".claude-plugin/marketplace.json",
@@ -271,7 +274,8 @@ for (const file of mdFiles) {
     "",
   );
   const skillRoot = rel(file).match(/^skills\/[^/]+/)?.[0];
-  for (const match of body.matchAll(/!?\[[^\]]*\]\(([^)\s]+)[^)]*\)/g)) {
+  // Match on "](target)" so badge links like [![x][y]](target) are checked too.
+  for (const match of body.matchAll(/\]\(([^)\s]+)[^)]*\)/g)) {
     const raw = match[1];
     if (!raw || /^[a-z][a-z0-9+.-]*:/i.test(raw)) continue;
     const [target, anchor] = raw.split("#");

@@ -34,4 +34,4 @@ For the 7-column golden schema, `Explanation` starts with one `Rubric: ` (EN) or
 4. **Report**: show a short table (`#`, Concept, prompt summary, Lesson).
 5. **Edits**: `update_notes` merges cells (`null` clears one) and needs each note's `expectedUpdatedAt`. Fixing a typo or filling a blank cell is fine. Removing or renumbering cloze groups needs confirmation (§3).
 
-Pending cards: when a write fails (offline, out of calls, missing `notes:write`), append the rows to `notes/readfrog-pending.md` as a dated block with the target `notebase_id` and the cells keyed by field ID. At the next session start, deduplicate, `create_notes`, then delete the flushed block. Never drop cards silently.
+Pending cards: when a write fails (not connected, auth failed, out of calls, missing `notes:write`), append the rows to `notes/readfrog-pending.md` as a dated block with the target `notebase_id` and the cells keyed by field ID (by `field_map` role while no notebase is bound). At the next session start with Read Frog reachable, deduplicate, `create_notes`, then delete the flushed block. Never drop cards silently.

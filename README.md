@@ -53,7 +53,7 @@ Recommended grant:
 
 - **Read** `notebases`, `notes`, `card_templates`, `study`. `list_cards` / `get_card` need both `notes:read` and `study:read`.
 - **Write** `notes` for flashcards; `notebases` and `card_templates` during setup.
-- **Optional**: `study:write` only to change daily limits (`update_study_settings`) or put a log notebase to sleep (`set_notebase_sleep`), both after your confirmation. Ratings are never written: the skills never call `record_review`. `account` only if you want `whoami`.
+- **Optional**: `study:write` only for changes you confirm: daily limits (`update_study_settings`), suspending or burying cards, or putting a log notebase to sleep (`set_notebase_sleep`). Ratings are never written: the skills never call `record_review`. `account` only if you want `whoami`.
 
 Free accounts get 10 MCP tool calls per day (Pro 50); the skills keep calls to a minimum.
 
@@ -65,20 +65,24 @@ my-study-hub/
 ├── SOUL.md               # optional tutor persona (default: gentle companion)
 └── linear-algebra/
     ├── course.toml       # syllabus, current_lesson, providers, Read Frog field IDs
+    ├── graph.json        # lightweight concept dependency graph (requires / confused_with)
     ├── materials/        # textbooks, slides, papers, past exams
     ├── notes/            # lesson recaps + readfrog-pending.md (cards awaiting sync)
     ├── mistakes/         # active / resolved weak points
-    └── interactives/     # self-contained HTML widgets (<lesson>-<topic>.html)
+    ├── interactives/     # self-contained HTML widgets (<lesson>-<topic>.html)
+    └── experiments/      # optional code-lab skeletons for papers and algorithms
 ```
 
 A single-course folder puts the same files at its root.
 
 ## Guardrails
 
-- **Thin skills**: each `SKILL.md` stays under 200 lines; details load on demand from `references/`. Each skill works when installed alone.
+- **Thin skills**: each `SKILL.md` stays under 200 lines; details load on demand from `references/`. Each skill installs alone with no cross-skill links; `study-plan` defines the shared workspace format.
 - **Persona**: follows your `SOUL.md`, otherwise a [warm, patient default](./skills/study-session/references/tutor-persona.md) that affirms sound reasoning first and never mistakes ASCII math or typing friction for confusion.
-- **No snowballing**: reminders always resume `current_lesson` (or its `checkpoint`) and never skip ahead on their own.
-- **Anti-cheat practice**: exploratory widgets react locally; practice widgets never embed answers or grading, and learners send responses back to the agent.
+- **No snowballing**: reminders always resume `current_lesson` (or its `checkpoint`) and never skip ahead on their own. After the last lesson, the course enters a low-cadence consolidation phase before you decide to stop them.
+- **Prerequisite tracing**: `graph.json` records `requires` / `confused_with` edges between concepts, and sessions and reviews trace 1–2 hops upstream before drilling `mistakes/` or high-lapse cards. A gap outside the syllabus becomes an `external` node: small gaps get a 2–5 minute patch, large ones an offer of a prerequisite lesson or a separate course.
+- **Web checks**: web search runs by default (asking only when the host requires permission; silent local fallback if offline) to check edition errata, trace translations back to the original wording in your target language, and find a paper's closest related work and official code.
+- **Anti-cheat practice**: exploratory widgets react locally; practice widgets and code-lab skeletons (`experiments/`) never embed answers or grading, and learners send responses back to the agent.
 - **Atomic cards & golden template**: a 7-column schema with a standalone `Source` column, a responsive HTML+Liquid template (a `Rubric: ` / `判分要点：` self-grading box, `<details>`, `--rf-*` theme tokens, 44px tap targets), and `\(...\)` / `\[...\]` math.
 - **Clean FSRS data**: review data is read-only; ratings happen only in Read Frog. Deleting notes or templates, changing cloze numbers, and suspend, bury, sleep, or settings changes all require your confirmation.
 - **Git**: course files are staged with `git add`; nothing is pushed without your permission.

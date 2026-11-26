@@ -53,7 +53,7 @@ API 키 없이 OAuth 2.1로 인증합니다. 도구를 처음 호출하면 Read 
 
 - **읽기**: `notebases`, `notes`, `card_templates`, `study`. `list_cards` / `get_card`를 사용하려면 `notes:read`와 `study:read`가 모두 필요합니다.
 - **쓰기**: 플래시카드 생성에 `notes`, 초기 설정 시 `notebases`와 `card_templates`가 필요합니다.
-- **선택**: 일일 학습량 상한 변경(`update_study_settings`)이나 로그용 Notebase 휴면 설정(`set_notebase_sleep`)이 필요할 때만 `study:write`를 부여하세요(두 작업 모두 사전 확인을 거칩니다). 스킬은 평가 점수를 기록하지 않으며 `record_review`를 절대 호출하지 않습니다. `whoami`가 필요한 경우에만 `account`를 허용하세요.
+- **선택**: `study:write`는 사용자가 확인한 변경, 즉 일일 학습량 상한 변경(`update_study_settings`), 카드 일시 정지·숨김, 로그용 Notebase 휴면 설정(`set_notebase_sleep`)에만 필요합니다. 스킬은 평가 점수를 기록하지 않으며 `record_review`를 절대 호출하지 않습니다. `whoami`가 필요한 경우에만 `account`를 허용하세요.
 
 Free 계정은 하루 MCP 도구 호출이 10회(Pro는 50회)로 제한되므로 스킬이 호출 횟수를 최소한으로 유지합니다.
 
@@ -65,20 +65,24 @@ my-study-hub/
 ├── SOUL.md               # 선택형 튜터 페르소나 (기본값: 따뜻한 동반자)
 └── linear-algebra/
     ├── course.toml       # 커리큘럼, current_lesson, providers, Read Frog 필드 ID
+    ├── graph.json        # 경량 개념 의존성 그래프 (requires / confused_with)
     ├── materials/        # 교재, 강의 자료, 논문, 기출문제
     ├── notes/            # 차시별 복습 요약 + readfrog-pending.md (동기화 대기 카드)
     ├── mistakes/         # active / resolved 약점 기록
-    └── interactives/     # 자체 완결형 인터랙티브 HTML (<lesson>-<topic>.html)
+    ├── interactives/     # 자체 완결형 인터랙티브 HTML (<lesson>-<topic>.html)
+    └── experiments/      # 선택: 논문·알고리즘 코드 실험 골격
 ```
 
 단일 과목 폴더에서는 동일한 파일들을 루트 디렉터리에 바로 배치합니다.
 
 ## 가드레일
 
-- **경량 스킬 구조**: 각 `SKILL.md`는 200줄 이하로 유지하며, 세부 내용은 `references/`에서 필요할 때만 불러옵니다. 각 스킬은 단독으로 설치해도 동작합니다.
+- **경량 스킬 구조**: 각 `SKILL.md`는 200줄 이하로 유지하며, 세부 내용은 `references/`에서 필요할 때만 불러옵니다. 각 스킬은 단독으로 설치할 수 있으며(스킬 간 링크 없음), 공유 워크스페이스 형식은 `study-plan`이 정의합니다.
 - **페르소나**: `SOUL.md`가 있으면 이를 따르고, 없으면 [따뜻하고 인내심 있는 기본 페르소나](../skills/study-session/references/tutor-persona.md)를 적용합니다. 타당한 추론을 먼저 긍정하며, ASCII 수식이나 타이핑 불편을 개념 미숙으로 오판하지 않습니다.
-- **진도 눈덩이 방지**: 리마인더는 항상 `current_lesson`(또는 해당 `checkpoint`)부터 이어서 진행하며, 임의로 다음 차시로 건너뛰지 않습니다.
-- **부정행위 방지 연습**: 탐색형 위젯은 로컬에서 실시간으로 반응하지만, 연습형 위젯에는 정답이나 채점 로직을 내장하지 않으며 학습자의 답안을 에이전트로 보내 평가받습니다.
+- **진도 눈덩이 방지**: 리마인더는 항상 `current_lesson`(또는 해당 `checkpoint`)부터 이어서 진행하며, 임의로 다음 차시로 건너뛰지 않습니다. 마지막 차시 이후에는 저빈도 정착 복습 단계를 거친 뒤, 리마인더 중지 여부를 사용자가 결정합니다.
+- **선행 개념 역추적**: `graph.json`에 개념 간 `requires` / `confused_with` 간선을 기록하고, `mistakes/` 또는 lapse가 잦은 카드를 다루기 전에 선행 노드를 1–2단계 거슬러 올라가 점검합니다. 근본 원인이 커리큘럼 밖에 있으면 `external` 노드로 추가하고, 작은 공백은 그 자리에서 2–5분 보충 설명으로, 큰 공백은 선행 차시 삽입이나 별도 선행 과목 개설을 제안합니다.
+- **웹 검증**: 기본적으로 웹 검색을 수행해(호스트 승인이 필요한 경우에만 권한 요청, 오프라인 시 로컬로 자동 폴백) 판본 정오표(errata·최신 결과)를 확인하고, 번역서를 원서 원문과 대조해 학습 언어로 설명하며, 논문의 관련 연구와 공식 코드를 찾습니다.
+- **부정행위 방지 연습**: 탐색형 위젯은 로컬에서 실시간으로 반응하지만, 연습형 위젯과 코드 실험 골격(`experiments/`)에는 정답이나 채점 로직을 내장하지 않으며 학습자의 답안을 에이전트로 보내 평가받습니다.
 - **원자적 카드 & 골든 템플릿**: 독립된 `Source` 열을 포함한 7열 스키마를 사용합니다. `Rubric: ` / `判分要点：` 자가 평가 강조 박스, `<details>` 접기, `--rf-*` 테마 토큰, 44px 터치 영역을 갖춘 반응형 HTML+Liquid 템플릿과 `\(...\)` / `\[...\]` 수식 표기를 적용합니다.
 - **FSRS 데이터 무결성**: 복습 데이터는 읽기 전용이며 실제 평가는 Read Frog 앱 내에서만 이루어집니다. 노트나 템플릿 삭제, Cloze 번호 변경, 일시 정지(suspend), 숨김(bury), 휴면(sleep), 설정 변경은 모두 사용자 확인이 필수입니다.
 - **Git**: 학습 파일은 `git add`로 스테이징하며, 사용자 허가 없이 절대 푸시하지 않습니다.

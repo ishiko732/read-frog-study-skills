@@ -9,16 +9,18 @@ All three skills share state through plain files, so any host can resume without
 ├── profile.md                   # learner profile (override clause required)
 ├── SOUL.md                      # optional custom tutor persona
 ├── course.toml                  # syllabus, pointer, providers, Read Frog IDs
+├── graph.json                   # lightweight concept dependency graph
 ├── materials/                   # textbooks, slides, syllabi, past exams
 ├── notes/                       # lesson recaps (folder storage provider)
 │   └── readfrog-pending.md      # cards not yet written to Read Frog
 ├── mistakes/index.md            # weak-point log
-└── interactives/                # <lesson>-<topic>.html widgets
+├── interactives/                # <lesson>-<topic>.html widgets
+└── experiments/                 # optional <lesson>-<topic>/ code-lab skeletons
 
 <hub>/                           # multi-course hub
 ├── profile.md                   # shared by all courses
 ├── SOUL.md                      # optional, shared
-└── <course-slug>/               # course.toml, materials/, notes/, mistakes/, interactives/
+└── <course-slug>/               # everything else from the single-course layout
 ```
 
 Resolve the layout from the current directory:
@@ -41,6 +43,7 @@ deadline = "2026-12-20"       # optional, YYYY-MM-DD
 daily_minutes = 60
 buffer_ratio = 0.25           # 0.20–0.30
 current_lesson = "L03"        # the only pointer sessions and schedulers read
+phase = "learning"            # "learning" (default) | "consolidating" | "completed"
 
 [providers]
 storage = "folder"            # "folder" (default) | "readfrog" | "nmem"
@@ -48,7 +51,7 @@ ui = "auto"                   # "auto" | "orca" | "codex" | "claude" | "cli"
 schedule = "manual"           # "manual" | "orca" | "codex" | "claude"
 
 [readfrog]
-notebase_id = "0195f3a0-1234-7000-8000-abcdef012345"
+notebase_id = "0195f3a0-1234-7000-8000-abcdef012345"   # all IDs stay "" until Read Frog is bound
 notebase_name = "Linear Algebra"
 template_ids = ["0195f3a2-5678-7000-8000-abcdef012345"]
 log_notebase_id = ""          # only for providers.storage = "readfrog"
@@ -67,12 +70,15 @@ source = "0195f3a1-0007-7000-8000-abcdef012345"
 id = "strang-5e"
 title = "Introduction to Linear Algebra, 5th Edition — Gilbert Strang"
 path = "materials/strang-5e.pdf"   # relative path or official URL
-kind = "textbook"                  # "textbook" | "slides" | "syllabus" | "exam" | "paper"
+kind = "textbook"                  # "textbook" | "slides" | "syllabus" | "exam" | "paper" | "code"
+errata_url = ""                    # optional: official errata page
+# original_url = ""                # translations only: the original-language edition
 
 [[lessons]]
 id = "L03"
 title = "Column Space and Nullspace"
 source_ref = "Ch. 3.1–3.2"
+pages = "142-168"                  # optional: PDF page range for source_ref
 priority = "P0"                    # "P0" | "P1" | "P2"
 status = "in_progress"             # "pending" | "in_progress" | "done" | "skipped"
 estimated_minutes = 75
@@ -85,8 +91,14 @@ Lesson status:
 
 - `pending`: not started.
 - `in_progress`: paused; resume at `checkpoint`.
-- `done`: unassisted transfer check passed and wrap-up saved. Then set `current_lesson` to the next `pending` lesson.
+- `done`: unassisted transfer check passed and wrap-up saved. Then set `current_lesson` to the next `pending` or `in_progress` lesson in file order, so a prerequisite lesson inserted before a paused one hands back to it.
 - `skipped`: bypassed by placement, triage, or the user.
+
+Course `phase`:
+
+- `learning`: lessons remain.
+- `consolidating`: no lesson is `pending` or `in_progress`; low-cadence reminders run `study-review` on the last 2–3 lessons and `active` mistakes.
+- `completed`: those lessons have no `active` mistakes left, or the user ended the course. Read Frog keeps scheduling every card.
 
 ## 3. `profile.md`
 
@@ -120,3 +132,40 @@ Shard by topic for large courses and link the shards from `index.md`.
 ```
 
 Resolution rule (all skills): log a point as `active` when it failed or needed hints. Mark it `resolved` only after an unassisted pass in a later session than the one that logged it; across days is preferred.
+
+## 5. `graph.json`
+
+One concept graph per course. Sessions add one node per key concept they teach; sessions and reviews add edges as they surface. Nothing builds the whole graph up front. Excerpt:
+
+```json
+{
+  "schema_version": 1,
+  "nodes": [
+    {
+      "id": "column-space",
+      "label": "Column Space C(A)",
+      "lesson": "L03",
+      "requires": ["linear-combination"],
+      "confused_with": ["nullspace"],
+      "readfrog_note_ids": ["0195f3b0-0001-7000-8000-abcdef012345"]
+    },
+    {
+      "id": "linear-combination",
+      "label": "Linear combinations",
+      "lesson": "L01",
+      "requires": ["vector-arithmetic"]
+    },
+    {
+      "id": "vector-arithmetic",
+      "label": "Vector addition and scalar multiplication",
+      "external": true,
+      "external_course": "../precalculus"
+    }
+  ]
+}
+```
+
+- `id` is a unique kebab-case slug; `requires` (upstream prerequisites) and `confused_with` (symmetric, listed on either node) hold node IDs. Omit empty fields.
+- `external: true` marks a prerequisite outside this syllabus, so it has no `lesson`. The optional `external_course` is the relative path of the course folder that teaches it.
+- `readfrog_note_ids` (optional) maps lapsing cards back to their node. Replace the IDs when notes are split or deleted.
+- If the file is missing or unreadable, skip tracing and never block a session.

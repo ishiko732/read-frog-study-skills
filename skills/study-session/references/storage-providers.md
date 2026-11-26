@@ -1,6 +1,6 @@
 # Recap Storage (`providers.storage`)
 
-Recaps follow this setting. `course.toml`, `mistakes/`, and `notes/readfrog-pending.md` always stay local.
+Recaps follow this setting. `course.toml`, `graph.json`, `mistakes/`, and `notes/readfrog-pending.md` always stay local.
 
 ## Recap Format (about 40–120 lines)
 
