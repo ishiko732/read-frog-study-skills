@@ -23,7 +23,7 @@ No `course.toml`, or a syllabus change → `study-plan`. Weak-point drills or `p
 5. Read the previous lesson's recap via `providers.storage` ([references/storage-providers.md](./references/storage-providers.md)). If it is more than 3 days old, open with a 2-minute warm-up on it and those `active` mistakes, and mention the Read Frog backlog (`get_review_backlog`).
 6. If `notes/readfrog-pending.md` has entries and Read Frog is reachable, flush them ([references/flashcard-guide.md](./references/flashcard-guide.md) §4).
 
-**Read Frog offline** (not connected, auth failed, out of calls, or missing a scope): say so in one line; the first time, add a connection hint (MCP server `https://api.readfrog.app/api/mcp`, OAuth consent on first call). Never block the lesson: queue new cards in `notes/readfrog-pending.md`.
+**Read Frog offline** (not connected, auth failed, out of calls, or missing a scope): say so in one line; the first time, add a connection hint (MCP server `https://api.readfrog.app/api/mcp`, OAuth consent on first call). Never block the lesson: queue new notes in `notes/readfrog-pending.md`.
 
 | Entry | Path |
 | :- | :- |
@@ -41,7 +41,7 @@ No `course.toml`, or a syllabus change → `study-plan`. Weak-point drills or `p
   - 2 misses in a row on the same shape: drop to a smaller sub-goal or switch modality (visual, code, table).
   - Instant correct answer with a clear explanation: skip drills and go to a counterexample or the next step.
   - Fatigue or low time: stop at a sub-topic boundary and set `status = "in_progress"` with a precise `checkpoint`.
-  - Missing prerequisite: trace `graph.json` `requires` 1–2 hops. If the learner is still stuck at a node with no in-course prerequisite, probe 1–2 questions for a gap outside the syllabus and add it as an `external` node with a `requires` edge. Then size it:
+  - Missing prerequisite: trace `graph.json` `requires` 1–2 hops. If the learner is still stuck at a node with no in-course prerequisite, probe 1–2 questions for a gap outside the syllabus and add it as an `external` node with an acyclic `requires` edge. Then size it:
     - Small: a 2–5 minute patch now, logged `active` in `mistakes/`, plus 1–2 atomic cards if it will recur.
     - Large: offer a prerequisite lesson inserted before this one in `course.toml` (e.g. `L03-pre`; this lesson resumes after it) or a separate course via `study-plan`, linked by `external_course`. Change nothing until the user picks.
 
@@ -61,25 +61,24 @@ Run at lesson end, at a clean pause, or right away for external materials.
 2. **Where it belongs**: ask "would this hold for a different learner?" Yes → Read Frog and `notes/`; no (habits, pacing, analogies) → `profile.md`.
 3. **State**: write the recap via `providers.storage`, then update `course.toml` (`done` and advance `current_lesson`, or `in_progress` with a `checkpoint`).
 4. **Flashcards**: follow [references/flashcard-guide.md](./references/flashcard-guide.md). Create new notes directly with `create_notes` unless the user asked to preview first, then show a summary table. If Read Frog is offline, queue them as above.
-5. **Graph**: update `graph.json` (create `{"schema_version":1,"nodes":[]}` if missing) with one node per key concept taught (`id`, `label`, `lesson`, `requires`, `confused_with`, `readfrog_note_ids`) and any edges exposed today.
+5. **Graph**: update `graph.json` (create `{"schema_version":1,"nodes":[]}` if missing) with one node per key concept taught (`id`, `label`, `lesson`, `requires`, `confused_with`, `readfrog_note_ids`) and any acyclic `requires` edges exposed today.
 6. **Course end**: once no lesson is `pending` or `in_progress`, set `phase = "consolidating"` and keep the reminder, offering a lower cadence (every other day or weekly) that runs `study-review` on the last 2–3 lessons. If the user ends the course instead, mark the rest `skipped`, set `phase = "completed"`, and ask whether to stop the reminder (Orca: `orca automations edit <id> --trigger none`); cards keep their FSRS schedule in Read Frog.
 7. **Git**: inside a Git repository, `git add` the changed files, `experiments/` included.
 
-## Contract & Invariants
+## Contract
 
-- **Pre**: `∃course.toml ∧ TargetLesson(l)` — Expects a workspace scaffolded by `study-plan`. **Fallback when `¬∃course.toml`**: do not assume scaffolded files exist; explicitly recommend running `study-plan` first, or ask whether to run a lightweight ad-hoc session without writing `course.toml`/`graph.json`.
-- **Post**: `Logged(l) ∧ ((Online(ReadFrog) → CreatedNotes(l)) ∧ (¬Online(ReadFrog) → AppendedPending(l)))` — Lesson logged locally, and cards either synced to Read Frog or queued in `readfrog-pending.md`.
-- **Read-only FSRS**: `∀a ∈ AgentOps: ¬Calls(a, record_review) ∧ ¬Calls(a, undo_review)` — Never grade cards or undo reviews on the user's behalf.
-- **Anti-cheat artifacts**: `∀w ∈ PracticeWidgets ∪ Experiments: ¬EmbedsAnswer(w) ∧ ¬LocalGrade(w)` — Interactive widgets and `experiments/` never embed answers or grade locally.
-- **Never skip `in_progress`**: `(∃l: status(l) = in_progress) → NextLesson = l` — Even if an external prerequisite lesson is inserted earlier, finish or explicitly defer the `in_progress` lesson first.
-- **Closed atomic cards**: `∀c ∈ NewCards: FreeVars(front(c)) = ∅` — Every new card front binds all referents to concrete terms (see [references/flashcard-guide.md](./references/flashcard-guide.md)).
+- **Domain**: `Lessons` = `[[lessons]]` IDs in file order (`<`); `Unfinished` = `{l ∈ Lessons: status(l) ∈ {pending, in_progress}}`; `NewNotes` = notes drafted this session; `AllowedNotebases` = `{notebase_id}`, plus `log_notebase_id` when `providers.storage = "readfrog"`; `V(graph)` = `graph.json` nodes, `Requires⁺` = transitive closure of `requires`; `PracticeWidgets` = practice widgets in `interactives/` (§2); `Experiments` = code-lab skeletons in `experiments/`; `DestructiveOps` = the destructive gate's list below; `Refs` = IDs, node refs, URLs, and page ranges written or cited (an `id` being defined is not a reference); `Known` = workspace files, this skill's files, Read Frog results, and fetched sources.
+- **Pre**: `∃course.toml ∧ (current_lesson ∈ Lessons ∨ ExternalMaterial)`. Without `course.toml`, stop and suggest `study-plan`.
+- **Post**: `RecapSaved ∧ CourseStateUpdated ∧ (∀n ∈ NewNotes: Created(n) ∨ Pending(n))` — after any failed write (offline, auth, quota), a new note waits in `notes/readfrog-pending.md`.
 
 ## Hard Boundaries
 
 - At most one check question per turn.
-- No answers or grading logic inside practice widgets or code-lab skeletons.
-- Read Frog fields use `\(...\)` / `\[...\]` math and no chat-relative wording (never `$...$`).
-- Never call `record_review` or `undo_review`; ratings happen only in Read Frog's review screen.
-- Ask before `delete_notes`, `delete_card_template`, `delete_notebase`, removing or renumbering `{{cN::…}}` groups, `set_card_suspended`, `set_card_buried`, `set_notebase_sleep`, or `update_study_settings`.
-- Never move `current_lesson` past an unfinished lesson, insert lessons, or stop reminders without the user's choice.
-- Never `git push` without explicit permission.
+- Read Frog cells use `\(...\)` / `\[...\]` math (never `$...$`) and self-contained prompts ([references/flashcard-guide.md](./references/flashcard-guide.md)); writes stay inside `AllowedNotebases` (`∀op, nb: Mutates(op, nb) → nb ∈ AllowedNotebases`).
+- **Anti-cheat** (`∀w ∈ PracticeWidgets ∪ Experiments: ¬EmbedsAnswer(w) ∧ ¬LocalGrade(w)`): no answers, expected values, hashes, regex matchers, or grading logic. Exploratory widgets may react locally.
+- **No grading** (`¬Calls(record_review) ∧ ¬Calls(undo_review)`): ratings happen only in Read Frog's review screen.
+- **Lesson pointer** (`Unfinished ≠ ∅ → current_lesson = min_<(Unfinished)`): `current_lesson` is the first `pending` or `in_progress` lesson in file order, so an inserted `L03-pre` runs before the paused `L03` and hands back to it. Reorder, insert, or skip lessons only on the user's choice.
+- **Concept DAG** (`∀v ∈ V(graph): KeyConcept(v) ∧ ¬Requires⁺(v, v)`): nodes are key concepts (`external: true` included), never cards or papers, and `requires` has no cycles.
+- **Two-stage end** (`phase ∈ {consolidating, completed} → Unfinished = ∅`): reach `completed` only through the `consolidating` exit or the user ending the course (§3.6).
+- **Destructive gate** (`∀op ∈ DestructiveOps: Execute(op) → Confirmed(op)`): ask before `delete_notes`, `update_card_template`, `delete_card_template`, `delete_notebase`, `delete_notebase_field`, removing or renumbering `{{cN::…}}` groups, `set_card_suspended`, `set_card_buried`, `set_notebase_sleep`, `update_study_settings`, stopping or removing reminders, and `git push`.
+- **No non-referring terms** (`∀t ∈ Refs: Exists(t, Known)`): copy every ID, node ref, URL, or page range from `Known`; never invent one, and say so when one cannot be found.

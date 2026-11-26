@@ -130,7 +130,7 @@ codex plugin add read-frog-study-skills@read-frog-study-skills
 **Google Antigravity**（技能 + MCP，MCP 配置来自 [`mcp_config.json`](../mcp_config.json)）：
 
 ```bash
-git clone https://github.com/ishiko732/read-frog-study-skills.git
+git clone --depth 1 https://github.com/ishiko732/read-frog-study-skills.git
 agy plugin install ./read-frog-study-skills
 ```
 

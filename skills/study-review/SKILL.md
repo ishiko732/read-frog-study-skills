@@ -10,13 +10,9 @@ description: >-
 
 # Study Review
 
-Use Read Frog's real review data and the local `mistakes/` log to drill weak concepts, without touching Read Frog's scheduling data.
+Use Read Frog's real review data and the local `mistakes/` log to drill weak concepts, without ever grading cards for the learner.
 
 Brand-new lessons or post-class capture → `study-session`. No `course.toml`, a new syllabus, or notebase changes → `study-plan`.
-
-## Iron Law: Never Grade for the Learner
-
-Never call `record_review` or `undo_review`, even if asked. Each rating writes permanent FSRS history, and drills in chat are not flashcard recall. Real ratings happen only in Read Frog's review screen.
 
 ## 1. Read-Only Diagnosis
 
@@ -35,7 +31,7 @@ Never call `record_review` or `undo_review`, even if asked. Each rating writes p
 
 Ask one question per turn. Escalate hints one rung at a time (Nudge → Structure → Partial → Reveal). After 2 misses in a row, drop to a smaller sub-goal or switch modality.
 
-Probe upstream gaps from the diagnosis first. Record a gap outside the syllabus as an `external` node with a `requires` edge. Small gap: patch it in 2–5 minutes. Large gap: offer a prerequisite lesson in `course.toml` or a separate course via `study-plan`, and change nothing until the user picks.
+Probe upstream gaps from the diagnosis first. Record a gap outside the syllabus as an `external` node with an acyclic `requires` edge. Small gap: patch it in 2–5 minutes. Large gap: offer a prerequisite lesson in `course.toml` or a separate course via `study-plan`, and change nothing until the user picks.
 
 | Signal | Drill | Card change (proposal) |
 | :- | :- | :- |
@@ -48,25 +44,26 @@ Probe upstream gaps from the diagnosis first. Record a gap outside the syllabus 
 ## 3. Sync
 
 1. **`mistakes/`**: mark an entry `resolved` only after an unassisted pass in a later session than the one that logged it. Keep hint-assisted passes `active` with updated notes, and log any new traps as `active`.
-2. **New cards**: create them directly with `create_notes`.
-   - Each card holds one fact, stands alone outside the chat, uses `\(...\)` / `\[...\]` math, has a traceable `Source`, and its cells are keyed by field ID.
+2. **New notes**: create them directly with `create_notes`.
+   - Each note holds one fact, stands alone outside the chat (no chat-dependent pronouns; every quantifier names its domain), uses `\(...\)` / `\[...\]` math, has a traceable `Source`, and keys cells by field ID.
    - Deduplicate first with one `list_notes` query.
-   - If the write fails, append the rows to `notes/readfrog-pending.md` (dated, with `notebase_id`); the next session flushes them.
-3. **Ask first**: `delete_notes` or `delete_card_template` (deletes cards and their review history; replaced fat cards lose their history), removing or renumbering `{{cN::…}}` groups in `update_notes`, `set_card_suspended`, `set_card_buried`, `set_notebase_sleep`, and `update_study_settings`.
-4. **Recap, graph & Git**: write a short consolidation summary via `providers.storage` (default: `notes/<lesson-id>-review-<date>.md`). Update `graph.json` with new edges or `external` nodes, and replace `readfrog_note_ids` of split or deleted notes. Inside a Git repository, `git add` the changes.
+   - If `create_notes` fails (offline, auth expired, or out of calls), append the new rows to `notes/readfrog-pending.md` (dated, with `notebase_id`); the next session flushes them. Never queue edits, splits, deletions, or schedule writes in `readfrog-pending.md`—record unapplied ones as **deferred** in the recap.
+3. **Ask first**: `delete_notes` or `delete_card_template` (deletes cards and their review history; replaced fat cards lose their history), `update_card_template`, `delete_notebase`, `delete_notebase_field`, removing or renumbering `{{cN::…}}` groups in `update_notes`, `set_card_suspended`, `set_card_buried`, `set_notebase_sleep`, `update_study_settings`, stopping or removing reminders, and `git push`.
+4. **Recap, graph & Git**: write a short consolidation summary via `providers.storage` (default: `notes/<lesson-id>-review-<date>.md`). Update `graph.json` with new acyclic `requires` edges or `external` nodes, and replace `readfrog_note_ids` of split or deleted notes. Inside a Git repository, `git add` the changes.
 5. **Course end**: with `phase = "consolidating"`, once the last 2–3 lessons have no `active` mistakes, or the user ends the course, set `phase = "completed"` and ask whether to stop the reminder (Orca: `orca automations edit <id> --trigger none`). Cards keep their FSRS schedule in Read Frog: no sleep, no deletion.
 
-## Contract & Invariants
+## Contract
 
-- **Pre**: `∃course.toml ∨ ∃Notebase` — Expects a course workspace or Read Frog notebase. **Fallback when `¬∃course.toml`**: degrade gracefully to Read Frog–only review (or prompt to run `study-plan`) without assuming local session logs exist.
-- **Post**: `Diagnosed ∧ ((Online(ReadFrog) → AppliedApprovedFixes) ∧ (¬Online(ReadFrog) → AppendedPending))` — Diagnosis complete; approved card fixes synced or queued offline.
-- **Read-only FSRS**: `∀a ∈ AgentOps: ¬Calls(a, record_review) ∧ ¬Calls(a, undo_review)` — Never grade cards or undo reviews on the user's behalf.
-- **Destructive gate**: `∀op ∈ DestructiveOps: Execute(op) → ExplicitUserConfirm(op)` — Confirm explicitly before deleting notes, editing templates, or renumbering cloze groups.
-- **Never skip `in_progress`**: `(∃l: status(l) = in_progress) → NextLesson = l` — Finish or explicitly defer any `in_progress` lesson before advancing.
+- **Domain**: `Unfinished` = lessons in `course.toml` with `status ∈ {pending, in_progress}`; `NewNotes` = notes created in §3.2; `Fixes` = approved changes other than creates (edits, splits, deletions, and template, study, sleep, suspend, or bury changes); `AllowedNotebases` = `{notebase_id}`, plus `log_notebase_id` when `providers.storage = "readfrog"`; `V(graph)` = `graph.json` nodes, `Requires⁺` = transitive closure of `requires`; `DestructiveOps` = the §3.3 "Ask first" list; `Refs` = IDs, node refs, URLs, and page ranges written or cited (an `id` being defined is not a reference); `Known` = workspace files, this skill's files, Read Frog results, and fetched sources.
+- **Pre**: `∃course.toml`. Without it, stop and suggest `study-plan`.
+- **Post**: `SummaryShared ∧ RecapSaved ∧ (∀n ∈ NewNotes: Created(n) ∨ Pending(n)) ∧ (∀f ∈ Fixes: Applied(f) ∨ Deferred(f))` — an unapplied fix is listed as deferred in the recap, never queued (§3.2).
 
 ## Hard Boundaries
 
-- Zero `record_review` / `undo_review` calls.
-- Read Frog diagnostics stay read-only; every change follows the confirmation rules in §3.
+- **No grading** (`¬Calls(record_review) ∧ ¬Calls(undo_review)`), even if asked: each rating writes permanent FSRS history, chat drills are not flashcard recall, and real ratings happen only in Read Frog's review screen.
+- **Read-only diagnosis**: §1 only reads; §3 writes stay inside `AllowedNotebases` (`∀op, nb: Mutates(op, nb) → nb ∈ AllowedNotebases`).
+- **Destructive gate** (`∀op ∈ DestructiveOps: Execute(op) → Confirmed(op)`): confirm each §3.3 "Ask first" operation before running it.
 - No reworded duplicate cards; use isomorphic drills or one true contrast card.
-- Never `git push` without explicit permission.
+- **Concept DAG** (`∀v ∈ V(graph): KeyConcept(v) ∧ ¬Requires⁺(v, v)`): nodes are key concepts (`external: true` included), never cards or papers, and `requires` has no cycles.
+- **Two-stage end** (`phase ∈ {consolidating, completed} → Unfinished = ∅`): reach `completed` only through the §3.5 exit or the user ending the course.
+- **No non-referring terms** (`∀t ∈ Refs: Exists(t, Known)`): copy every ID, node ref, URL, or page range from `Known`; never invent one, and say so when one cannot be found.

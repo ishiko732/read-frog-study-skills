@@ -12,21 +12,17 @@ Each card must still make sense months later in Read Frog, with no memory of tod
 
 | # | Rule | Bad | Good |
 | :- | :- | :- | :- |
-| 1 | One fact per card | "Define rank and nullity, then prove rank–nullity." | "For an \(m \times n\) matrix of rank \(r\), what is \(\dim N(A)\)?" → "\(n - r\)" |
+| 1 | One fact per card | "Define rank and nullity, then prove rank–nullity." | "For an \(m \times n\) matrix \(A\) of rank \(r\), what is \(\dim N(A)\)?" → "\(n - r\)" |
 | 2 | Unambiguous prompt | "What happens when a matrix is singular?" | "How many pivots does elimination give on an \(n \times n\) singular matrix?" → "Fewer than \(n\)." |
-| 3 | No yes/no prompts | "Does \(AB = BA\) for square matrices?" | "If \(A\) has distinct eigenvalues, when does \(AB = BA\)?" → "When \(B\) is diagonal in \(A\)'s eigenbasis (shared eigenvectors)." |
+| 3 | No yes/no prompts | "Does \(AB = BA\) for square matrices?" | "If \(A\) has distinct eigenvalues, when does a square matrix \(B\) satisfy \(AB = BA\)?" → "When \(B\) is diagonal in \(A\)'s eigenbasis (shared eigenvectors)." |
 | 4 | The answer doesn't repeat the prompt | A: "The derivative of \(\ln x\) is \(1/x\)." | A: "\(\frac{1}{x}\)" |
-| 5 | Stands alone outside the chat | "Why did step 2 fail in our example?" | "Why does L'Hôpital not apply to \(\lim_{x \to 0} \frac{\cos x}{x}\)?" → "The form is \(1/0\), not \(0/0\)." |
+| 5 | Stands alone (no context-dependent free variables) | "When does it guarantee convergence?" / "Why did step 2 fail in our example?" | "When does the Monotone Convergence Theorem guarantee a real sequence converges?" / "Why does L'Hôpital not apply to \(\lim_{x \to 0} \frac{\cos x}{x}\)?" → "The form is \(1/0\), not \(0/0\)." |
 | 6 | Traceable `Source` | "from our chat", "uploaded PDF", blank | `Strang 5e, Ch. 3.2, p. 142`, a canonical URL, or `notes/L03-subspaces.md` |
+| 7 | Explicit quantifier domain | "What is the worst-case lower bound for all sorting algorithms?" / "Sorting algorithms need \(\Omega(n \log n)\) time — why?" | "What is the worst-case time lower bound for all **comparison-based** sorting algorithms on \(n\) items?" → "\(\Omega(n \log n)\)" |
+
+**Prompt invariant** (`∀n ∈ WrittenNotes: ¬Deixis(prompt(n)) ∧ (Quantified(prompt(n)) → ExplicitDomain(prompt(n)))`, where `WrittenNotes` = notes whose prompt `create_notes` or `update_notes` writes, and `prompt(n)` = the `Question` or `clozeText` cell): no chat-dependent pointers ("it", "this method", "the previous theorem", "our example"), though symbols defined in the prompt or in standard notation (a matrix \(A\)) are fine (Rule 5); every quantifier, including a bare plural such as "Sorting algorithms need…", names its domain (Rule 7).
 
 For the 7-column golden schema, `Explanation` starts with one `Rubric: ` (EN) or `判分要点：` (ZH) line, which renders in the highlighted self-grading box. Reasoning lines follow it and render inside `<details>`. If a notebase has no `Source` column, suggest adding one (study-plan setup, with confirmation).
-
-### Closed Atomic Sentence Check
-
-- **No free variables (`L(t)`, never open formula `L(x)`)**: `∀c ∈ Cards: FreeVars(front(c)) = ∅` — Bind every referent to a concrete term `t` (no dangling "it", "this method", or "the previous theorem") so the card front has a self-contained truth value / unique answer outside the lesson context.
-  - Bad (`L(x)`): "When does it guarantee convergence?"
-  - Good (`L(t)`): "When does the Monotone Convergence Theorem guarantee a sequence converges?"
-- **Atomic over conjunctive**: Prefer independently testable atomic sentences `P(t)`, `Q(t)` over packing `P(t) ∧ Q(t) ∧ R(t)` into one card, unless the recall target itself is a named bundle.
 
 ## 3. Math & Cloze
 
@@ -41,4 +37,4 @@ For the 7-column golden schema, `Explanation` starts with one `Rubric: ` (EN) or
 4. **Report**: show a short table (`#`, Concept, prompt summary, Lesson).
 5. **Edits**: `update_notes` merges cells (`null` clears one) and needs each note's `expectedUpdatedAt`. Fixing a typo or filling a blank cell is fine. Removing or renumbering cloze groups needs confirmation (§3).
 
-Pending cards: when a write fails (not connected, auth failed, out of calls, missing `notes:write`), append the rows to `notes/readfrog-pending.md` as a dated block with the target `notebase_id` and the cells keyed by field ID (by `field_map` role while no notebase is bound). At the next session start with Read Frog reachable, deduplicate, `create_notes`, then delete the flushed block. Never drop cards silently.
+Pending notes: when `create_notes` fails (not connected, auth failed, out of calls, missing `notes:write`), append the rows to `notes/readfrog-pending.md` as a dated block with the target `notebase_id` and the cells keyed by field ID (by `field_map` role while no notebase is bound). At the next session start with Read Frog reachable, deduplicate, `create_notes`, then delete the flushed block. Never drop notes silently.

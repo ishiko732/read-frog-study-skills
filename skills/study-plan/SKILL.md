@@ -53,19 +53,16 @@ File formats: [references/course-toml-schema.md](./references/course-toml-schema
 3. Git: outside a repository, offer `git init`. Inside one, `git add` changed course files.
 4. Optional reminders: ask for the time and cadence, then configure the host scheduler. Scheduled runs resume `current_lesson` and never advance it on their own.
 
-Done when `course.toml` has the buffer, `P0`–`P2` tags, material metadata, and Read Frog IDs (empty only while Read Frog is unreachable), `graph.json` is initialized, `profile.md` has the override clause, and all four folders exist.
+Done when `course.toml` has the buffer, `P0`–`P2` tags, material metadata, and Read Frog IDs (empty only when Read Frog is unreachable or the user declines binding), `graph.json` is initialized, `profile.md` has the override clause, and all four folders exist.
 
-## Contract & Invariants
+## Contract
 
-- **Pre**: `Topic(T) ∨ SourceMaterial(S)` — User supplies a topic or source material to plan.
-- **Post**: `∃course.toml ∧ ∃graph.json ∧ (Online(ReadFrog) → ∃Notebase(T))` — Workspace scaffolded and Read Frog notebase ready when online.
-- **DAG & concept-only graph**: `∀u, v ∈ V(graph): Requires⁺(u, v) → u ≠ v` and `∀v ∈ V(graph): Concept(v) ∧ ¬Paper(v)` — `graph.json` is strictly acyclic and stores knowledge concepts (including `external: true` prerequisites), never papers.
-- **Two-stage course completion**: `(∀l ∈ RequiredLessons: status(l) = done) → status(course) = consolidating` — Never jump straight to `completed` or stop schedules before consolidation is confirmed.
-- **Destructive gate**: `∀op ∈ DestructiveOps: Execute(op) → ExplicitUserConfirm(op)` — Confirm explicitly before deleting notes/templates or altering schedules destructively.
+- **Domain**: `UserInput` = topics and materials the user supplies; `DestructiveOps` = the confirmation gate's list below; `Refs` = notebase, field, template, and lesson IDs, URLs, and page ranges written or cited (an `id` being defined is not a reference); `Known` = workspace files, this skill's files, Read Frog results, and fetched sources.
+- **Pre**: `∃x ∈ UserInput: Topic(x) ∨ Material(x)`. An existing `course.toml` without a syllabus change routes as above.
+- **Post**: the "Done when" state, so `∃course.toml ∧ ∃graph.json ∧ (Online ∧ Confirmed(binding) → notebase_id ≠ "")`, where `Online` = Read Frog reachable.
 
 ## Hard Boundaries
 
-- No notebase binding, new field, or template change before the user confirms what was shown.
-- `delete_notebase`, `delete_notebase_field`, `delete_card_template`, and `update_study_settings` need explicit approval after stating the blast radius.
-- Never call `record_review` or `undo_review`.
-- Never `git push` without explicit permission.
+- **Confirmation gate** (`∀op ∈ DestructiveOps: Execute(op) → Confirmed(op)`): bind or create a notebase, add or edit a field (`create_notebase_field`, `update_notebase_field`), or create or update a card template (`create_card_template`, `update_card_template`) only after the user confirms what was shown. State the blast radius and get explicit approval before `delete_notebase`, `delete_notebase_field`, `delete_card_template`, `update_study_settings`, `set_notebase_sleep`, overwriting existing course files, stopping or removing reminders, or `git push`.
+- **No grading** (`¬Calls(record_review) ∧ ¬Calls(undo_review)`): never call `record_review` or `undo_review`.
+- **No non-referring terms** (`∀t ∈ Refs: Exists(t, Known)`): copy every ID, URL, or page range from `Known`; never invent one, and say so when one cannot be found.
