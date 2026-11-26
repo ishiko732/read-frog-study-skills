@@ -34,6 +34,8 @@
       "I want to learn linear algebra before my exam next month—help me plan the course.",
       "Start or continue my current lesson in course.toml.",
       "Run a targeted review on my high-lapse Read Frog cards and active mistakes."
-    ]
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

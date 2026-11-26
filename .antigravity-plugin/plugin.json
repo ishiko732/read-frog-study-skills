@@ -11,6 +11,7 @@
   "homepage": "https://readfrog.app/mcp",
   "repository": "https://github.com/ishiko732/read-frog-study-skills.git",
   "license": "Apache-2.0",
+  "logo": "./assets/icon.png",
   "keywords": [
     "read-frog",
     "study",

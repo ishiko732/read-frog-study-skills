@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="../assets/icon.png" width="96" alt="Read Frog Study Skills" />
+
 <h1>Read Frog Study Skills</h1>
 
 <p>

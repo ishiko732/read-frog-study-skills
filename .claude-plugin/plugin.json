@@ -10,6 +10,7 @@
   "privacyPolicyUrl": "https://readfrog.app/privacy-policy",
   "repository": "https://github.com/ishiko732/read-frog-study-skills.git",
   "license": "Apache-2.0",
+  "icon": "./assets/icon.png",
   "keywords": [
     "read-frog",
     "study",
