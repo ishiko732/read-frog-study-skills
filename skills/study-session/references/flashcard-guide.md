@@ -21,6 +21,13 @@ Each card must still make sense months later in Read Frog, with no memory of tod
 
 For the 7-column golden schema, `Explanation` starts with one `Rubric: ` (EN) or `判分要点：` (ZH) line, which renders in the highlighted self-grading box. Reasoning lines follow it and render inside `<details>`. If a notebase has no `Source` column, suggest adding one (study-plan setup, with confirmation).
 
+### Closed Atomic Sentence Check
+
+- **No free variables (`L(t)`, never open formula `L(x)`)**: `∀c ∈ Cards: FreeVars(front(c)) = ∅` — Bind every referent to a concrete term `t` (no dangling "it", "this method", or "the previous theorem") so the card front has a self-contained truth value / unique answer outside the lesson context.
+  - Bad (`L(x)`): "When does it guarantee convergence?"
+  - Good (`L(t)`): "When does the Monotone Convergence Theorem guarantee a sequence converges?"
+- **Atomic over conjunctive**: Prefer independently testable atomic sentences `P(t)`, `Q(t)` over packing `P(t) ∧ Q(t) ∧ R(t)` into one card, unless the recall target itself is a named bundle.
+
 ## 3. Math & Cloze
 
 - Math: `\(...\)` inline and `\[...\]` display. `$...$` shows up as literal dollar signs.

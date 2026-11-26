@@ -55,6 +55,14 @@ File formats: [references/course-toml-schema.md](./references/course-toml-schema
 
 Done when `course.toml` has the buffer, `P0`–`P2` tags, material metadata, and Read Frog IDs (empty only while Read Frog is unreachable), `graph.json` is initialized, `profile.md` has the override clause, and all four folders exist.
 
+## Contract & Invariants
+
+- **Pre**: `Topic(T) ∨ SourceMaterial(S)` — User supplies a topic or source material to plan.
+- **Post**: `∃course.toml ∧ ∃graph.json ∧ (Online(ReadFrog) → ∃Notebase(T))` — Workspace scaffolded and Read Frog notebase ready when online.
+- **DAG & concept-only graph**: `∀u, v ∈ V(graph): Requires⁺(u, v) → u ≠ v` and `∀v ∈ V(graph): Concept(v) ∧ ¬Paper(v)` — `graph.json` is strictly acyclic and stores knowledge concepts (including `external: true` prerequisites), never papers.
+- **Two-stage course completion**: `(∀l ∈ RequiredLessons: status(l) = done) → status(course) = consolidating` — Never jump straight to `completed` or stop schedules before consolidation is confirmed.
+- **Destructive gate**: `∀op ∈ DestructiveOps: Execute(op) → ExplicitUserConfirm(op)` — Confirm explicitly before deleting notes/templates or altering schedules destructively.
+
 ## Hard Boundaries
 
 - No notebase binding, new field, or template change before the user confirms what was shown.

@@ -56,6 +56,14 @@ Probe upstream gaps from the diagnosis first. Record a gap outside the syllabus 
 4. **Recap, graph & Git**: write a short consolidation summary via `providers.storage` (default: `notes/<lesson-id>-review-<date>.md`). Update `graph.json` with new edges or `external` nodes, and replace `readfrog_note_ids` of split or deleted notes. Inside a Git repository, `git add` the changes.
 5. **Course end**: with `phase = "consolidating"`, once the last 2–3 lessons have no `active` mistakes, or the user ends the course, set `phase = "completed"` and ask whether to stop the reminder (Orca: `orca automations edit <id> --trigger none`). Cards keep their FSRS schedule in Read Frog: no sleep, no deletion.
 
+## Contract & Invariants
+
+- **Pre**: `∃course.toml ∨ ∃Notebase` — Expects a course workspace or Read Frog notebase. **Fallback when `¬∃course.toml`**: degrade gracefully to Read Frog–only review (or prompt to run `study-plan`) without assuming local session logs exist.
+- **Post**: `Diagnosed ∧ ((Online(ReadFrog) → AppliedApprovedFixes) ∧ (¬Online(ReadFrog) → AppendedPending))` — Diagnosis complete; approved card fixes synced or queued offline.
+- **Read-only FSRS**: `∀a ∈ AgentOps: ¬Calls(a, record_review) ∧ ¬Calls(a, undo_review)` — Never grade cards or undo reviews on the user's behalf.
+- **Destructive gate**: `∀op ∈ DestructiveOps: Execute(op) → ExplicitUserConfirm(op)` — Confirm explicitly before deleting notes, editing templates, or renumbering cloze groups.
+- **Never skip `in_progress`**: `(∃l: status(l) = in_progress) → NextLesson = l` — Finish or explicitly defer any `in_progress` lesson before advancing.
+
 ## Hard Boundaries
 
 - Zero `record_review` / `undo_review` calls.

@@ -65,6 +65,15 @@ Run at lesson end, at a clean pause, or right away for external materials.
 6. **Course end**: once no lesson is `pending` or `in_progress`, set `phase = "consolidating"` and keep the reminder, offering a lower cadence (every other day or weekly) that runs `study-review` on the last 2–3 lessons. If the user ends the course instead, mark the rest `skipped`, set `phase = "completed"`, and ask whether to stop the reminder (Orca: `orca automations edit <id> --trigger none`); cards keep their FSRS schedule in Read Frog.
 7. **Git**: inside a Git repository, `git add` the changed files, `experiments/` included.
 
+## Contract & Invariants
+
+- **Pre**: `∃course.toml ∧ TargetLesson(l)` — Expects a workspace scaffolded by `study-plan`. **Fallback when `¬∃course.toml`**: do not assume scaffolded files exist; explicitly recommend running `study-plan` first, or ask whether to run a lightweight ad-hoc session without writing `course.toml`/`graph.json`.
+- **Post**: `Logged(l) ∧ ((Online(ReadFrog) → CreatedNotes(l)) ∧ (¬Online(ReadFrog) → AppendedPending(l)))` — Lesson logged locally, and cards either synced to Read Frog or queued in `readfrog-pending.md`.
+- **Read-only FSRS**: `∀a ∈ AgentOps: ¬Calls(a, record_review) ∧ ¬Calls(a, undo_review)` — Never grade cards or undo reviews on the user's behalf.
+- **Anti-cheat artifacts**: `∀w ∈ PracticeWidgets ∪ Experiments: ¬EmbedsAnswer(w) ∧ ¬LocalGrade(w)` — Interactive widgets and `experiments/` never embed answers or grade locally.
+- **Never skip `in_progress`**: `(∃l: status(l) = in_progress) → NextLesson = l` — Even if an external prerequisite lesson is inserted earlier, finish or explicitly defer the `in_progress` lesson first.
+- **Closed atomic cards**: `∀c ∈ NewCards: FreeVars(front(c)) = ∅` — Every new card front binds all referents to concrete terms (see [references/flashcard-guide.md](./references/flashcard-guide.md)).
+
 ## Hard Boundaries
 
 - At most one check question per turn.
