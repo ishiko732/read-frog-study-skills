@@ -13,7 +13,7 @@ Three ignored reminders all point at the same lesson.
 Prompt for every scheduler (adapt the path and language):
 
 ```text
-Open <course-dir>/course.toml, load profile.md and the active entries in mistakes/. If current_lesson is "in_progress", greet me with the checkpoint and resume it; if "pending", start it interactively. Never move past current_lesson unless it is already "done" or "skipped". If no lesson is left, run study-review on the last 2–3 lessons and the active mistakes instead.
+Open <course-dir>/course.toml, load profile.md (in a hub, then <course-dir>/profile.md on top) and the active entries in mistakes/. If current_lesson is "in_progress", greet me with the checkpoint and resume it; if "pending", start it interactively. Never move past current_lesson unless it is already "done" or "skipped". If no lesson is left, run study-review on the last 2–3 lessons and the active mistakes instead.
 ```
 
 ## 2. Cadence

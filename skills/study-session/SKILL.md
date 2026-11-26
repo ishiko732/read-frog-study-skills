@@ -16,8 +16,8 @@ No `course.toml`, or a syllabus change → `study-plan`. Weak-point drills or `p
 
 ## Start
 
-1. Find `course.toml` (current folder, or a hub course folder). `profile.md` and `SOUL.md` sit next to it, or one level up in a hub.
-2. Persona: follow `SOUL.md` if present, otherwise [references/tutor-persona.md](./references/tutor-persona.md). Precedence: the current conversation, then `SOUL.md`, then `profile.md`.
+1. Find the course root (`course.toml` here or in a hub subfolder). Relative to it, load `../profile.md` if present and layer `./profile.md` on top; load `./SOUL.md`, falling back to `../SOUL.md`.
+2. Persona: follow `SOUL.md` if present, otherwise [references/tutor-persona.md](./references/tutor-persona.md). Precedence: `current conversation > SOUL.md > ./profile.md > ../profile.md`.
 3. Read `current_lesson`, its `status`, `checkpoint`, `source_ref`, `pages`, and `teaching_notes`, plus `[providers]` and `[readfrog]`. From long materials, read only that lesson's page or section range.
 4. Load `active` entries in `mistakes/` related to today's topic or its prerequisites (`graph.json` `requires`, if present).
 5. Read the previous lesson's recap via `providers.storage` ([references/storage-providers.md](./references/storage-providers.md)). If it is more than 3 days old, open with a 2-minute warm-up on it and those `active` mistakes, and mention the Read Frog backlog (`get_review_backlog`).
@@ -58,7 +58,7 @@ Read [references/interactive-visuals.md](./references/interactive-visuals.md) be
 Run at lesson end, at a clean pause, or right away for external materials.
 
 1. **Mistakes**: separate first-try passes from hint-assisted ones. Log failed or hinted points `active`. Mark older items `resolved` only after an unassisted pass in a later session than the one that logged them.
-2. **Where it belongs**: ask "would this hold for a different learner?" Yes → Read Frog and `notes/`; no (habits, pacing, analogies) → `profile.md`.
+2. **Where it belongs**: ask "would this hold for a different learner?" Yes → Read Frog and `notes/`; no (habits, pacing, analogies that clicked) → `./profile.md`, or the hub's `../profile.md` for cross-course traits; never a separate `memory.md`.
 3. **State**: write the recap via `providers.storage`, then update `course.toml` (`done` and advance `current_lesson`, or `in_progress` with a `checkpoint`).
 4. **Flashcards**: follow [references/flashcard-guide.md](./references/flashcard-guide.md). Create new notes directly with `create_notes` unless the user asked to preview first, then show a summary table. If Read Frog is offline, queue them as above.
 5. **Graph**: update `graph.json` (create `{"schema_version":1,"nodes":[]}` if missing) with one node per key concept taught (`id`, `label`, `lesson`, `requires`, `confused_with`, `readfrog_note_ids`) and any acyclic `requires` edges exposed today.

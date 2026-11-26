@@ -19,7 +19,7 @@ If `course.toml` already exists: teaching or post-class capture → `study-sessi
 
 ## Phase 1: Discovery (only what is missing)
 
-1. Ask any missing core questions in one turn: goal (exam, application, foundations, or papers), `deadline` and `daily_minutes`, and relevant background.
+1. Read any existing `profile.md` (in a hub, the shared one, then `<course>/profile.md` on top), then ask any missing core questions in one turn: goal (exam, application, foundations, or papers), `deadline` and `daily_minutes`, and relevant background.
 2. Look for materials in the workspace and `materials/` first. From long PDFs or books, read only the table of contents and any syllabus or highlight marks. For each textbook, confirm the edition and record its `errata_url` and, for a translation, `original_url` (web rule). Without a primary textbook or syllabus, offer 2–3 tracks (difficulty, style, length, official URL).
 3. For each paper, find 2–4 closely related works (foundational prior work, baseline, follow-up or rebuttal) and any official code (web rule). State each relation in one line, add the ones the user picks to `[[materials]]`, and note reproducible algorithms as code-lab candidates in that lesson's `teaching_notes`.
 4. If the starting point is unclear, offer a 3–5 question placement check and mark mastered lessons `status = "skipped"`.
@@ -49,11 +49,11 @@ If Read Frog is not connected or auth fails, give a one-line hint (add the MCP s
 File formats: [references/course-toml-schema.md](./references/course-toml-schema.md). Schedulers: [references/schedule-providers.md](./references/schedule-providers.md).
 
 1. Detect the layout (single course or multi-course hub). In an empty folder, ask.
-2. Write `course.toml` (each lesson with `source_ref`, plus `pages` for PDFs), `graph.json` (`{"schema_version":1,"nodes":[]}`), and `profile.md` (with its override clause), and create `materials/`, `notes/`, `mistakes/`, and `interactives/`. Create `SOUL.md` only if the user asks to customize the tutor persona.
+2. Write `course.toml` (each lesson with `source_ref`, plus `pages` for PDFs), `graph.json` (`{"schema_version":1,"nodes":[]}`), and `profile.md` with its override clause (in a hub, extend the shared one; course-only notes go in an optional `<course>/profile.md`), and create `materials/`, `notes/`, `mistakes/`, and `interactives/`. Create `SOUL.md` only if the user asks to customize the tutor persona.
 3. Git: outside a repository, offer `git init`. Inside one, `git add` changed course files.
 4. Optional reminders: ask for the time and cadence, then configure the host scheduler. Scheduled runs resume `current_lesson` and never advance it on their own.
 
-Done when `course.toml` has the buffer, `P0`–`P2` tags, material metadata, and Read Frog IDs (empty only when Read Frog is unreachable or the user declines binding), `graph.json` is initialized, `profile.md` has the override clause, and all four folders exist.
+Done when `course.toml` has the buffer, `P0`–`P2` tags, material metadata, and Read Frog IDs (empty only when Read Frog is unreachable or the user declines binding), `graph.json` is initialized, `profile.md` (at the course or hub root) has the override clause, and all four folders exist.
 
 ## Contract
 

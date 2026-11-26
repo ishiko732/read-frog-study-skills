@@ -21,12 +21,13 @@ All three skills share state through plain files, so any host can resume without
 ├── profile.md                   # shared by all courses
 ├── SOUL.md                      # optional, shared
 └── <course-slug>/               # everything else from the single-course layout
+    └── profile.md               # optional course-only learner notes, layered over the hub's
 ```
 
 Resolve the layout from the current directory:
 
-1. `./course.toml` exists → this is the course root. Load `./profile.md` and `./SOUL.md`; if `./profile.md` is missing, use `../profile.md` and `../SOUL.md` (started inside a hub course).
-2. Otherwise `*/course.toml` exists → this is a hub. Use the course the user names, or ask when there are several.
+1. `./course.toml` exists → this is the course root. Load `../profile.md` if it exists (a hub's shared profile), then `./profile.md` on top; precedence is `current conversation > ./profile.md > ../profile.md`. Load `./SOUL.md`, falling back to `../SOUL.md`.
+2. Otherwise `*/course.toml` exists → this is a hub. Use the course folder the user names (or ask when there are several) as the course root and apply rule 1.
 3. Neither → ask whether the folder is for one course or a hub.
 
 ## 2. `course.toml`
@@ -102,7 +103,7 @@ Course `phase`:
 
 ## 3. `profile.md`
 
-Keep it under about 60 lines. It holds learner traits only (background, analogy domains, pacing), never course facts.
+The single-course or hub-shared `profile.md` (under about 60 lines) holds cross-course learner traits: background, analogy domains, language, and pacing. An optional hub `<course>/profile.md` (under about 30 lines) holds only learner notes specific to that course, such as analogies or modalities that land there. Neither holds course facts or what other files own: progress (`course.toml`), weak points and prerequisite gaps (`mistakes/`, `graph.json`), or recaps (`notes/`).
 
 ```markdown
 # Learner Profile

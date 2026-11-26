@@ -16,7 +16,7 @@ Brand-new lessons or post-class capture → `study-session`. No `course.toml`, a
 
 ## 1. Read-Only Diagnosis
 
-1. From `course.toml`, read `readfrog.notebase_id`, `field_map`, and `phase`; with `phase = "consolidating"`, focus on the last 2–3 lessons. `profile.md` and `SOUL.md` sit next to it, or one level up in a hub.
+1. Find the course root (`course.toml` here or in a hub subfolder) and read `readfrog.notebase_id`, `field_map`, and `phase`; with `phase = "consolidating"`, focus on the last 2–3 lessons. Relative to the course root, load `../profile.md` if present and layer `./profile.md` on top; load `./SOUL.md`, falling back to `../SOUL.md`.
 2. Read-only Read Frog calls, about 4 of the daily budget (Free accounts get 10):
    - `get_study_stats` and `get_review_backlog` (`notebaseIds: [id]`) for due and overdue pressure.
    - `list_review_history` (`notebaseId`, `limit: 100`, newest first) for repeated `rating: "again"` / `"hard"` and falling `afterRetentionDays90`.
@@ -25,7 +25,7 @@ Brand-new lessons or post-class capture → `study-session`. No `course.toml`, a
 4. Load `active` entries in `mistakes/`. If `graph.json` exists, trace `requires` 1–2 hops upstream from each `active` or high-lapse concept (cards map to nodes via `readfrog_note_ids`) to find root-cause prerequisites, including gaps outside the syllabus.
 5. Write a weak-point summary of at most 2k characters: the top 3–5 fragile concepts (including any upstream prerequisite gaps), confusable pairs, and candidate leech or "fat" cards, plus a 3–5 bullet plan. Share it before drilling.
 
-**Persona**: follow `SOUL.md` if present; the current conversation overrides it. Otherwise be warm and patient, name what is sound before correcting, and never treat ASCII math or typing friction as a concept gap.
+**Persona**: follow `SOUL.md` if present (`current conversation > SOUL.md > ./profile.md > ../profile.md`). Otherwise be warm and patient, name what is sound before correcting, and never treat ASCII math or typing friction as a concept gap.
 
 ## 2. Targeted Drills
 
@@ -49,7 +49,7 @@ Probe upstream gaps from the diagnosis first. Record a gap outside the syllabus 
    - Deduplicate first with one `list_notes` query.
    - If `create_notes` fails (offline, auth expired, or out of calls), append the new rows to `notes/readfrog-pending.md` (dated, with `notebase_id`); the next session flushes them. Never queue edits, splits, deletions, or schedule writes in `readfrog-pending.md`—record unapplied ones as **deferred** in the recap.
 3. **Ask first**: `delete_notes` or `delete_card_template` (deletes cards and their review history; replaced fat cards lose their history), `update_card_template`, `delete_notebase`, `delete_notebase_field`, removing or renumbering `{{cN::…}}` groups in `update_notes`, `set_card_suspended`, `set_card_buried`, `set_notebase_sleep`, `update_study_settings`, stopping or removing reminders, and `git push`.
-4. **Recap, graph & Git**: write a short consolidation summary via `providers.storage` (default: `notes/<lesson-id>-review-<date>.md`). Update `graph.json` with new acyclic `requires` edges or `external` nodes, and replace `readfrog_note_ids` of split or deleted notes. Inside a Git repository, `git add` the changes.
+4. **Recap, profile, graph & Git**: write a short consolidation summary via `providers.storage` (default: `notes/<lesson-id>-review-<date>.md`). Add learner observations worth keeping (e.g., an analogy that clicked) to `./profile.md`, or the hub's `../profile.md` for cross-course traits; never a separate `memory.md`. Update `graph.json` with new acyclic `requires` edges or `external` nodes, and replace `readfrog_note_ids` of split or deleted notes. Inside a Git repository, `git add` the changes.
 5. **Course end**: with `phase = "consolidating"`, once the last 2–3 lessons have no `active` mistakes, or the user ends the course, set `phase = "completed"` and ask whether to stop the reminder (Orca: `orca automations edit <id> --trigger none`). Cards keep their FSRS schedule in Read Frog: no sleep, no deletion.
 
 ## Contract
