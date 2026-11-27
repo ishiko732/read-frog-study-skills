@@ -11,7 +11,7 @@ description: >-
 
 # Study Plan
 
-Turn a learning goal into a realistic syllabus, a bound Read Frog notebase, workspace state in `course.toml`, and optional reminders.
+Turn a learning goal into a realistic syllabus, a bound Read Frog notebase, workspace state in `course.toml`, and optional reminders—or fast-track a single-session topic.
 
 If `course.toml` already exists: teaching or post-class capture → `study-session`; weak points, lapsing cards, or `mistakes/` → `study-review`.
 
@@ -19,10 +19,19 @@ If `course.toml` already exists: teaching or post-class capture → `study-sessi
 
 ## Phase 1: Discovery (only what is missing)
 
-1. Read any existing `profile.md` (in a hub, the shared one, then `<course>/profile.md` on top), then ask any missing core questions in one turn: goal (exam, application, foundations, or papers), `deadline` and `daily_minutes`, and relevant background.
-2. Look for materials in the workspace and `materials/` first. From long PDFs or books, read only the table of contents and any syllabus or highlight marks. For each textbook, confirm the edition and record its `errata_url` and, for a translation, `original_url` (web rule). Without a primary textbook or syllabus, offer 2–3 tracks (difficulty, style, length, official URL).
+1. Read any existing `profile.md` (in a hub, the shared one, then `<course>/profile.md` on top), then, unless the scope fits in one session, ask any missing core questions in one turn: goal (exam, application, foundations, or papers), `deadline` and `daily_minutes`, and relevant background.
+2. Look for materials in the workspace and `materials/` first. From long PDFs or books, read only the table of contents and any syllabus or highlight marks. For each textbook, confirm the edition and record its `errata_url` and, for a translation, `original_url` (web rule). Without a primary textbook or syllabus, offer 2–3 tracks (difficulty, style, length, official URL) unless the scope fits in one session.
 3. For each paper, find 2–4 closely related works (foundational prior work, baseline, follow-up or rebuttal) and any official code (web rule). State each relation in one line, add the ones the user picks to `[[materials]]`, and note reproducible algorithms as code-lab candidates in that lesson's `teaching_notes`.
-4. If the starting point is unclear, offer a 3–5 question placement check and mark mastered lessons `status = "skipped"`.
+4. If the starting point of a multi-lesson course is unclear, offer a 3–5 question placement check and mark mastered lessons `status = "skipped"`.
+
+## Single-Session Fast-Track
+
+When the request or its material fits in one session (a single concept, short article, or short paper), skip Phase 2 and reminders (Phase 4.4). Do not ask which path to take: take the default below, name it in one line, and switch if the user asks.
+
+- **One-lesson course**, when the user asks to save progress, or the folder is a hub (`*/course.toml`) and the topic reads as a standalone mini-course: run Phase 3, reusing an existing related or general notebase and creating one only if the user asks, then Phase 4.1–4.3 with `L01` as the only lesson (`status = "pending"`, `current_lesson = "L01"`) and no `deadline`, `daily_minutes`, `buffer_ratio`, or `priority`. Hand off to `study-session`.
+- **One-off session**, otherwise: start teaching in chat right away, one check question per turn. Write no workspace file, call no Read Frog tool before teaching, and do not invoke `study-session` (it requires `course.toml`). Afterward, if the user wants cards, propose an existing notebase (`list_notebases`, `get_notebase_schema`) and a few standalone one-fact notes (`\(...\)` / `\[...\]` math, every quantifier's domain named, a traceable `Source`, cells keyed by field ID); one confirmation covers both, then `create_notes`. If Read Frog is offline or the write fails, leave them in chat.
+
+Otherwise, continue with Phase 2.
 
 ## Phase 2: Feasibility & Triage
 
@@ -53,16 +62,16 @@ File formats: [references/course-toml-schema.md](./references/course-toml-schema
 3. Git: outside a repository, offer `git init`. Inside one, `git add` changed course files.
 4. Optional reminders: ask for the time and cadence, then configure the host scheduler. Scheduled runs resume `current_lesson` and never advance it on their own.
 
-Done when `course.toml` has the buffer, `P0`–`P2` tags, material metadata, and Read Frog IDs (empty only when Read Frog is unreachable or the user declines binding), `graph.json` is initialized, `profile.md` (at the course or hub root) has the override clause, and all four folders exist.
+Done when `course.toml` has the buffer, `P0`–`P2` tags, material metadata, and Read Frog IDs (empty only when Read Frog is unreachable or the user declines binding), `graph.json` is initialized, `profile.md` (at the course or hub root) has the override clause, and all four folders exist. A one-lesson course needs the same except the buffer and tags, with `L01` as the only lesson; a one-off session needs only the topic taught and any confirmed cards created or left in chat, with no workspace file written.
 
 ## Contract
 
-- **Domain**: `UserInput` = topics and materials the user supplies; `DestructiveOps` = the confirmation gate's list below; `Refs` = notebase, field, template, and lesson IDs, URLs, and page ranges written or cited (an `id` being defined is not a reference); `Known` = workspace files, this skill's files, Read Frog results, and fetched sources.
+- **Domain**: `UserInput` = topics and materials the user supplies; `OneOff` = the fast-track runs a one-off session; `WritesWorkspace` = creating or modifying any file or folder of the workspace layout; `DestructiveOps` = the confirmation gate's list below; `Refs` = notebase, field, template, and lesson IDs, URLs, and page ranges written or cited (an `id` being defined is not a reference); `Known` = workspace files, this skill's files, Read Frog results, and fetched sources.
 - **Pre**: `∃x ∈ UserInput: Topic(x) ∨ Material(x)`. An existing `course.toml` without a syllabus change routes as above.
-- **Post**: the "Done when" state, so `∃course.toml ∧ ∃graph.json ∧ (Online ∧ Confirmed(binding) → notebase_id ≠ "")`, where `Online` = Read Frog reachable.
+- **Post**: the chosen path's "Done when" state, so `(¬OneOff → ∃course.toml ∧ ∃graph.json ∧ (Online ∧ Confirmed(binding) → notebase_id ≠ "")) ∧ (OneOff → ¬WritesWorkspace)`, where `Online` = Read Frog reachable.
 
 ## Hard Boundaries
 
-- **Confirmation gate** (`∀op ∈ DestructiveOps: Execute(op) → Confirmed(op)`): bind or create a notebase, add or edit a field (`create_notebase_field`, `update_notebase_field`), or create or update a card template (`create_card_template`, `update_card_template`) only after the user confirms what was shown. State the blast radius and get explicit approval before `delete_notebase`, `delete_notebase_field`, `delete_card_template`, `update_study_settings`, `set_notebase_sleep`, overwriting existing course files, stopping or removing reminders, or `git push`.
+- **Confirmation gate** (`∀op ∈ DestructiveOps: Execute(op) → Confirmed(op)`): bind or create a notebase, add or edit a field (`create_notebase_field`, `update_notebase_field`), create or update a card template (`create_card_template`, `update_card_template`), or create one-off session cards (`create_notes`) only after the user confirms what was shown. State the blast radius and get explicit approval before `delete_notebase`, `delete_notebase_field`, `delete_card_template`, `update_study_settings`, `set_notebase_sleep`, overwriting existing course files, stopping or removing reminders, or `git push`.
 - **No grading** (`¬Calls(record_review) ∧ ¬Calls(undo_review)`): never call `record_review` or `undo_review`.
 - **No non-referring terms** (`∀t ∈ Refs: Exists(t, Known)`): copy every ID, URL, or page range from `Known`; never invent one, and say so when one cannot be found.

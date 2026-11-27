@@ -41,8 +41,8 @@ title = "Linear Algebra (Strang 5e)"
 goal = "Eigenvalues, SVD, and positive definite matrices before the final"
 language = "zh-CN"            # explanation and note language
 deadline = "2026-12-20"       # optional, YYYY-MM-DD
-daily_minutes = 60
-buffer_ratio = 0.25           # 0.20–0.30
+daily_minutes = 60            # optional
+buffer_ratio = 0.25           # optional, 0.20–0.30
 current_lesson = "L03"        # the only pointer sessions and schedulers read
 phase = "learning"            # "learning" (default) | "consolidating" | "completed"
 
@@ -80,7 +80,7 @@ id = "L03"
 title = "Column Space and Nullspace"
 source_ref = "Ch. 3.1–3.2"
 pages = "142-168"                  # optional: PDF page range for source_ref
-priority = "P0"                    # "P0" | "P1" | "P2"
+priority = "P0"                    # optional: "P0" | "P1" | "P2"
 status = "in_progress"             # "pending" | "in_progress" | "done" | "skipped"
 estimated_minutes = 75
 checkpoint = "Finished C(A); resume at pivot/free variables in Ax = 0"
