@@ -66,6 +66,8 @@ explanation = "0195f3a1-0004-7000-8000-abcdef012345"
 example = "0195f3a1-0005-7000-8000-abcdef012345"
 lesson = "0195f3a1-0006-7000-8000-abcdef012345"
 source = "0195f3a1-0007-7000-8000-abcdef012345"
+# audio = ""                  # optional Beta media fields (type = "audio" / "image")
+# image = ""
 
 [[materials]]
 id = "strang-5e"

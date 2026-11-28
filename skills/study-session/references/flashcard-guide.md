@@ -28,6 +28,7 @@ For the 7-column golden schema, `Explanation` starts with one `Rubric: ` (EN) or
 
 - Math: `\(...\)` inline and `\[...\]` display. `$...$` shows up as literal dollar signs.
 - Cloze (`clozeText` fields): `{{c1::answer}}` or `{{c1::answer::hint}}`. The group number **is** the card's identity and owns its review history. Renumbering moves that history onto other text, and removing a group deletes the card and its history. Keep the numbers of the groups you keep, and leave gaps for Read Frog to close.
+- Media cloze (`clozes[].groups` in an `audio` / `image` cell, §5) shares one numbering with the note's text groups and binds `cN` the same way. Clearing (`null`) a media cell deletes all of its groups.
 
 ## 4. Write Sequence
 
@@ -38,3 +39,30 @@ For the 7-column golden schema, `Explanation` starts with one `Rubric: ` (EN) or
 5. **Edits**: `update_notes` merges cells (`null` clears one) and needs each note's `expectedUpdatedAt`. Fixing a typo or filling a blank cell is fine. Removing or renumbering cloze groups needs confirmation (§3).
 
 Pending notes: when `create_notes` fails (not connected, auth failed, out of calls, missing `notes:write`), append the rows to `notes/readfrog-pending.md` as a dated block with the target `notebase_id` and the cells keyed by field ID (by `field_map` role while no notebase is bound). At the next session start with Read Frog reachable, deduplicate, `create_notes`, then delete the flushed block. Never drop notes silently.
+
+## 5. Media Cards (`audio` / `image`, Beta)
+
+MCP cannot upload media files yet: the user uploads them on Read Frog (column and template setup: `study-plan`). Once a cell holds `"src": "rf://media/<media-uuid>"`, `update_notes` may write its `description` and `clozes` but **must keep `src` verbatim**. An audio cell:
+
+```json
+{
+  "src": "rf://media/<media-uuid>",
+  "description": "Optional scene overview (never reveal the masked answer)",
+  "clozes": [
+    {
+      "id": "<uuid>",
+      "range": { "startMs": 2174, "endMs": 2991 },
+      "groups": [1],
+      "hint": "Optional constraint (e.g., base form -> target form)"
+    }
+  ]
+}
+```
+
+An image cloze has `region: { x, y, width, height }` (fractions of the image) in place of `range`.
+
+Pick the card shape that fits the fact:
+
+1. **Media cloze (`c1`; `c1` + `c2` at most, for a tightly coupled pair)**: recall one word form, particle, or part in real speech or a picture. `Question` follows §2; `description` gives the scene only and **never reveals the masked answer**; `clozes[].hint` states the constraint that leaves one answer. Never pair a whole-rule text prompt with a one-word audio blank on one card.
+2. **Full media (`clozes: []`)**: pitch-accent contrasts, shadowing, or listening comprehension, where the front must play unmasked.
+3. **Text only (media cell empty)**: classification rules and syntax contrasts.

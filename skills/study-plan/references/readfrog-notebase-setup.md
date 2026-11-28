@@ -5,7 +5,7 @@ Payload shapes below match the Read Frog MCP server. Do not invent tools or fiel
 ## 1. Contracts
 
 - **Field IDs, never names**: note cells and template layouts reference field IDs (UUIDs).
-- **Field types**: `string`, `number`, `boolean`, `date`, `select`, `clozeText`. A field's type never changes; `update_notebase_field` only renames it or edits its options.
+- **Field types**: `string`, `number`, `boolean`, `date`, `select`, `clozeText`, plus Beta `audio` and `image` (§4). A field's type never changes; `update_notebase_field` only renames it or edits its options.
 - **Primary field**: the first entry of `create_notebase`'s `options.initialColumns`. There is no `isPrimary` input. Calling `create_notebase` without `initialColumns` adds a primary `Text` column you do not want.
 - **Optimistic writes**: `update_notes`, `update_notebase_field`, and `update_card_template` require `expectedUpdatedAt` (from `get_note` / `list_notes`, `get_notebase_schema`, `get_card_template`).
 - **Default templates**: while a notebase has no template, Read Frog may add one when column names fit a built-in shape. Every template generates its own card per note, so update an existing template instead of adding a second one.
@@ -139,6 +139,14 @@ Back: `--rf-*` theme tokens, `| math` rendering, an accented rubric box for self
 
 If the user wants faces editable without code on Read Frog Web, use a columns face instead (`{ "columns": [...], "style": "headline" | "list" | "compact" }`).
 
+### Optional Media Fields (`audio` / `image`, Beta)
+
+For listening, pronunciation, or diagram cards, add a column with `create_notebase_field` (or `initialColumns`), `config: { "type": "audio" }` or `{ "type": "image" }`, and store its ID as `audio` / `image` in `[readfrog.field_map]`.
+
+- **Beta**: accounts without media access get `MEDIA_BETA_RESTRICTED`; keep the course text-only and carry on with setup.
+- **Upload**: MCP cannot upload media files yet (use its upload tool once Read Frog ships one). The user uploads on Read Frog Web, or through the file picker of a built-in browser already signed in on the notebase page. Cell metadata edits: `study-session` flashcard guide §5.
+- **Template**: keep the `type: "basic"` template; no separate cloze template. When its front shows the media field, each `clozes[].groups` number becomes a `cN` card, and a note without groups gets one default card. Front: `{{ ["<media_field_id>"] | media }}` (a play button; a `cN` card covers its segments or regions, with their hints). Back: `{{ ["<media_field_id>"] | media: true }}` (plays on flip, outlines the answer). Copy the `.rf-media*` styles from `get_card_template_guide`.
+
 ## 5. UI Preview for the User
 
 `preview_card_template` cannot show the UI. To show it, render the golden layout yourself with sample values for one realistic card. Define fallback values for the `--rf-*` tokens, which only exist inside Read Frog. Show Front and Back:
@@ -157,4 +165,4 @@ State the exact blast radius and get explicit approval first:
 | `delete_card_template` | That template's cards and their review history (notes stay) |
 | `delete_notes` | The notes, their cards, and review history |
 | `delete_notebase_field` | That field's values in every note (no cards or history). Primary fields and fields a template references cannot be deleted |
-| Removing a `{{cN::…}}` group via `update_notes` | That cloze card and its review history |
+| Removing or renumbering cloze groups via `update_notes` (text `{{cN::…}}` or media `clozes[].groups`; clearing a media cell removes all of its groups) | That `cN` card and its review history (renumbering moves history onto another prompt) |
