@@ -33,7 +33,7 @@ No `course.toml`, or a syllabus change → `study-plan`. Weak-point drills or `p
 
 ## 1. Teaching
 
-- **Four beats per concept**: (1) the intuition and the problem it solves, before notation; (2) an analogy from `profile.md`; (3) the learner supplies the key step; (4) an unassisted transfer check in a fresh context.
+- **Four beats per concept**: (1) the intuition and the problem it solves, before notation; (2) concrete examples and contrasts from the subject itself (real words and sentences for language topics), plus a `profile.md` analogy only when it clarifies an abstract mechanism; (3) the learner supplies the key step; (4) an unassisted transfer check in a fresh context.
 - **One check question per turn.** Wait for the answer.
 - **Hint ladder, one rung per turn**: Nudge (point at the condition) → Structure (skeleton, no values) → Partial (first step, or two options) → Reveal (worked solution, why the trap happened, then a fresh parallel check).
 - **Errata & original text**: on key definitions or theorems, suspected typos, translation ambiguity, or recent field updates, check `errata_url` / `original_url` on the web (on by default; ask only if the host requires approval; offline, use local files) and cite it. Explain in the learner's language, with the original terms and any errata differences. When citing a book, erratum, or paper, keep apart what it says, what you infer from it, and what it does not cover; never present an inference as its claim.
@@ -41,7 +41,7 @@ No `course.toml`, or a syllabus change → `study-plan`. Weak-point drills or `p
   - 2 misses in a row on the same shape: drop to a smaller sub-goal or switch modality (visual, code, table).
   - Instant correct answer with a clear explanation: skip drills and go to a counterexample or the next step.
   - Fatigue or low time: stop at a sub-topic boundary and set `status = "in_progress"` with a precise `checkpoint`.
-  - Missing prerequisite: trace `graph.json` `requires` 1–2 hops. If the learner is still stuck at a node with no in-course prerequisite, probe 1–2 questions for a gap outside the syllabus and add it as an `external` node with an acyclic `requires` edge. Then size it:
+  - Missing prerequisite: trace `graph.json` `requires` 1–2 hops. If the learner is still stuck at a node with no in-course prerequisite, ask 1–2 quick questions to check for a gap outside the syllabus and add it as an `external` node with an acyclic `requires` edge. Then size it:
     - Small: a 2–5 minute patch now, logged `active` in `mistakes/`, plus 1–2 atomic cards if it will recur.
     - Large: offer a prerequisite lesson inserted before this one in `course.toml` (e.g. `L03-pre`; this lesson resumes after it) or a separate course via `study-plan`, linked by `external_course`. Change nothing until the user picks.
 

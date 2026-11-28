@@ -25,13 +25,13 @@ Brand-new lessons or post-class capture → `study-session`. No `course.toml`, a
 4. Load `active` entries in `mistakes/`. If `graph.json` exists, trace `requires` 1–2 hops upstream from each `active` or high-lapse concept (cards map to nodes via `readfrog_note_ids`) to find root-cause prerequisites, including gaps outside the syllabus.
 5. Write a weak-point summary of at most 2k characters: the top 3–5 fragile concepts (including any upstream prerequisite gaps), confusable pairs, and candidate leech or "fat" cards, plus a 3–5 bullet plan. Share it before drilling.
 
-**Persona**: follow `SOUL.md` if present (`current conversation > SOUL.md > ./profile.md > ../profile.md`). Otherwise be warm and patient, name what is sound before correcting, and never treat ASCII math or typing friction as a concept gap.
+**Persona**: follow `SOUL.md` if present (`current conversation > SOUL.md > ./profile.md > ../profile.md`). Otherwise be warm and patient, keep terms native to the subject, name what is sound before correcting, and never treat ASCII math or typing friction as a concept gap.
 
 ## 2. Targeted Drills
 
 Ask one question per turn. Escalate hints one rung at a time (Nudge → Structure → Partial → Reveal). After 2 misses in a row, drop to a smaller sub-goal or switch modality.
 
-Probe upstream gaps from the diagnosis first. Record a gap outside the syllabus as an `external` node with an acyclic `requires` edge. Small gap: patch it in 2–5 minutes. Large gap: offer a prerequisite lesson in `course.toml` or a separate course via `study-plan`, and change nothing until the user picks.
+Check upstream gaps from the diagnosis first. Record a gap outside the syllabus as an `external` node with an acyclic `requires` edge. Small gap: patch it in 2–5 minutes. Large gap: offer a prerequisite lesson in `course.toml` or a separate course via `study-plan`, and change nothing until the user picks.
 
 | Signal | Drill | Card change (proposal) |
 | :- | :- | :- |
@@ -39,7 +39,7 @@ Probe upstream gaps from the diagnosis first. Record a gap outside the syllabus 
 | **High-lapse concept** (atomic, keeps lapsing) | New angle: counterexample, application, or isomorphic variant. | Keep the card. Add a boundary or intuition card only if one is missing. |
 | **Confusable pair** | Test the exact case where A and B diverge. | One contrast card ("A vs B on [criterion]"), never a reworded duplicate. |
 
-**Isomorphic variants** keep the same concept, theorem condition, and reasoning depth. They change the surface context, the numbers, and the position of the correct option, so the learner cannot pass on pattern memory.
+**Isomorphic variants** keep the same concept, condition, and reasoning depth. They change the surface context, numbers or examples, and the position of the correct option, so the learner cannot pass on pattern memory.
 
 ## 3. Sync
 
