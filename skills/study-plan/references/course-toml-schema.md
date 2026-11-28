@@ -113,7 +113,7 @@ The single-course or hub-shared `profile.md` (under about 60 lines) holds cross-
 > Override clause: if anything here conflicts with an explicit instruction in the current conversation, follow the conversation.
 
 ## Background
-- Comfortable with Python and basic calculus; rusty on rank proofs.
+- Comfortable with Python and basic calculus.
 - Concrete 2x2 / 3x3 counterexamples land faster than abstract definitions.
 
 ## Preferences

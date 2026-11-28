@@ -16,7 +16,7 @@ Brand-new lessons or post-class capture → `study-session`. No `course.toml`, a
 
 ## 1. Read-Only Diagnosis
 
-1. Find the course root (`course.toml` here or in a hub subfolder) and read `readfrog.notebase_id`, `field_map`, and `phase`; with `phase = "consolidating"`, focus on the last 2–3 lessons. Relative to the course root, load `../profile.md` if present and layer `./profile.md` on top; load `./SOUL.md`, falling back to `../SOUL.md`.
+1. Find the course root (`course.toml` here or in a hub subfolder) and read `readfrog.notebase_id`, `field_map`, and `phase`; with `phase = "consolidating"`, focus on the last 2–3 lessons. Use `course.language` as the default for explanations and notes. Relative to the course root, load `../profile.md` if present and layer `./profile.md` on top; load `./SOUL.md`, falling back to `../SOUL.md`.
 2. Read-only Read Frog calls, about 4 of the daily budget (Free accounts get 10):
    - `get_study_stats` and `get_review_backlog` (`notebaseIds: [id]`) for due and overdue pressure.
    - `list_review_history` (`notebaseId`, `limit: 100`, newest first) for repeated `rating: "again"` / `"hard"` and falling `afterRetentionDays90`.

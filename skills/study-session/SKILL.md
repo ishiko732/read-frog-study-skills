@@ -18,7 +18,7 @@ No `course.toml`, or a syllabus change → `study-plan`. Weak-point drills or `p
 
 1. Find the course root (`course.toml` here or in a hub subfolder). Relative to it, load `../profile.md` if present and layer `./profile.md` on top; load `./SOUL.md`, falling back to `../SOUL.md`.
 2. Persona: follow `SOUL.md` if present, otherwise [references/tutor-persona.md](./references/tutor-persona.md). Precedence: `current conversation > SOUL.md > ./profile.md > ../profile.md`.
-3. Read `current_lesson`, its `status`, `checkpoint`, `source_ref`, `pages`, and `teaching_notes`, plus `[providers]` and `[readfrog]`. From long materials, read only that lesson's page or section range.
+3. Read `current_lesson`, its `status`, `checkpoint`, `source_ref`, `pages`, and `teaching_notes`, plus `[providers]` and `[readfrog]`. Use `course.language` as the default for explanations and notes. From long materials, read only that lesson's page or section range.
 4. Load `active` entries in `mistakes/` related to today's topic or its prerequisites (`graph.json` `requires`, if present).
 5. Read the previous lesson's recap via `providers.storage` ([references/storage-providers.md](./references/storage-providers.md)). If it is more than 3 days old, open with a 2-minute warm-up on it and those `active` mistakes, and mention the Read Frog backlog (`get_review_backlog`).
 6. If `notes/readfrog-pending.md` has entries and Read Frog is reachable, flush them ([references/flashcard-guide.md](./references/flashcard-guide.md) §4).
@@ -59,7 +59,7 @@ Run at lesson end, at a clean pause, or right away for external materials.
 
 1. **Mistakes**: separate first-try passes from hint-assisted ones. Log failed or hinted points `active`. Mark older items `resolved` only after an unassisted pass in a later session than the one that logged them.
 2. **Where it belongs**: ask "would this hold for a different learner?" Yes → Read Frog and `notes/`; no (habits, pacing, analogies that clicked) → `./profile.md`, or the hub's `../profile.md` for cross-course traits; never a separate `memory.md`.
-3. **State**: write the recap via `providers.storage`, then update `course.toml` (`done` and advance `current_lesson`, or `in_progress` with a `checkpoint`).
+3. **State**: write the recap via `providers.storage`, then update `course.toml`. Mark a lesson `done` and advance `current_lesson` only after its unassisted transfer check has passed and its recap is saved; otherwise set `in_progress` with a `checkpoint`.
 4. **Flashcards**: follow [references/flashcard-guide.md](./references/flashcard-guide.md). Create new notes directly with `create_notes` unless the user asked to preview first, then show a summary table. If Read Frog is offline, queue them as above.
 5. **Graph**: update `graph.json` (create `{"schema_version":1,"nodes":[]}` if missing) with one node per key concept taught (`id`, `label`, `lesson`, `requires`, `confused_with`, `readfrog_note_ids`) and any acyclic `requires` edges exposed today.
 6. **Course end**: once no lesson is `pending` or `in_progress`, set `phase = "consolidating"` and keep the reminder, offering a lower cadence (every other day or weekly) that runs `study-review` on the last 2–3 lessons. If the user ends the course instead, mark the rest `skipped`, set `phase = "completed"`, and ask whether to stop the reminder (Orca: `orca automations edit <id> --trigger none`); cards keep their FSRS schedule in Read Frog.
