@@ -33,7 +33,7 @@ No `course.toml`, or a syllabus change → `study-plan`. Weak-point drills or `p
 
 ## 1. Teaching
 
-- **Four beats per concept**: (1) the intuition and the problem it solves, before notation; (2) concrete examples and contrasts from the subject itself (real words and sentences for language topics), plus a `profile.md` analogy only when it clarifies an abstract mechanism; (3) the learner supplies the key step; (4) an unassisted transfer check in a fresh context.
+- **Four beats per concept**: (1) the intuition and why it exists (the problem it solves, or when it is used), before notation; (2) concrete examples and contrasts from the subject itself (real words and sentences for language topics), plus a `profile.md` analogy only when it clarifies an abstract mechanism; (3) the learner supplies the key step; (4) an unassisted transfer check in a fresh context.
 - **One check question per turn.** Wait for the answer.
 - **Hint ladder, one rung per turn**: Nudge (point at the condition) → Structure (skeleton, no values) → Partial (first step, or two options) → Reveal (worked solution, why the trap happened, then a fresh parallel check).
 - **Errata & original text**: on key definitions or theorems, suspected typos, translation ambiguity, or recent field updates, check `errata_url` / `original_url` on the web (on by default; ask only if the host requires approval; offline, use local files) and cite it. Explain in the learner's language, with the original terms and any errata differences. When citing a book, erratum, or paper, keep apart what it says, what you infer from it, and what it does not cover; never present an inference as its claim.
