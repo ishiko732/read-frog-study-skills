@@ -4,9 +4,12 @@ Each card must still make sense months later in Read Frog, with no memory of tod
 
 ## 1. Pipeline
 
-1. **Rewrite**: remove conversational wording, pronouns, and throwaway variable names.
-2. **Split**: one card per mechanism, condition, boundary case, or proof crux.
-3. **Map**: fill cells by field ID from `[readfrog.field_map]`, never by column name.
+1. **Select**: cover both (a) the core rules, formulas, classification criteria, and mechanisms this lesson taught or rebuilt, even ones passed on the first try (in-session fluency is not long-term retention), and (b) misses, hinted points, boundary cases, exceptions, and confusable pairs. Skip prerequisites already mastered with no gap exposed, content already in this notebase or in a deck `profile.md` lists, and repeat examples of a rule already carded.
+2. **Rewrite**: remove conversational wording, pronouns, and throwaway variable names.
+3. **Split**: one card per independent rule step, mechanism, condition, boundary case, or proof crux; a table becomes one card per independently recalled mapping, never one card for the whole table.
+4. **Map**: fill cells by field ID from `[readfrog.field_map]`, never by column name.
+
+**Coverage invariant** (`∀r ∈ LessonCoreRules: ¬Covered(r) → ∃n ∈ NewNotes: Tests(n, r)`, where `LessonCoreRules` = the rules in Select (a), `Covered(r)` = a note in this notebase or in a deck `profile.md` lists already tests `r`, and `NewNotes` is as in the SKILL.md Contract): a first-try pass never exempts a core rule.
 
 ## 2. Quality Rules
 
