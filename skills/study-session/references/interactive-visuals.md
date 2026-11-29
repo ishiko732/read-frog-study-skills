@@ -17,7 +17,7 @@ Use a widget when "what happens if I change X?", a side-by-side concept contrast
 
 **Practice** (proof-line completion, row-reduction fill-ins, derivation checkpoints, core-step code fill-ins):
 
-1. Never put answers, expected values, regex matchers, hashes, or pass/fail logic anywhere in HTML or JS. Learners can read the source, and client-side matching misgrades equivalent math.
+1. Never put answers, expected values, regex matchers, hashes, or pass/fail logic anywhere in HTML or JS. Learners can read the source, and client-side matching misgrades equivalent math. Never put a Practice form in the same file as an Exploratory diagram that explains the rule it tests or shows verdicts (`✓`/`✗`, true/false labels, takeaway captions): when the learner asks for both, send the explanation first, then a separate practice widget without it, whose figures show only the neutral problem setup (raw shapes, tables, or unlabeled cases).
 2. Check only completeness locally (e.g. "Step 3 is empty").
 3. Serialize the inputs into readable text and send it back: call the host's callback where one exists, and always keep a **Copy Response for Agent** button with a read-only `<textarea>` fallback.
 
