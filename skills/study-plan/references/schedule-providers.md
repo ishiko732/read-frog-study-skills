@@ -33,11 +33,13 @@ orca automations create \
   --prompt "<prompt from §1>" \
   --provider <agent id, e.g. claude or codex> \
   --reuse-session \
-  --precheck "grep -q 'status = \"pending\"\|status = \"in_progress\"\|phase = \"consolidating\"' <course-dir>/course.toml" \
+  --precheck "grep -qE 'status = \"pending\"|status = \"in_progress\"|phase = \"consolidating\"' <course-dir>/course.toml" \
   --json
 ```
 
-`--trigger` also accepts a 5-field cron. The precheck skips runs once nothing is left to learn or consolidate (exit 0 continues, anything else skips). In a hub, `<course-dir>` is `<course-slug>`; a wrong path makes every run skip silently.
+`--trigger` also accepts a 5-field cron. The precheck skips runs once nothing is left to learn or consolidate (exit 0 continues, anything else skips as `skipped_precheck`). In a hub, `<course-dir>` is `<course-slug>`; a wrong path makes every run skip silently.
+
+**Orca Bot** (`∀a ∈ BotReminders: IsAbsolute(courseDir(a))`, where `BotReminders` = reminders created with `--bot`, and `courseDir(a)` = `<course-dir>` in `a`'s `--prompt` and `--precheck`): replace `--provider` and `--reuse-session` with `--bot <bot-name>`. A bot runs in `~/.orca/bots/<bot-name>`, not the course workspace, so `<course-dir>` must be absolute; a relative one makes `grep` exit 2 and every run skips as `skipped_precheck`.
 
 ### Codex (`providers.schedule = "codex"`)
 
@@ -56,6 +58,6 @@ No scheduler. On request, write a `.ics` reminder whose description holds the §
 Find the Orca automation ID under `Study: <Course Title>` in `orca automations list --json`.
 
 1. **Consolidate**: when no lesson is `pending` or `in_progress`, set `phase = "consolidating"` and keep the reminder. Offer a lower cadence (every other day or weekly; Orca: `orca automations edit <id> --trigger "<cron>"`). The §1 prompt already switches runs to `study-review`.
-2. **Complete**: when the last 2–3 lessons have no `active` mistakes, or the user ends the course (remaining lessons → `skipped`), set `phase = "completed"` and ask whether to stop the reminder. Orca: `orca automations edit <id> --trigger none` to stop it, or `orca automations remove <id>` to delete it with its run history. Codex: change it in the Codex app. Claude Code: turn off the routine with `/schedule`. Then set `providers.schedule = "manual"`.
+2. **Complete**: when the last 2–3 lessons have no `active` mistakes, or the user ends the course (remaining lessons → `skipped`), set `phase = "completed"` and ask whether to stop the reminder. Orca: `orca automations edit <id> --disabled` to stop it, or `orca automations remove <id>` to delete it with its run history. Codex: change it in the Codex app. Claude Code: turn off the routine with `/schedule`. Then set `providers.schedule = "manual"`.
 
 Say that `study-session` and `study-review` still work, and that Read Frog keeps scheduling every card under FSRS (no sleep, no deletion).

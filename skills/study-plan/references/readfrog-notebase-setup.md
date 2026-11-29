@@ -32,7 +32,7 @@ Payload shapes below match the Read Frog MCP server. Do not invent tools or fiel
 | `lesson` | Lesson | 课次 | Lesson label, e.g. `24｜Derived Rules` |
 | `source` | Source | 来源 | Standalone citation: book + chapter/page, URL, paper section, or note path |
 
-All seven are `string` fields. For fill-in-the-blank courses, add a `clozeText` column and a separate cloze template (see `get_card_template_guide`).
+All seven default to `string` fields. For fill-in-the-blank courses, make `Question` a `clozeText` field (or add a `clozeText` column shown on the front) and keep the single `type: "basic"` template (`∀nb ∈ SetupNotebases: |Templates(nb)| = 1`, where `SetupNotebases` = notebases this guide sets up): `config.type` only accepts `"basic"`, and a second template duplicates every note's cards. A note with `{{cN::…}}` gets one card per `cN`; a note without clozes gets one regular card (see `get_card_template_guide`).
 
 Sequence, after the user confirms the table and UI preview (§5):
 
@@ -145,7 +145,10 @@ For listening, pronunciation, or diagram cards, add a column with `create_noteba
 
 - **Beta**: accounts without media access get `MEDIA_BETA_RESTRICTED`; keep the course text-only and carry on with setup.
 - **Upload**: MCP cannot upload media files yet (use its upload tool once Read Frog ships one). The user uploads on Read Frog Web, or through the file picker of a built-in browser already signed in on the notebase page. Cell metadata edits: `study-session` flashcard guide §5.
-- **Template**: keep the `type: "basic"` template; no separate cloze template. When its front shows the media field, each `clozes[].groups` number becomes a `cN` card, and a note without groups gets one default card. Front: `{{ ["<media_field_id>"] | media }}` (a play button; a `cN` card covers its segments or regions, with their hints). Back: `{{ ["<media_field_id>"] | media: true }}` (plays on flip, outlines the answer). Copy the `.rf-media*` styles from `get_card_template_guide`.
+- **Template**: keep the single `type: "basic"` template. When its front shows the media field, each `clozes[].groups` number becomes a `cN` card, and a note without groups gets one default card. Wrap each media expression and its container in `{% if ["<media_field_id>"] != blank %}…{% endif %}` (`∀f ∈ MediaFields: Renders(f) → BlankGuarded(f)`, where `MediaFields` = the `audio` and `image` columns) so text-only notes in a mixed notebase render no empty container.
+  - Front: `{% if ["<media_field_id>"] != blank %}{{ ["<media_field_id>"] | media }}{% endif %}` (a play button or image; a `cN` card covers its segments or regions, with their hints).
+  - Back: `{% if ["<media_field_id>"] != blank %}{{ ["<media_field_id>"] | media: true }}{% endif %}` (plays on flip, outlines the answer).
+  - Copy the `.rf-media*` styles from `get_card_template_guide`.
 
 ## 5. UI Preview for the User
 
