@@ -4,7 +4,7 @@ Each card must still make sense months later in Read Frog, with no memory of tod
 
 ## 1. Pipeline
 
-1. **Select**: cover both (a) the core rules, formulas, classification criteria, and mechanisms this lesson taught or rebuilt, even ones passed on the first try (in-session fluency is not long-term retention), and (b) misses, hinted points, boundary cases, exceptions, and confusable pairs. Skip prerequisites already mastered with no gap exposed, content already in this notebase or in a deck `profile.md` lists, and repeat examples of a rule already carded.
+1. **Select**: cover both (a) the core rules, formulas, classification criteria, and mechanisms this lesson taught or rebuilt, even ones passed on the first try (in-session fluency is not long-term retention), and (b) misses, hinted points, boundary cases, exceptions, confusable pairs, and items the user asked to save. Skip content already in this notebase or in a deck `profile.md` lists and, unless the user asked for them, prerequisites already mastered with no gap exposed and repeat examples of a rule already carded.
 2. **Rewrite**: remove conversational wording, pronouns, and throwaway variable names.
 3. **Split**: one card per independent rule step, mechanism, condition, boundary case, or proof crux; a table becomes one card per independently recalled mapping, never one card for the whole table.
 4. **Map**: fill cells by field ID from `[readfrog.field_map]`, never by column name.
