@@ -74,7 +74,7 @@ Run at lesson end, at a clean pause, or right away for external materials.
 ## Hard Boundaries
 
 - At most one check question per turn.
-- Read Frog cells use `\(...\)` / `\[...\]` math (never `$...$`) and self-contained prompts ([references/flashcard-guide.md](./references/flashcard-guide.md)); writes stay inside `AllowedNotebases` (`∀op, nb: Mutates(op, nb) → nb ∈ AllowedNotebases`).
+- Write inline and display math as `\(...\)` / `\[...\]` with both backslashes intact (never `$...$` or bare `(f(x))` / `(A \mid B)`); Read Frog cards use self-contained prompts ([references/flashcard-guide.md](./references/flashcard-guide.md)), and writes stay inside `AllowedNotebases` (`∀op, nb: Mutates(op, nb) → nb ∈ AllowedNotebases`).
 - **Anti-cheat** (`∀w ∈ PracticeWidgets ∪ Experiments: ¬EmbedsAnswer(w) ∧ ¬LocalGrade(w)`): no answers, expected values, hashes, regex matchers, or grading logic. Exploratory widgets may react locally.
 - **No grading** (`¬Calls(record_review) ∧ ¬Calls(undo_review)`): ratings happen only in Read Frog's review screen.
 - **Lesson pointer** (`Unfinished ≠ ∅ → current_lesson = min_<(Unfinished)`): `current_lesson` is the first `pending` or `in_progress` lesson in file order, so an inserted `L03-pre` runs before the paused `L03` and hands back to it. Reorder, insert, or skip lessons only on the user's choice.

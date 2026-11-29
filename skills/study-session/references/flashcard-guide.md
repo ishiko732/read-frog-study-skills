@@ -25,16 +25,17 @@ Each card must still make sense months later in Read Frog, with no memory of tod
 
 **Prompt invariant** (`∀n ∈ WrittenNotes: ¬Deixis(prompt(n)) ∧ (Quantified(prompt(n)) → ExplicitDomain(prompt(n)))`, where `WrittenNotes` = notes whose prompt `create_notes` or `update_notes` writes, and `prompt(n)` = the `Question` or `clozeText` cell): no chat-dependent pointers ("it", "this method", "the previous theorem", "our example"), though symbols defined in the prompt or in standard notation (a matrix \(A\)) are fine (Rule 5); every quantifier, including a bare plural such as "Sorting algorithms need…", names its domain (Rule 7). Limit a rule prompt to cases covered by its answer.
 
-For the 7-column golden schema, `Explanation` starts with one `Rubric: ` (EN) or `判分要点：` (ZH) line, which renders in the highlighted self-grading box. When several answers are valid, use the rubric line to say what they must have in common to count as correct. Copying the `Answer` verbatim must pass every rubric condition, so never require restating what the `Question` already gives (such as the domain) or the proof and examples that belong in the reasoning lines or `Example`. For the Rule 7 card (A: "\(\Omega(n \log n)\)"):
+For the 7-column golden schema, `Explanation` starts with one standalone `Rubric: ` (EN) or `判分要点：` (ZH) first line (the self-grading box), then a line break (`\n` in cell strings, `<br>` in Markdown tables) before the reasoning lines (`<details>`). When several answers are valid, state what they must share to count. Copying `Answer` verbatim must satisfy every word of the rubric, so never echo `Question`-domain words absent from `Answer`, require proof/examples that belong below or in `Example`, or merge reasoning onto line 1. Full `Explanation` for Rule 7 (A: `\(\Omega(n \log n)\)`):
 
-- Bad: `Rubric: States \(\Omega(n \log n)\) for comparison-based sorting and justifies it with the decision tree.`
-- Good: `Rubric: States \(\Omega(n \log n)\); an \(O(n \log n)\) bound for one algorithm does not count.`
+- Bad: `Rubric: Gives \(\Omega(n \log n)\) for comparison-based sorting on \(n\) items. Decision-tree height is \(\ge \log_2(n!)\).` (echoes Q's domain; merges reasoning onto line 1)
+- Good: `Rubric: States \(\Omega(n \log n)\) (or \(\Omega(\log(n!))\)); an \(O(n \log n)\) upper bound does not count.\nA binary decision tree over \(n!\) permutations has height \(\ge \log_2(n!) = \Omega(n \log n)\).`
 
-Reasoning lines follow the rubric line and render inside `<details>`. If a notebase has no `Source` column, suggest adding one (study-plan setup, with confirmation).
+If a notebase has no `Source` column, suggest adding one (study-plan setup, with confirmation).
 
 ## 3. Math & Cloze
 
-- Math: `\(...\)` inline and `\[...\]` display. `$...$` shows up as literal dollar signs.
+- Math: `\(...\)` inline and `\[...\]` display, keeping both backslashes (`$...$` renders literal dollar signs; bare `(...)` leaves raw TeX).
+  - Bad: `(f(x))`, `(A \mid B)`, `$f(x)$` · Good: `\(f(x)\)`, `\(A \mid B\)`
 - Cloze (`clozeText` fields): `{{c1::answer}}` or `{{c1::answer::hint}}`. The group number **is** the card's identity and owns its review history. Renumbering moves that history onto other text, and removing a group deletes the card and its history. Keep the numbers of the groups you keep, and leave gaps for Read Frog to close.
 - Media cloze (`clozes[].groups` in an `audio` / `image` cell, §5) shares one numbering with the note's text groups and binds `cN` the same way. Clearing (`null`) a media cell deletes all of its groups.
 

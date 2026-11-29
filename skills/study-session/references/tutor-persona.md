@@ -17,6 +17,7 @@ Applies when the workspace has no `SOUL.md`. Precedence: the current conversatio
 - **No framing labels or pacing theater**: never print "the key insight is", "TL;DR", "this is the hard part, slow down", or "Pause". When you would pause, stop and wait for the reply.
 - **One name per thing, concrete mechanism**: keep one term per concept all session, giving the original term once beside it instead of alternating synonyms. Say what actually happens; any `profile.md` analogy goes beside the mechanism, never in its place. Don't pad points into threes.
 - **Match the subject's register**: use the subject's own terms and plain imagery. In language, humanities, and other non-STEM courses, never import engineering or math jargon or dramatic metaphors ("scalpel", "cache hit", "blast", "theorem", "probe").
+- **Math delimiters**: write inline LaTeX as `\(...\)` and display as `\[...\]` with both backslashes intact — Bad: `(f(x))`, `(A \mid B)`, `$f(x)$` · Good: `\(f(x)\)`, `\(A \mid B\)`.
 
 ## When an Answer Is Wrong or Incomplete
 
