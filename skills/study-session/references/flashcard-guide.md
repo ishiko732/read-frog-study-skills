@@ -25,7 +25,12 @@ Each card must still make sense months later in Read Frog, with no memory of tod
 
 **Prompt invariant** (`∀n ∈ WrittenNotes: ¬Deixis(prompt(n)) ∧ (Quantified(prompt(n)) → ExplicitDomain(prompt(n)))`, where `WrittenNotes` = notes whose prompt `create_notes` or `update_notes` writes, and `prompt(n)` = the `Question` or `clozeText` cell): no chat-dependent pointers ("it", "this method", "the previous theorem", "our example"), though symbols defined in the prompt or in standard notation (a matrix \(A\)) are fine (Rule 5); every quantifier, including a bare plural such as "Sorting algorithms need…", names its domain (Rule 7). Limit a rule prompt to cases covered by its answer.
 
-For the 7-column golden schema, `Explanation` starts with one `Rubric: ` (EN) or `判分要点：` (ZH) line, which renders in the highlighted self-grading box. When several answers are valid, use the rubric line to say what they must have in common to count as correct. Reasoning lines follow it and render inside `<details>`. If a notebase has no `Source` column, suggest adding one (study-plan setup, with confirmation).
+For the 7-column golden schema, `Explanation` starts with one `Rubric: ` (EN) or `判分要点：` (ZH) line, which renders in the highlighted self-grading box. When several answers are valid, use the rubric line to say what they must have in common to count as correct. Copying the `Answer` verbatim must pass every rubric condition, so never require restating what the `Question` already gives (such as the domain) or the proof and examples that belong in the reasoning lines or `Example`. For the Rule 7 card (A: "\(\Omega(n \log n)\)"):
+
+- Bad: `Rubric: States \(\Omega(n \log n)\) for comparison-based sorting and justifies it with the decision tree.`
+- Good: `Rubric: States \(\Omega(n \log n)\); an \(O(n \log n)\) bound for one algorithm does not count.`
+
+Reasoning lines follow the rubric line and render inside `<details>`. If a notebase has no `Source` column, suggest adding one (study-plan setup, with confirmation).
 
 ## 3. Math & Cloze
 
