@@ -2,18 +2,34 @@
 
 ## 1. No-Skip Rule
 
-A scheduled run never advances `current_lesson`. It reads `course.toml` and:
+`Sent ≠ Completed` (study-plan's **No-skip reminders** boundary): triggering or sending a reminder is never completion evidence, so no pointer moves past an unfinished item and three ignored or unpracticed runs all target the same item.
+
+### Interactive course reminders (`course.toml`)
+
+A scheduled run never advances `current_lesson` over an unfinished lesson. It reads `course.toml` and:
 
 - `in_progress` → resume at `checkpoint`.
 - `pending` → start the lesson.
-- `done` or `skipped` (pointer not yet moved) → move to the next `pending` or `in_progress` lesson in file order; if none is left, run §4.
-
-Three ignored reminders all point at the same lesson.
+- `done` or `skipped` (pointer not yet moved) → move `current_lesson` to the next `pending` or `in_progress` lesson in file order (`min_<(Unfinished)`); if none is left, run §4.
 
 Prompt for every scheduler (adapt the path and language):
 
 ```text
 Open <course-dir>/course.toml, load profile.md (in a hub, then <course-dir>/profile.md on top) and the active entries in mistakes/. If current_lesson is "in_progress", greet me with the checkpoint and resume it; if "pending", start it interactively. Never move past current_lesson unless it is already "done" or "skipped". If no lesson is left, run study-review on the last 2–3 lessons and the active mistakes instead.
+```
+
+### Companion & external-execution tracks
+
+Applies to push-style or auxiliary practice jobs whose practice happens outside the scheduled chat (e.g. daily speaking prompts for external Realtime Voice, or listening drills tracked in a companion state file such as `speaking/state.json`):
+
+- **`Sent ≠ Completed`**: pushing a prompt may record send-idempotency metadata (`last_sent_date`, `last_sent_item`) to prevent duplicate same-day sends, but must **never** mark an item done without completion evidence or advance a `next_day` / `current_*` pointer past an unfinished item on trigger or send.
+- **Verify completion first**: walk items in order past any locally marked completed or `skipped`. When completion is logged to a Read Frog notebase, check each remaining candidate with `list_notes` (`notebaseId`, `query` = that day or lesson label), keep only exact item matches, and cache confirmed completions locally until reaching the first unfinished item (or the end). If Read Frog is unreachable, an uncached item stays unfinished.
+- **Pick `min_<(Unfinished)`**: send the earliest unfinished item—resending the last pushed item whenever it remains the earliest unfinished one. When no unfinished item remains, stop or report completion instead of inventing new items.
+
+Prompt for companion / external-execution schedulers (adapt paths, notebase, and language):
+
+```text
+Open <track-state-path> (and <course-dir>/profile.md if present). If last_sent_date is today, stop. Walk items in order past any locally marked completed or skipped; if completion is logged to Read Frog (<notebase_id>), check list_notes for an exact card match on each remaining item, caching confirmed completions locally, until reaching the first unfinished item (if Read Frog is offline or no card matches, it is unfinished). If no unfinished item remains, stop or report completion without inventing new items. Otherwise send that earliest unfinished item (even if already sent on an earlier day), and on send update only last_sent_date and last_sent_item—never mark the sent item completed or advance a pointer past it.
 ```
 
 ## 2. Cadence
@@ -39,7 +55,7 @@ orca automations create \
 
 `--trigger` also accepts a 5-field cron. The precheck skips runs once nothing is left to learn or consolidate (exit 0 continues, anything else skips as `skipped_precheck`). In a hub, `<course-dir>` is `<course-slug>`; a wrong path makes every run skip silently.
 
-**Orca Bot** (`∀a ∈ BotReminders: IsAbsolute(courseDir(a))`, where `BotReminders` = reminders created with `--bot`, and `courseDir(a)` = `<course-dir>` in `a`'s `--prompt` and `--precheck`): replace `--provider` and `--reuse-session` with `--bot <bot-name>`. A bot runs in `~/.orca/bots/<bot-name>`, not the course workspace, so `<course-dir>` must be absolute; a relative one makes `grep` exit 2 and every run skips as `skipped_precheck`.
+**Orca Bot** (`∀a ∈ BotReminders: ∀p ∈ WorkspacePaths(a): IsAbsolute(p)`, where `BotReminders` = reminders created with `--bot`, and `WorkspacePaths(a)` = workspace paths such as `<course-dir>` and `<track-state-path>` in `a`'s `--prompt` and `--precheck`): replace `--provider` and `--reuse-session` with `--bot <bot-name>`. A bot runs in `~/.orca/bots/<bot-name>`, not the course workspace, so every workspace path must be absolute: a relative precheck path makes `grep` exit 2 and every run skips as `skipped_precheck`, and a relative prompt path sends the agent to the wrong folder.
 
 ### Codex (`providers.schedule = "codex"`)
 
