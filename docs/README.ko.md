@@ -34,6 +34,8 @@
   <kbd>+ any SKILL.md agent</kbd>
 </p>
 
+https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
+
 ---
 
 ## 주요 기능

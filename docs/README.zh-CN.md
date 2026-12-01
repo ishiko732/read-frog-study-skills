@@ -34,6 +34,8 @@
   <kbd>+ any SKILL.md agent</kbd>
 </p>
 
+https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
+
 ---
 
 ## 核心特性
