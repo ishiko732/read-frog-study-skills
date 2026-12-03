@@ -94,7 +94,7 @@ Lesson status:
 
 - `pending`: not started.
 - `in_progress`: paused; resume at `checkpoint`.
-- `done`: unassisted transfer check passed and wrap-up saved. Then set `current_lesson` to the next `pending` or `in_progress` lesson in file order, so a prerequisite lesson inserted before a paused one hands back to it.
+- `done`: every core concept distinguished in unassisted transfer and wrap-up saved. Then set `current_lesson` to the next `pending` or `in_progress` lesson in file order, so a prerequisite lesson inserted before a paused one hands back to it.
 - `skipped`: bypassed by placement, triage, or the user.
 
 Course `phase`:
