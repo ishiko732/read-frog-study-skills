@@ -37,7 +37,7 @@ If a notebase has no `Source` column, suggest adding one (study-plan setup, with
 - Math: `\(...\)` inline and `\[...\]` display, keeping both backslashes (`$...$` renders literal dollar signs; bare `(...)` leaves raw TeX).
   - Bad: `(f(x))`, `(A \mid B)`, `$f(x)$` · Good: `\(f(x)\)`, `\(A \mid B\)`
 - Cloze (`clozeText` fields): `{{c1::answer}}` or `{{c1::answer::hint}}`. The group number **is** the card's identity and owns its review history. Renumbering moves that history onto other text, and removing a group deletes the card and its history. Keep the numbers of the groups you keep, and leave gaps for Read Frog to close.
-- Media cloze (`clozes[].groups` in an `audio` / `image` cell, §5) shares one numbering with the note's text groups and binds `cN` the same way. Clearing (`null`) a media cell deletes all of its groups.
+- Media cloze (`clozes[].groups` in an `audio` / `image` cell, §5) shares one numbering with the note's text groups and binds `cN` the same way. Clearing (`null`) a media cell or dropping a number from `clozes[].groups` deletes card `cN` (and its history) once group `N` is gone from every source field (and annotation) rendered on that template's front.
 
 ## 4. Write Sequence
 
@@ -47,11 +47,39 @@ If a notebase has no `Source` column, suggest adding one (study-plan setup, with
 4. **Report**: show a short table (`#`, Concept, prompt summary, Lesson).
 5. **Edits**: `update_notes` merges cells (`null` clears one) and needs each note's `expectedUpdatedAt`. Fixing a typo or filling a blank cell is fine. Removing or renumbering cloze groups needs confirmation (§3).
 
-Pending notes: when `create_notes` fails (not connected, auth failed, out of calls, missing `notes:write`), append the rows to `notes/readfrog-pending.md` as a dated block with the target `notebase_id` and the cells keyed by field ID (by `field_map` role while no notebase is bound). At the next session start with Read Frog reachable, deduplicate, `create_notes`, then delete the flushed block. Never drop notes silently.
+Pending notes: when `upload_media` or `create_notes` fails (not connected, auth failed, out of calls, missing `notes:write`), or an upload is still `processing` at wrap-up, append the rows to `notes/readfrog-pending.md` as a dated block with the target `notebase_id` and the cells keyed by field ID (by `field_map` role while no notebase is bound). For a pending media cell without a `ready` `rf://media/<id>` yet, always record the local file path, plus the `assetId` only if the upload reached `processing`; never fabricate a URI. An unconfirmed `upload_url_issued` asset is cleaned up after about 25 minutes, and an expired `requestState` cannot be confirmed. On flush, call `get_media({ id: assetId, includeInlineContent: false })`: once `ready`, write only its returned `uri` (`rf://media/<id>`, never the bare `assetId`) into `src`; while still `processing`, keep the row pending; when `failed`, missing, or no `assetId` was recorded, upload again from the local path (§5). At the next session start with Read Frog reachable, resolve any pending media, deduplicate, `create_notes`, then delete the flushed block. Never drop notes silently.
 
 ## 5. Media Cards (`audio` / `image`, Beta)
 
-MCP cannot upload media files yet: the user uploads them on Read Frog (column and template setup: `study-plan`). Once a cell holds `"src": "rf://media/<media-uuid>"`, `update_notes` may write its `description` and `clozes` but **must keep `src` verbatim**. An audio cell:
+Column and template setup lives in `study-plan`. Creating `audio` / `image` fields and calling `upload_media` require media beta access (`MEDIA_BETA_RESTRICTED` otherwise → fall back to text-only cards); reading existing assets with `get_media` (`notes:read`) is **never** beta-gated.
+
+### Uploading Local Files (`upload_media`, `notes:write`)
+
+File bytes never pass through MCP (no base64, no server-side URL fetch, no MCP resource). Only agents with a shell capable of running `curl` (e.g., Claude Code, Codex CLI, `agy`) can upload via MCP. A chat-only client without a shell cannot run the `PUT` step: if the account has media access, ask the user to upload on Read Frog Web (or a signed-in browser picker); otherwise keep cards text-only.
+
+- **Supported types & limits** (map `.jpg` → `image/jpeg`, `.mp3` → `audio/mpeg`, `.m4a` → `audio/mp4`, `.ogg` / `.opus` → `audio/ogg`):
+  - Images: `image/jpeg`, `image/png`, `image/webp`, `image/gif`, `image/avif` up to **10 MiB**; `image/svg+xml` up to **1 MiB**.
+  - Audio: `audio/mpeg`, `audio/mp4`, `audio/wav`, `audio/ogg`, `audio/webm` up to **25 MiB** and **10 minutes**.
+- **Step 1 — Request**: compute exact `byteSize` (`wc -c < file`) and lowercase hex `sha256` (`shasum -a 256 file` or `sha256sum file`), then call `upload_media({ contentType, byteSize, sha256 })`.
+  - **Deduplicated**: if the account already has that file (same SHA-256 and kind), Step 1 returns `status: "ready"` with `asset` immediately—skip the `PUT` and Step 2.
+  - **Upload URL issued**: otherwise returns `status: "upload_url_issued"`, `assetId`, `requestState` (valid **20 min**), and `upload: { method: "PUT", url, headers, expiresAt }` (valid **15 min**). Before `expiresAt`, send the raw file bytes via shell with the **exact** `upload.headers`, e.g.:
+    `curl --fail -X PUT -H "Content-Type: <type>" -T <file> "<upload.url>"`
+- **Step 2 — Confirm**: call `upload_media({ requestState })` **alone** (no other arguments). The first `{ requestState }`-only confirmation is **not** counted against the daily MCP call limit (so a two-step upload costs 1 call, even if Step 1 used the last daily call), whereas repeats, invalid/expired states, or calls with extra arguments are counted. Waits up to 15 s for validation and returns `status`:
+  - `"ready"`: write `asset.uri` (`rf://media/<id>`) into the cell.
+  - `"processing"`: still validating; check later with `get_media({ id: assetId, includeInlineContent: false })` and, once `ready`, copy its `uri` into the cell (if wrap-up ends first, queue it per §4 Pending notes).
+  - `"failed"`: inspect `asset.failureCode` and do not reference the asset.
+- **Re-encoding**: stored assets are re-encoded (e.g., AVIF → `image/webp`, MP3 → `audio/mp4`), so stored `contentType` and `fileByteSize` may differ from the uploaded file.
+
+### Reading & Inspecting Media (`get_media`, `notes:read`)
+
+- **Input**: `{ id, includeInlineContent? }`, where `id` accepts either a bare asset UUID or `rf://media/<id>`, and `includeInlineContent` defaults to `true`.
+- **Output**: `id`, `uri` (`rf://media/<id>`, the value to copy into a cell), `status` (`pending | processing | ready | failed`), `failureCode`, `createdAt`, `contentType`, `fileByteSize`, `metadata` (image `width` / `height`, audio `durationMs`), `downloadUrl` (signed `GET` needing no credentials, only when `ready`), `downloadUrlExpiresAt`, and `inlined` (`boolean`).
+- **Inline behavior** (when `status === "ready"` and `includeInlineContent` is not `false`): raster images (`image/jpeg`, `image/png`, `image/webp`, `image/gif`) up to **700 KB** (`700_000` bytes) and **2000 px** on the longer side are attached as an image block; `image/svg+xml` up to **64 KiB** (`65,536` bytes) is attached as text markup; audio and larger images are never attached inline (`inlined: false`—use `downloadUrl`). An eligible file can still return `inlined: false` when reading its bytes fails; fall back to `downloadUrl`.
+- **Context hygiene**: pass `includeInlineContent: false` whenever polling `processing` status, reading audio `durationMs` (e.g., to bound cloze `range`), checking dimensions, or fetching `downloadUrl` without needing visual inspection—attached image blocks remain in conversation history on every later turn. Keep `true` when viewing a diagram or card image to write clozes or diagnose lapses.
+
+### Cell Format & Card Shapes
+
+A media cell in `create_notes` or `update_notes` must name an owned `ready` asset of matching kind (`audio` vs `image`; non-ready or mismatched assets fail with `CELL_VALIDATION_FAILED`) with **unescaped** slashes (`"rf://media/<id>"`, never `"rf:\/\/media/<id>"`, which breaks reference tracking so cleanup can delete the file). Plain-text card views (`list_cards`, `get_card`, `preview_card_template`) render media as `[image: <description>]` or `[audio]`; read `get_note` + `get_media` to inspect the asset itself. When editing `description` or `clozes` on an existing note without replacing its file, **keep `src` verbatim**. An audio cell:
 
 ```json
 {
@@ -68,7 +96,13 @@ MCP cannot upload media files yet: the user uploads them on Read Frog (column an
 }
 ```
 
-An image cloze has `region: { x, y, width, height }` (fractions of the image) in place of `range`.
+An image cloze has `region: { x, y, width, height }` (fractions of the image) in place of `range`; full unmasked media uses `"clozes": []`.
+
+Media rules (`UploadCalls`, `GetMediaCalls` = this session's `upload_media`, `get_media` calls; `MediaCells` = non-null `audio` / `image` cells written by `create_notes` or `update_notes`):
+
+- **Upload shape** (`∀u ∈ UploadCalls: ShellCapable ∧ ¬BetaRestrictedBefore(u) ∧ (Step1(u) ∨ Step2(u)) ∧ ¬(Step1(u) ∧ Step2(u)) ∧ (Step1(u) → ExactFileMeta(u)) ∧ (Step2(u) → PutSucceeded(u) ∧ StateAlone(u))`, where `ShellCapable` = the host can run `curl`; `BetaRestrictedBefore(u)` = a call to this account made before `u` returned `MEDIA_BETA_RESTRICTED`; `Step1(u)` / `Step2(u)` = `u` passes `contentType` / `requestState`; `ExactFileMeta(u)` = `u` passes the file's exact `byteSize`, lowercase-hex `sha256`, and a supported `contentType` within limits; `PutSucceeded(u)` = the signed `PUT` with exact `upload.headers` succeeded before `expiresAt`; `StateAlone(u)` = `u` passes only `requestState`): file bytes never pass through MCP.
+- **Inline hygiene** (`∀g ∈ GetMediaCalls: ¬NeedsVisual(g) → ¬InlineContent(g)`, where `NeedsVisual(g)` = `g` is for looking at an image or its SVG markup, and `InlineContent(g)` = `g` does not pass `includeInlineContent: false`): pass `false` for status polls, audio, metadata, and `downloadUrl`.
+- **Cell validity** (`∀c ∈ MediaCells: ReadyOwnedKind(c) ∧ UnescapedURI(c) ∧ (MetaOnlyEdit(c) → PreservesSrc(c)) ∧ (HasMask(c) → ¬RevealsAnswer(c))`, where `ReadyOwnedKind(c)` = `src` names the user's `ready` asset of the cell's kind; `UnescapedURI(c)` = `src` is the literal `rf://media/<id>` copied from an `upload_media` or `get_media` result or the note; `MetaOnlyEdit(c)` = `c` changes only `description` or `clozes`; `PreservesSrc(c)` = `src` equals the note's existing `src`; `HasMask(c)` = `clozes ≠ []`; `RevealsAnswer(c)` = `description` leaks a masked answer): never write an unready, escaped, or invented `rf://media/<id>`.
 
 Pick the card shape that fits the fact:
 

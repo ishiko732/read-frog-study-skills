@@ -10,8 +10,8 @@ Payload shapes below match the Read Frog MCP server. Do not invent tools or fiel
 - **Optimistic writes**: `update_notes`, `update_notebase_field`, and `update_card_template` require `expectedUpdatedAt` (from `get_note` / `list_notes`, `get_notebase_schema`, `get_card_template`).
 - **Default templates**: while a notebase has no template, Read Frog may add one when column names fit a built-in shape. Every template generates its own card per note, so update an existing template instead of adding a second one.
 - **Pagination**: list tools return `{ items, hasMore }`; `limit` defaults to 20, max 100.
-- **Call budget**: Free accounts get 10 tool calls per day, Pro 50. Plan calls; the new-notebase flow takes about 6.
-- **Scopes**: setup needs `notebases:write` and `card_templates:write`. `update_study_settings`, `set_notebase_sleep`, `set_card_suspended`, and `set_card_buried` need `study:write`. `whoami` needs account access.
+- **Call budget**: Free accounts get 10 tool calls per day, Pro 50 (the first `{ requestState }`-only confirmation of `upload_media` is uncounted, so a two-step upload costs 1 call). Plan calls; the new-notebase flow takes about 6.
+- **Scopes**: setup needs `notebases:write` and `card_templates:write`; notes need `notes:write` and `notes:read`, and `upload_media` and `get_media` need them, respectively. `update_study_settings`, `set_notebase_sleep`, `set_card_suspended`, and `set_card_buried` need `study:write`. `whoami` needs account access.
 
 ## 2. Existing Notebase
 
@@ -143,8 +143,8 @@ If the user wants faces editable without code on Read Frog Web, use a columns fa
 
 For listening, pronunciation, or diagram cards, add a column with `create_notebase_field` (or `initialColumns`), `config: { "type": "audio" }` or `{ "type": "image" }`, and store its ID as `audio` / `image` in `[readfrog.field_map]`.
 
-- **Beta**: accounts without media access get `MEDIA_BETA_RESTRICTED`; keep the course text-only and carry on with setup.
-- **Upload**: MCP cannot upload media files yet (use its upload tool once Read Frog ships one). The user uploads on Read Frog Web, or through the file picker of a built-in browser already signed in on the notebase page. Cell metadata edits: `study-session` flashcard guide §5.
+- **Beta**: creating `audio` / `image` columns and calling `upload_media` need media beta access; on `MEDIA_BETA_RESTRICTED`, keep the course text-only and carry on with setup. Reading with `get_media` is never beta-gated.
+- **Upload & read**: agents with a shell (`curl`) upload local files with `upload_media`; shell-less clients have the user upload on Read Frog Web. Inspect media with `get_media` (`includeInlineContent: false` unless you need to see an image), and never invent an `rf://media/<id>`. Protocol, limits, and cell format: `study-session` flashcard guide §5.
 - **Template**: keep the single `type: "basic"` template. When its front shows the media field, each `clozes[].groups` number becomes a `cN` card, and a note without groups gets one default card. Wrap each media expression and its container in `{% if ["<media_field_id>"] != blank %}…{% endif %}` (`∀f ∈ MediaFields: Renders(f) → BlankGuarded(f)`, where `MediaFields` = the `audio` and `image` columns) so text-only notes in a mixed notebase render no empty container.
   - Front: `{% if ["<media_field_id>"] != blank %}{{ ["<media_field_id>"] | media }}{% endif %}` (a play button or image; a `cN` card covers its segments or regions, with their hints).
   - Back: `{% if ["<media_field_id>"] != blank %}{{ ["<media_field_id>"] | media: true }}{% endif %}` (plays on flip, outlines the answer).
@@ -168,4 +168,4 @@ State the exact blast radius and get explicit approval first:
 | `delete_card_template` | That template's cards and their review history (notes stay) |
 | `delete_notes` | The notes, their cards, and review history |
 | `delete_notebase_field` | That field's values in every note (no cards or history). Primary fields and fields a template references cannot be deleted |
-| Removing or renumbering cloze groups via `update_notes` (text `{{cN::…}}` or media `clozes[].groups`; clearing a media cell removes all of its groups) | That `cN` card and its review history (renumbering moves history onto another prompt) |
+| Removing or renumbering cloze groups via `update_notes` (text `{{cN::…}}` or media `clozes[].groups`; clearing or replacing a media cell without keeping its groups removes them) | That `cN` card and its review history once group `N` is gone from every source field (and annotation) rendered on that template's front (renumbering moves history onto another prompt) |
