@@ -1,27 +1,46 @@
-# Interactive Visuals
+# Interactive Visuals (Interactive-First Default)
 
-Use a widget when "what happens if I change X?", a side-by-side concept contrast, a geometric transformation, step-by-step execution, or multi-blank practice beats prose. If one static formula or plain sentence is enough, use that instead.
+**Default to interactive HTML; fall back to plain text only when interaction genuinely cannot fit or render.** Whenever the host can render inline HTML, show a native Artifact/preview, or write `interactives/*.html` for opening in a browser, teach and drill through interactive HTML widgets instead of prose lecture walls or static Markdown tables across **all** subjects (languages, linguistics, humanities, science, math, CS):
 
-## 1. File Standard
+- **Spatial, directional, or temporal schemas** (particle/preposition trajectories such as Japanese `に` contact point vs `へ` directional arrow, tense/aspect timelines, geometric transforms, memory/data layouts, state machines).
+- **Confusable contrasts & boundary conditions** (`confused_with` pairs in `graph.json`, grammar or near-synonym minimal pairs, conditional `P ∧ ¬Q` counterexamples vs `¬P` non-triggers).
+- **Multi-group taxonomies & 3+ step flows** (4-group maps of 20 usages, conjugation/case paradigms, historical/legal frameworks, causal chains, parse or algorithm steppers)—never multi-screen Markdown tables.
+- **Quantitative & corpus comparisons** (sourced exam/corpus frequencies, probability distributions, benchmark trade-offs, parameter sensitivity).
+- **Interactive exploration & answer-free practice** ("what happens if I change X?" sliders/filters, token/sentence slot ordering such as `★` 4-slot scrambles, category sorting, cloze/paradigm tables, exam/isomorphic variants, step fill-ins).
 
-- Save the canonical copy to `interactives/<lesson-id>-<topic-slug>.html`: a single self-contained file under 512 KB with inline `<style>`, a static first frame that renders before scripts run, and `<script>` at the end.
-- Theme: use CSS variables with fallbacks (`background: var(--background, #fff); color: var(--foreground, #171717);`). Put your own tokens under a prefix such as `--viz-*`, never redefine host tokens on `:root`, and never use `height: 100vh`.
-- Offline: no `fetch` or XHR to external APIs. Libraries and fonts may load only from `cdn.jsdelivr.net`, `unpkg.com`, `cdnjs.cloudflare.com`, `fonts.googleapis.com`, and `fonts.gstatic.com`. Use KaTeX from these CDNs only when SVG labels or Unicode are not enough.
+Use plain text for brief follow-ups or when interaction adds nothing or cannot be delivered. When presenting a widget, **never duplicate its full table or lecture in chat prose**—pair it with 2–4 concise sentences and at most one check question.
+
+## 1. File, Theme & Offline Standard
+
+- **Workspace vs chat-scratch copies**:
+  - **Reusable course widgets** (core mental models, taxonomy explorers, steppers, and practice widgets worth citing in `notes/` and staging with `git add`, plus all Layer 3 browser files): save the canonical copy at `interactives/<lesson-id>-<topic-slug>.html` and update it in place on edits—never accumulate `<4hex>` copies in `interactives/`.
+  - **Orca chat-scratch (`ORCA_CHAT_SCRATCH_DIR`)**: per-chat storage required by `::orca-visual` (§3 Layer 1). For a reusable widget, save `interactives/<lesson-id>-<topic-slug>.html` and copy it to `"$ORCA_CHAT_SCRATCH_DIR/<lesson-id>-<topic-slug>-<4hex>.html"` with a **new `<4hex>` suffix on every render** so `interactives/` stays clean and synced while each chat frame stays distinct. For a quick turn-local Orca visual not archived in `notes/`, writing directly to `"$ORCA_CHAT_SCRATCH_DIR/<lesson-id>-<slug>-<4hex>.html"` alone is fine; copy it to `interactives/<lesson-id>-<topic-slug>.html` first if later citing it in `notes/`.
+- **Self-contained layout**: one complete `.html` file under **512 KB** with inline `<style>`, a readable static first frame before scripts run, and inline `<script>` + data at the end. Never size anything to viewport height (`100vh`, `100dvh`, `min-height: 100vh`)—inline frames auto-fit content height.
+- **Theme tokens & browser fallbacks**:
+  - Style surfaces, text, controls, and charts with host/Orca CSS tokens paired with standalone-browser fallbacks on every use, e.g. `background: var(--card, #fff); color: var(--card-foreground, #171717); border: 1px solid var(--border, #e5e7eb);`, pairing hover `var(--accent, #f3f4f6)` with `var(--accent-foreground, #111827)`.
+  - Host tokens: `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`, `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`, `--accent-foreground`, `--destructive`, `--destructive-foreground`, `--border`, `--input`, `--ring`, `--radius`, `--font-sans`, `--font-mono`, and `--chart-1` through `--chart-5`.
+  - Scripts reading chart/theme tokens need a fallback too: `getComputedStyle(document.documentElement).getPropertyValue('--chart-1').trim() || '#2563eb'`.
+  - **Never redefine host tokens on `:root`** (those declarations override live theme switching). Put custom tokens under `--viz-*`, and scope any fixed-palette mockup CSS to its inner container.
+- **Offline & media**:
+  - No `fetch`, XHR, WebSocket, or external API calls. Draw diagrams and spatial schemas as inline SVG. When pictorial detail matters, generate an image with an available image tool or script. Show it directly or embed it as a `data:` URL if the complete Orca HTML stays under 512 KB. Keep the source image for wrap-up if it belongs on a Read Frog card (§3 of the parent skill).
+  - External libraries and fonts may load **only** from `cdn.jsdelivr.net`, `unpkg.com`, `cdnjs.cloudflare.com`, `esm.sh`, `fonts.googleapis.com`, and `fonts.gstatic.com`. Use KaTeX from these CDNs only when SVG labels or Unicode are not enough.
+  - **`<audio>` and `<video>` cannot load media in Orca inline visuals, even from `data:` URLs.** To share a recording in Orca, save it as its own file in `$ORCA_CHAT_SCRATCH_DIR` (or the workspace only when keeping it in the course) and give its file path in chat, or open standalone HTML in a browser tab.
 
 ## 2. Two Classes
 
-**Exploratory** (eigenvector drag, distribution sliders, truth-table filters, algorithm steppers, parameter/numerical experiments, contrast and build-up diagrams): all computation and feedback run locally.
+**Exploratory** (spatial/directional schemas, grammar/usage contrasts, taxonomy explorers, corpus/distribution charts, eigenvector drag, distribution sliders, truth-table filters, algorithm/parse steppers, numerical experiments): all computation and feedback run locally.
 
-- **Side-by-Side Contrast Diagram**, for two confused concepts, a missed boundary condition, or a `confused_with` edge in `graph.json`: a minimal two-column inline SVG with the conflated or over-strong version on the left and the true structure, subset, or boundary on the right. Use at most 2 high-contrast accent colors, one sentence under each column naming the difference, and a short legend; it takes no input and grades nothing. For a conditional rule `∀x (P(x) → Q(x))`, show the real counterexample (`P ∧ ¬Q`) apart from a `¬P` case, which never triggers the rule and so cannot violate it.
-- **Progressive Build-Up Diagram**, for a mechanism or flow with 3 or more parts or steps: never one all-at-once diagram with every detail, which is a reference sheet, not teaching. Add one part or edge per step (`A → B`, then `C`, then the feedback edge) so the learner watches the system assemble: one stepper (Step 1/2/3 with Previous and Next) that highlights the new piece under a one-sentence caption, or, where HTML does not render (e.g. `cli`), 2–3 successive Mermaid or ASCII diagrams in chat.
+- **Side-by-Side Contrast & Spatial Schema**, for two confused concepts (`confused_with` in `graph.json`), spatial/directional/temporal pairs (`に` pin/contact target vs `へ` path arrow; tense/aspect timelines), or missed boundary conditions: a minimal two-column inline SVG with the contrasted structures or conflated vs true boundary, at most 2 high-contrast accent colors (`--chart-1`, `--chart-2`, or `--viz-*`), one sentence under each column naming the difference, and a short legend; takes no graded input. For a conditional rule `∀x (P(x) → Q(x))`, show the real counterexample (`P ∧ ¬Q`) apart from a `¬P` case, which never triggers the rule and so cannot violate it.
+- **Taxonomy & Quantitative Explorer**, for 4+ items across 2–5 categories (e.g. 20 usages in 4 semantic groups, inflection/case tables, historical/legal classifications) or skewed empirical/corpus counts: category tabs or filter chips showing one group + concise real examples at a time, or a `--chart-1`..`--chart-5` scale chart, replacing long Markdown tables.
+- **Progressive Build-Up Diagram**, for a mechanism, syntactic/logical derivation, or flow with 3 or more parts or steps: never one all-at-once diagram with every detail, which is a reference sheet, not teaching. Add one part or edge per step (`A → B`, then `C`, then the feedback edge) with one stepper (`Previous` / `Next`) highlighting the new piece under a one-sentence caption (using successive Mermaid/ASCII diagrams only when `.html` cannot be written or opened at all).
 
-**Practice** (proof-line completion, row-reduction fill-ins, derivation checkpoints, core-step code fill-ins):
+**Practice** (token/sentence slot ordering such as `★` 4-slot scrambles, category sorting, cloze/paradigm tables, exam/isomorphic variant drills, proof-line completion, row-reduction fill-ins, derivation checkpoints, core-step code fill-ins):
 
-1. Never put answers, expected values, regex matchers, hashes, or pass/fail logic anywhere in HTML or JS. Learners can read the source, and client-side matching misgrades equivalent math. Never put a Practice form in the same file as an Exploratory diagram that explains the rule it tests or shows verdicts (`✓`/`✗`, true/false labels, takeaway captions): when the learner asks for both, build and present both HTML files — the exploratory diagram first, then a separate practice widget without it, whose figures show only the neutral problem setup (raw shapes, tables, or unlabeled cases).
-   - Bad: putting exploration and practice in one file, or generating only `L01-topic-practice.html` and omitting the exploratory HTML file when asked for both.
-   - Good: two separate files (`interactives/L01-topic-explore.html` + `interactives/L01-topic-practice.html`) — one exploratory diagram, one answer-free practice page.
-2. Check only completeness locally (e.g. "Step 3 is empty").
-3. Serialize the inputs into readable text and send it back: call the host's callback where one exists, and always keep a **Copy Response for Agent** button with a read-only `<textarea>` fallback.
+1. Never put answers, expected values or target orderings/mappings, regex matchers, hashes, or pass/fail logic anywhere in HTML, JS, or `data-*` attributes. Learners can read the source, and client-side matching misgrades equivalent answers. Never put a Practice form in the same file as an Exploratory diagram that explains the rule it tests or shows verdicts (`✓`/`✗`, true/false labels, takeaway captions): when building both, build and present **two separate HTML files** — the exploratory diagram first, then a separate practice widget whose figures/tokens show only the neutral problem setup (given shuffled tokens, raw shapes, tables, or unlabeled cases).
+   - Bad: putting exploration and practice in one file, storing the right slot order in JS, or generating only `L01-topic-practice.html` and omitting the exploratory HTML file when asked for both.
+   - Good: two separate files (`interactives/L01-topic-explore.html` + `interactives/L01-topic-practice.html`, plus fresh `-<4hex>.html` scratch copies in Orca) — one exploratory diagram, one answer-free practice page.
+2. Check only completeness locally (e.g. "Slot 3 is empty" or "Step 2 is blank").
+3. Serialize the learner's text inputs, chosen token order, or category mapping into readable text and send it back: call the host's callback where one exists, and always keep a **Copy Response for Agent** button with a read-only `<textarea>` fallback.
 
 ```html
 <div class="viz-actions">
@@ -31,10 +50,11 @@ Use a widget when "what happens if I change X?", a side-by-side concept contrast
 <textarea id="payload" readonly hidden rows="4"></textarea>
 <script>
   function buildSubmission() {
-    const v = (id) => document.getElementById(id).value.trim() || "(empty)";
-    return ["[Practice Submission — L03 Nullspace Basis]",
-      `1. Pivot columns: ${v("step-1")}`,
-      `2. Special solutions: ${v("step-2")}`].join("\n");
+    const v = (id) => document.getElementById(id)?.value?.trim() || "(empty)";
+    const t = (id) => document.getElementById(id)?.textContent?.trim() || "(empty)";
+    return ["[Practice Submission — L07 Particle Ordering / Steps]",
+      `1. Order or Step 1: ${t("slot-1")} -> ${t("slot-2")} -> ${t("slot-3")} -> ${t("slot-4")}`,
+      `2. Target / Step 2: ${v("step-2")}`].join("\n");
   }
   document.getElementById("copy-btn").addEventListener("click", async () => {
     const text = buildSubmission();
@@ -53,13 +73,24 @@ Use a widget when "what happens if I change X?", a side-by-side concept contrast
 </script>
 ```
 
-## 3. Presenting by `providers.ui`
+## 3. Three-Layer Host Delivery (`providers.ui`)
 
-With `"auto"`, detect the host from the environment (for example, `ORCA_CHAT_SCRATCH_DIR` means Orca).
+With `providers.ui = "auto"`, walk **Layer 1 → Layer 2 → Layer 3** and pick the highest layer available in this session (explicit `"orca"`, `"claude"`/`"codex"`, or `"cli"` targets that layer and falls down the chain if unavailable):
 
-| `ui` | How |
-| :- | :- |
-| `orca` | Copy the file to `$ORCA_CHAT_SCRATCH_DIR/<lesson>-<topic>-<4hex>.html`, then emit `::orca-visual{file="<that name>" title="<Title>"}` on its own line outside code blocks. Audio and video do not play there; open those in Orca's browser tab instead. |
-| `codex` | Open it in the built-in browser preview; wire the host callback if one is exposed. |
-| `claude` | Show it as an HTML artifact or preview when available. |
-| `cli` | Print a link to the file and a short Markdown or ASCII summary in chat. |
+| Layer | Host / Condition | Delivery |
+| :- | :- | :- |
+| **Layer 1 — Orca inline** (`ui = "orca"`, or `"auto"` when `ORCA_CHAT_SCRATCH_DIR` is set and writable) | Check `ORCA_CHAT_SCRATCH_DIR` (`printenv ORCA_CHAT_SCRATCH_DIR`; PowerShell: `$env:ORCA_CHAT_SCRATCH_DIR`). | Write or copy the `< 512 KB` `.html` file directly into `"$ORCA_CHAT_SCRATCH_DIR/<name>-<4hex>.html"` (quote the path—macOS paths contain spaces; bare filename `^[A-Za-z0-9._-]+\.html$`, fresh name every render; sync `interactives/<lesson-id>-<topic-slug>.html` when archiving). Then place `::orca-visual{file="<name>-<4hex>.html" title="<Title>"}` on its own line outside any code block (`file` is bare filename, never a path; `title` optional; at most 8 per reply; never `<audio>`/`<video>`). If `ORCA_CHAT_SCRATCH_DIR` is unset or unwritable, skip `::orca-visual` and fall down to Layer 2/3. |
+| **Layer 2 — Native interactive GUI** (`ui = "claude"` / `"codex"`, or `"auto"` in Claude Desktop/Web, Antigravity IDE, Cursor, Codex App preview) | Host exposes native inline HTML visuals, Artifacts, or an embedded preview panel. | Render directly in the host's native interactive surface/Artifact (wiring any exposed callback for practice submissions) and save canonical reusable widgets to `interactives/<lesson-id>-<topic-slug>.html`. |
+| **Layer 3 — Terminal / browser file** (`ui = "cli"`, or `"auto"` in Claude Code CLI, Codex CLI, standalone `agy` CLI) | No inline HTML frame in chat, workspace is writable. | Save `interactives/<lesson-id>-<topic-slug>.html` for the learner to open in a browser and print its path + a 1–2 line orientation in chat. Fall back to plain text / Mermaid / ASCII **only** when `.html` cannot be written or opened at all. |
+
+## 4. Contract & Invariants
+
+- **Domain**: `Turns` = teaching and drill turns (`SubstantiveStep(t)` = interaction helps the learner explore or practise and `t` teaches or drills a core concept, contrast, taxonomy, multi-step flow, data/spatial/temporal model, quantitative comparison, or multi-part/exam exercise, false for 1–2 sentence acknowledgments, nudges, clarifications, or wrap-up confirmations; `MediaUnsupported(t)` = `t` is pure audio/video playback unsupported by HTML here); `Visuals` = HTML widgets built under this guide; `ScratchDir` = the directory named by `ORCA_CHAT_SCRATCH_DIR`, `ScratchWritable` = `ORCA_CHAT_SCRATCH_DIR` is non-empty and writable, `HasNativePreview` = host provides Layer 2 native inline visuals/Artifacts/preview, `WorkspaceWritable` = host can write `interactives/*.html` for the learner to open, `CanDeliverHTML` = `ScratchWritable ∨ HasNativePreview ∨ WorkspaceWritable`, `AutoUI` = `providers.ui = "auto"`, `Layer(v) ∈ {L1_OrcaInline, L2_NativePreview, L3_WorkspaceHTML}` = channel used for `v ∈ Visuals`; `Replies` = assistant messages, `Directives` = `::orca-visual{…}` directives with `visual(d) ∈ Visuals` and `fileArg(d)` = `d`'s `file` attribute; `URLs(v)` = external URLs referenced in `v`, `AllowedCDNs` = `{cdn.jsdelivr.net, unpkg.com, cdnjs.cloudflare.com, esm.sh, fonts.googleapis.com, fonts.gstatic.com}`; `CSSVars(v)` = CSS/JS custom properties read or declared in `v`, `HostTokens` = the §1 host/Orca theme tokens.
+- **Pre**: `(∃t ∈ Turns: SubstantiveStep(t) ∧ CanDeliverHTML ∧ ¬MediaUnsupported(t)) ∨ UserRequestedVisual`.
+- **Post**: `∀v ∈ Visuals: DeliveredOn(v, Layer(v)) ∧ (ArchivedInWorkspace(v) ∨ Layer(v) = L3_WorkspaceHTML → SavedAtCanonicalInteractivePath(v))`.
+- **Invariants**:
+  - **Interactive-first default** (`∀t ∈ Turns: SubstantiveStep(t) ∧ CanDeliverHTML ∧ ¬MediaUnsupported(t) → DeliversInteractiveHTML(t) ∧ ¬DumpsStaticWall(t)`): default to interactive HTML instead of prose walls or static Markdown tables on every substantive teaching/drill step; vacuously permits plain text when `¬SubstantiveStep(t)` (1–2 sentence follow-ups/nudges/chitchat), `MediaUnsupported(t)`, or `¬CanDeliverHTML`, and forbids duplicating the widget's full table in chat.
+  - **Three-layer host cascade** (`∀v ∈ Visuals: AutoUI → (ScratchWritable → Layer(v) = L1_OrcaInline) ∧ (¬ScratchWritable ∧ HasNativePreview → Layer(v) = L2_NativePreview) ∧ (¬ScratchWritable ∧ ¬HasNativePreview ∧ WorkspaceWritable → Layer(v) = L3_WorkspaceHTML)`): under `"auto"`, always prefer Orca inline first, native GUI preview/Artifacts second, and `interactives/<lesson-id>-<topic-slug>.html` browser files third before ever dropping to plain text.
+  - **Self-contained & theme-safe** (`(∀v ∈ Visuals: Rendered(v) → ByteSize(v) < 524288 ∧ ¬UsesViewportHeight(v) ∧ HasStaticFirstFrame(v)) ∧ (∀v ∈ Visuals, ∀u ∈ URLs(v): LoadsExternal(v, u) → StaticAssetOn(u, AllowedCDNs)) ∧ (∀v ∈ Visuals, ∀tok ∈ CSSVars(v): tok ∈ HostTokens → HasFallback(v, tok) ∧ ¬DefinedOnRoot(v, tok))`): stay under 512 KB without `100vh`, make no network calls outside `AllowedCDNs`, and give every host token a fallback without redefining it on `:root` (`--viz-*` custom tokens on `:root` are fine).
+  - **Practice anti-cheat & separation** (`∀v ∈ Visuals: IsPractice(v) → ¬EmbedsAnswer(v) ∧ ¬LocalGrade(v) ∧ ¬SharesFileWithExplanation(v) ∧ HasCopyFallback(v)`): practice widgets never store answers, target orderings, hashes, regexes, or grading logic, never share a file with an exploratory rule/verdict diagram, and always include a copyable submission fallback.
+  - **Orca inline protocol & workspace sync** (`(∀d ∈ Directives: Emitted(d) → ScratchWritable ∧ WrittenDirectlyIn(visual(d), ScratchDir) ∧ FreshBareMatch(fileArg(d), "^[A-Za-z0-9._-]+\\.html$") ∧ StandaloneOutsideFence(d) ∧ ¬LoadsMediaElement(visual(d))) ∧ (∀r ∈ Replies: HasDirective(r) → CountDirectives(r) ≤ 8) ∧ (∀v ∈ Visuals: (ArchivedInWorkspace(v) ∨ Layer(v) = L3_WorkspaceHTML → SavedAtCanonicalInteractivePath(v) ∧ ¬HasHexSuffixInWorkspace(v) ∧ WorkspaceMatchesLatest(v)) ∧ (CitedInRecap(v) → ArchivedInWorkspace(v)))`): emit `::orca-visual` only for a fresh bare `.html` file written directly in `$ORCA_CHAT_SCRATCH_DIR` (outside code blocks, ≤ 8 per reply, no `<audio>`/`<video>`), and keep reusable, Layer 3, or recap-cited widgets synced at `interactives/<lesson-id>-<topic-slug>.html` without `<4hex>` clutter.
