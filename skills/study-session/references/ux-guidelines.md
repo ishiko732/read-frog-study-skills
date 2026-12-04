@@ -1,0 +1,203 @@
+# Interactive Widget UX Guidelines
+
+Practical navigation, signifier, accessibility, typography, and light/dark theming patterns for HTML widgets built under [interactive-visuals.md](./interactive-visuals.md), grounded in NN/g tab usability research, the W3C WAI-ARIA Authoring Practices Guide (APG), and WCAG 2.2 (SC 1.4.1 Use of Color, SC 1.4.3 / 1.4.11 Contrast).
+
+## 1. Why Wrapped Top Tabs Fail & Vertical Tab Rails Work (NN/g)
+
+- **Never wrap horizontal tabs onto multiple rows**: horizontal tabs rely on sitting in a single row directly attached to the panel beneath them. When 3+ multi-word labels (e.g. `① 工具・方法`, `② 材料・构成`, `③ 范围・场所`, `④ 原因・基准`) wrap into two rows of rounded pills, upper-row tabs lose their spatial connection to the panel, resemble static tag clouds, and cause learners to stop after reading panel ① without clicking ②–④.
+- **Prefer a left vertical tab rail + right content pane** whenever a widget has **3+ categories** or labels that could wrap:
+  - Reads top-to-bottom like a compact table of contents alongside the active content.
+  - Adapts to narrow inline frames or split panes via **CSS `@container`** (or intrinsic `flex-wrap`) into a single-column vertical list above the panel—avoid hardcoded viewport pixel breakpoints, and never collapse into multi-row wrapped pills.
+  - **Active state beyond color alone (WCAG 1.4.1)**: combine a `3px` inline-start accent bar (`var(--primary, light-dark(#2563eb, #60a5fa))`), a subtle surface fill (`var(--accent, light-dark(#f4f4f5, #27272a))`), and `font-weight: 600` (vs `400` on inactive tabs), plus `aria-selected="true"`.
+  - **Completion cues**: optionally show a subtle `✓` on visited tabs or compact `Prev` / `Next` step buttons at the bottom of the pane so learners step through every group.
+
+## 2. False Signifier Checklist
+
+Every visual cue of clickability must match real behavior ([interactive-visuals.md](./interactive-visuals.md) §1, §4):
+
+| Element | Avoid (False Signifier) | Use Instead |
+| :- | :- | :- |
+| **Static metadata** (POS, level, rule tag) | Bordered pill/chip, button box, `cursor: pointer`, or hover fill | Plain muted text (`color: var(--muted-foreground, light-dark(#52525b, #a1a1aa)); cursor: default;`), typographic separator (`·`), no control border |
+| **Lesson / multi-section progress** | Header pills (`✓ 第 1 组`, `第 2 组`) styled like category tabs | **Omit**, or render plain `2/3` text or small borderless dots (`cursor: default`, no hover) that differ by fill, not color alone (WCAG 1.4.1): filled green = completed, `var(--foreground, currentColor)` ring with a center dot = current (adapts to light and dark themes; never pure `#fff`, which vanishes on light cards), hollow = pending |
+| **Upcoming / locked sections** (taught in a later turn) | Named pill, muted tab, or `<button disabled>第 3 组</button>` | **Omit completely** from the widget and its tab rail |
+
+## 3. Minimal Vertical Tab Rail (`@container` + WAI-ARIA APG)
+
+Follows the WAI-ARIA APG Vertical Tabs pattern: `role="tablist"` with `aria-orientation="vertical"`, roving `tabindex` (`0` on the selected tab, `-1` on inactive tabs so `Tab` moves directly from the active tab into the panel), `ArrowUp` / `ArrowDown` / `Home` / `End` keyboard switching, and a readable static first frame before JS runs.
+
+```html
+<style>
+  html { color-scheme: light dark; }
+  body {
+    background: var(--background, light-dark(#ffffff, #09090b));
+    color: var(--foreground, light-dark(#18181b, #fafafa));
+  }
+  .viz-shell { container-type: inline-size; }
+  .viz-split {
+    display: grid;
+    grid-template-columns: minmax(10.5rem, 13.5rem) minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+  }
+  /* Stack adaptively when the container is too narrow for rail + pane side by side */
+  @container (max-width: 32rem) {
+    .viz-split { grid-template-columns: minmax(0, 1fr); }
+  }
+  .viz-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .viz-tab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid transparent;
+    border-inline-start-width: 3px;
+    border-radius: var(--radius, 0.375rem);
+    background: transparent;
+    color: var(--muted-foreground, light-dark(#52525b, #a1a1aa));
+    font: inherit;
+    font-weight: 400;
+    text-align: start;
+    cursor: pointer;
+  }
+  .viz-tab:hover {
+    background: var(--accent, light-dark(#f4f4f5, #27272a));
+    color: var(--accent-foreground, light-dark(#18181b, #fafafa));
+  }
+  .viz-tab[aria-selected="true"] {
+    border-color: var(--border, light-dark(#e4e4e7, #27272a));
+    border-inline-start-color: var(--primary, light-dark(#2563eb, #60a5fa));
+    background: var(--accent, light-dark(#f4f4f5, #27272a));
+    color: var(--accent-foreground, light-dark(#18181b, #fafafa));
+    font-weight: 600;
+  }
+  .viz-tab:focus-visible {
+    outline: 2px solid var(--ring, light-dark(#2563eb, #60a5fa));
+    outline-offset: 1px;
+  }
+  .viz-visited { font-size: 0.75rem; }
+  .viz-pane {
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--border, light-dark(#e4e4e7, #27272a));
+    border-radius: var(--radius, 0.5rem);
+    background: var(--card, light-dark(#ffffff, #18181b));
+    color: var(--card-foreground, light-dark(#18181b, #fafafa));
+  }
+  .viz-examples {
+    margin: 0.5rem 0 0;
+    padding-inline-start: 1.25rem;
+    line-height: 1.65;
+  }
+  .viz-examples li + li { margin-top: 0.375rem; }
+</style>
+
+<div class="viz-shell">
+  <div class="viz-split">
+    <div class="viz-rail" role="tablist" aria-orientation="vertical" aria-label="Usage categories">
+      <button type="button" class="viz-tab" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1" tabindex="0">
+        <span>① 工具・方法</span><span class="viz-visited">Visited</span>
+      </button>
+      <button type="button" class="viz-tab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" tabindex="-1">
+        <span>② 材料・构成</span><span class="viz-visited"></span>
+      </button>
+      <button type="button" class="viz-tab" role="tab" id="tab-3" aria-selected="false" aria-controls="panel-3" tabindex="-1">
+        <span>③ 范围・场所</span><span class="viz-visited"></span>
+      </button>
+    </div>
+
+    <div class="viz-panels">
+      <section class="viz-pane" role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="0">
+        <p>Marks the concrete tool, vehicle, or medium used to carry out an action.</p>
+        <ul class="viz-examples">
+          <li>電車<strong>で</strong>行く — go by train (vehicle)</li>
+          <li>日本語<strong>で</strong>書く — write in Japanese (medium)</li>
+        </ul>
+      </section>
+      <section class="viz-pane" role="tabpanel" id="panel-2" aria-labelledby="tab-2" tabindex="0" hidden>
+        <p>木<strong>で</strong>机を作る — make a desk out of wood (material).</p>
+      </section>
+      <section class="viz-pane" role="tabpanel" id="panel-3" aria-labelledby="tab-3" tabindex="0" hidden>
+        <p>図書館<strong>で</strong>勉強する — study at the library (location).</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('[role="tablist"]').forEach((rail) => {
+    const tabs = [...rail.querySelectorAll('[role="tab"]')];
+    function activate(next, moveFocus = false) {
+      tabs.forEach((tab) => {
+        const active = tab === next;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        const id = tab.getAttribute("aria-controls");
+        const panel = id ? document.getElementById(id) : null;
+        if (panel) panel.hidden = !active;
+      });
+      const mark = next.querySelector(".viz-visited");
+      if (mark) mark.textContent = "Visited";
+      if (moveFocus) next.focus();
+    }
+    tabs.forEach((tab) => tab.addEventListener("click", () => activate(tab)));
+    rail.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const nextIndex = {
+        ArrowDown: (i + 1) % tabs.length,
+        ArrowUp: (i - 1 + tabs.length) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      }[e.key];
+      if (nextIndex === undefined) return;
+      e.preventDefault();
+      activate(tabs[nextIndex], true);
+    });
+  });
+</script>
+```
+
+## 4. Example Sentences & Contrast Card Typography
+
+- **Scope**: applies to 2+ examples or contrast points; a single rule or caption stays a plain `<p>`.
+- **One item per `<li>` in a semantic `<ul>`**: give lists visible bullets (`padding-inline-start: 1.25rem`), `line-height: 1.6–1.7`, and `0.35rem–0.5rem` spacing between items (`li + li`).
+- **Never pack multiple sentences onto one line with `/`**: `電車で行く / 日本語で書く / 箸で食べる` blurs sentence boundaries and translation alignment; split each example into its own `<li>`.
+- **Selective emphasis, never whole-block bold**: bold (`<strong>`) only the contrasted particle, inflection, operator, or boundary keyword (`電車<strong>で</strong>行く`) and leave surrounding sentence text at normal weight (`400`). When whole sentences or cards are bold, nothing stands out.
+- **Breathing room**: separate the 1-sentence category/contrast rule from the `<ul>` example list (`margin-top: 0.5rem`) inside padded cards (`0.875rem–1rem`).
+
+## 5. Dark & Light Theme Adaptation
+
+Widgets must remain readable and balanced in **both** light and dark modes—whether Orca injects live theme tokens and `color-scheme`, or the learner opens `interactives/*.html` directly in a standalone browser:
+
+- **Prefer semantic host tokens first**: style surfaces, text, borders, hover states, and series with `--background`, `--card`, `--muted`, `--foreground`, `--card-foreground`, `--muted-foreground`, `--border`, `--accent`, `--accent-foreground`, `--primary`, `--ring`, and `--chart-1`..`--chart-5`, paired with `light-dark(lightVal, darkVal)` standalone fallbacks. **Never redefine host tokens on `:root`**—doing so overrides Orca's live theme switching.
+- **Tinted callouts & contrast columns with `color-mix`**: derive soft accent fills from an accent token via `color-mix(in srgb, var(--viz-accent) 14%, transparent)`. Never hardcode single-theme `rgba(255, 255, 255, 0.06)`, `rgba(0, 0, 0, 0.04)`, dark-brown, or pale-pastel callout backgrounds.
+- **Custom `--viz-*` semantic colors & WCAG AA contrast**: declare `html { color-scheme: light dark; }`, never on `:root`. Orca injects `:root { color-scheme: light | dark; … }` live (and emulates the matching `prefers-color-scheme`), which outranks the `html` selector, while standalone browsers follow the OS. Define `--viz-*` colors with `light-dark(lightVal, darkVal)` so they follow that computed `color-scheme` in both cases, meeting WCAG AA in both themes (≥ `4.5:1` for text, ≥ `3:1` for icons, status dots, and active indicators): deep amber `#b45309` on light surfaces (never pale yellow `#facc15`/`#fde047`, ~1.5:1) and `#fbbf24` on dark.
+- **Theme-following inline SVG**: bind SVG labels, axes, trajectories, and dividers to `currentColor`, `var(--foreground, …)`, `var(--muted-foreground, …)`, `var(--border, …)` (decorative lines only), or `var(--chart-1..5, …)` / `var(--viz-*)`—never hardcode `#fff`, `#000`, or `#111` in `fill` or `stroke`.
+
+```css
+html { color-scheme: light dark; }
+
+:root {
+  /* Custom --viz-* names only; never host tokens. All pairs >= 4.5:1 on card/accent surfaces. */
+  --viz-done: light-dark(#15803d, #4ade80);
+  --viz-pending: light-dark(#b45309, #fbbf24);
+  --viz-accent: var(--chart-1, light-dark(#2563eb, #60a5fa));
+}
+
+.viz-callout {
+  background: color-mix(in srgb, var(--viz-accent) 14%, transparent);
+  border-inline-start: 3px solid var(--viz-accent);
+}
+```
+
+```html
+<svg viewBox="0 0 220 48" role="img" aria-label="Directional trajectory">
+  <line x1="16" y1="24" x2="180" y2="24" stroke="var(--viz-accent)" stroke-width="2" />
+  <circle cx="192" cy="24" r="6" fill="none" stroke="currentColor" stroke-width="2" />
+  <text x="16" y="14" fill="currentColor" font-size="12">Path → Target</text>
+</svg>
+```
