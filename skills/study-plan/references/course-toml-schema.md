@@ -134,7 +134,7 @@ Shard by topic for large courses and link the shards from `index.md`.
 - **Remediation**: Contrast `dim N(A) = n - r` with `dim N(A^T) = m - r` on a `2 x 4` example.
 ```
 
-Resolution rule (all skills): log a point as `active` when it failed or needed hints. Mark it `resolved` only after an unassisted pass in a later session than the one that logged it; across days is preferred.
+Resolution rule (all skills; `∀m ∈ Mistakes: MarksResolved(m) → ∃p ∈ UnassistedPasses(m): session(p) ≠ logSession(m)`, where `Mistakes` = `mistakes/` entries, `logSession(m)` = the session that last logged `m` `active`, `MarksResolved(m)` = sets `m` to `resolved`, `UnassistedPasses(m)` = unassisted passes on `m` since that log, and `session(p)` = the session of pass `p`): log a point as `active` when it failed or needed hints. Mark it `resolved` only after an unassisted pass in a later session than the one that logged it; across days is preferred.
 
 ## 5. `graph.json`
 
