@@ -422,3 +422,102 @@ When correcting a learner's **already-submitted** sentence, translation, derivat
   });
 </script>
 ```
+
+## 8. Review Diagnostic Dashboard
+
+When opening `study-review` (§1.5) or verifying Read Frog study history, show a compact dashboard instead of a Markdown bullet dump:
+
+- **Visual-first, honest data**: an Exploratory visual ([interactive-visuals.md](./interactive-visuals.md) §2, §3) paired in chat with 2–4 sentences (key takeaway + readiness for Round 1), never repeating the table in prose. When Read Frog is unbound, offline, or has zero reviews, omit its KPIs, rating panel, and table rating columns, show available local evidence, and say so in one muted line—never invent counts. If no weak points are evidenced, say so and omit the drill order.
+- **Fluid KPI strip (§1)**: `repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr))` inside a `width: 100%` shell (no `100vh` or narrow `max-width`), with `tabular-nums` figures.
+- **Rating bars beyond color (WCAG 1.4.1, §5)**: every `Again` / `Hard` / `Good` / `Easy` bar (decorative track `aria-hidden="true"`) carries its text label, count, and percentage. Scope `--viz-*` `light-dark(...)` colors to `.viz-diag` (≥ `4.5:1` text, ≥ `3:1` fills in both themes), never redefining host tokens on `:root`.
+- **Narrow-safe table**: a full-width hairline `<table>` in an `overflow-x: auto` wrapper; the first column wraps (`overflow-wrap: anywhere`) with `·`-separated muted sub-notes (upstream hops, confusable pair, fat-card candidate), and counts align right.
+- **Honest affordances (§2)**: KPI cards, bars, sub-notes, and the `<ol class="viz-plan">` drill order stay informational (`cursor: default`, no pill/chip/tab borders or hover fills; `ShowsProgressOrUpcoming(e) → ¬LooksClickable(e)`); add `<button type="button" aria-pressed="…">` filters only when wired for pointer + keyboard.
+
+```html
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: light dark; }
+  .viz-diag {
+    width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+    --viz-muted: var(--muted-foreground, light-dark(#52525b, #a1a1aa));
+    --viz-again: light-dark(#b91c1c, #f87171);
+    --viz-hard: light-dark(#b45309, #fbbf24);
+    --viz-good: light-dark(#15803d, #4ade80);
+    --viz-easy: light-dark(#1d4ed8, #60a5fa);
+  }
+  .viz-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 0.625rem; }
+  .viz-kpi, .viz-panel {
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--border, light-dark(#e4e4e7, #27272a));
+    border-radius: var(--radius, 0.625rem);
+    background: var(--card, light-dark(#fff, #18181b));
+    color: var(--card-foreground, light-dark(#18181b, #fafafa));
+  }
+  .viz-kpi-label { color: var(--viz-muted); font-size: 0.8125rem; }
+  .viz-kpi-val { margin-top: 0.25rem; font-size: 1.625rem; font-weight: 700; line-height: 1.2; }
+  .viz-sub { display: block; margin-top: 0.125rem; color: var(--viz-muted); font-size: 0.75rem; }
+  .viz-panel { margin-top: 0.625rem; }
+  .viz-sec-title { margin: 0 0 0.625rem; font-size: 0.875rem; font-weight: 600; }
+  .viz-bars { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto auto; gap: 0.5rem 0.75rem; align-items: center; font-size: 0.875rem; }
+  .viz-bar-track { height: 0.375rem; border-radius: 999px; background: color-mix(in srgb, var(--viz-muted) 20%, transparent); overflow: hidden; }
+  .viz-bar-fill { height: 100%; border-radius: inherit; }
+  .viz-num-cell { font-weight: 600; text-align: end; }
+  .viz-pct-cell { color: var(--viz-muted); font-size: 0.8125rem; text-align: end; }
+  .viz-table-wrap { margin-top: 0.75rem; overflow-x: auto; }
+  .viz-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  .viz-table th, .viz-table td { padding: 0.5rem; border-bottom: 1px solid var(--border, light-dark(#e4e4e7, #27272a)); text-align: end; vertical-align: top; }
+  .viz-table :is(th, td):first-child { min-width: 11rem; padding-inline-start: 0; text-align: start; overflow-wrap: anywhere; }
+  .viz-table :is(th, td):last-child { padding-inline-end: 0; }
+  .viz-table th { color: var(--viz-muted); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+  .viz-again-txt { color: var(--viz-again); font-weight: 600; }
+  .viz-hard-txt { color: var(--viz-hard); font-weight: 600; }
+  .viz-plan { margin: 0.625rem 0 0; padding-inline-start: 1.25rem; color: var(--viz-muted); font-size: 0.8125rem; line-height: 1.65; }
+  .viz-plan li + li { margin-top: 0.25rem; }
+</style>
+
+<div class="viz-diag">
+  <div class="viz-kpis">
+    <div class="viz-kpi"><div class="viz-kpi-label">Total Cards</div><div class="viz-kpi-val">81</div><div class="viz-sub">29 review · 1 learning · 0 due</div></div>
+    <div class="viz-kpi"><div class="viz-kpi-label">Recent Reviews</div><div class="viz-kpi-val">43</div><div class="viz-sub">9 lapsed / hard signals</div></div>
+    <div class="viz-kpi"><div class="viz-kpi-label">Active Mistakes</div><div class="viz-kpi-val">20</div><div class="viz-sub">4 upstream roots in graph.json</div></div>
+  </div>
+
+  <div class="viz-panel">
+    <h2 class="viz-sec-title">Rating Distribution</h2>
+    <div class="viz-bars">
+      <span>Again</span><div class="viz-bar-track" aria-hidden="true"><div class="viz-bar-fill" style="width: 14.0%; background: var(--viz-again);"></div></div><span class="viz-num-cell">6</span><span class="viz-pct-cell">14.0%</span>
+      <span>Hard</span><div class="viz-bar-track" aria-hidden="true"><div class="viz-bar-fill" style="width: 7.0%; background: var(--viz-hard);"></div></div><span class="viz-num-cell">3</span><span class="viz-pct-cell">7.0%</span>
+      <span>Good</span><div class="viz-bar-track" aria-hidden="true"><div class="viz-bar-fill" style="width: 60.5%; background: var(--viz-good);"></div></div><span class="viz-num-cell">26</span><span class="viz-pct-cell">60.5%</span>
+      <span>Easy</span><div class="viz-bar-track" aria-hidden="true"><div class="viz-bar-fill" style="width: 18.6%; background: var(--viz-easy);"></div></div><span class="viz-num-cell">8</span><span class="viz-pct-cell">18.6%</span>
+    </div>
+  </div>
+
+  <div class="viz-table-wrap">
+    <table class="viz-table">
+      <thead>
+        <tr><th scope="col">Weakness / Upstream Root</th><th scope="col">Again</th><th scope="col">Hard</th><th scope="col">Good</th><th scope="col">Easy</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>5-vowel verb stem &amp; sound change<span class="viz-sub">L01–L02 · upstream of passive/causative · fat-card candidate (L02)</span></td>
+          <td class="viz-again-txt">4</td><td class="viz-hard-txt">1</td><td>7</td><td>2</td>
+        </tr>
+        <tr>
+          <td>Agent vs state boundary (ている vs てある)<span class="viz-sub">L04–L05 · confused_with pair · 6 active mistakes</span></td>
+          <td class="viz-again-txt">2</td><td class="viz-hard-txt">2</td><td>9</td><td>3</td>
+        </tr>
+        <tr>
+          <td>Spatial path vs locus (を · で · に)<span class="viz-sub">L06–L08 · active mistake log · 0 recent lapses</span></td>
+          <td>0</td><td>0</td><td>10</td><td>3</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ol class="viz-plan" aria-label="Planned drill order">
+    <li><strong>L01–L03</strong> stem &amp; voice — patch 5-vowel root before passive/causative contractions</li>
+    <li><strong>L04–L05</strong> transitivity &amp; resultative state — contrast ている vs てある</li>
+    <li><strong>L06–L08</strong> spatial path vs locus — isomorphic checks; review fat-card split after drills</li>
+  </ol>
+</div>
+```
