@@ -319,3 +319,106 @@ In multi-view explorers of ranges, trajectories, parameters, or substitutable wo
   });
 </script>
 ```
+
+## 7. Anki `type:`-Style Correction Diff
+
+When correcting a learner's **already-submitted** sentence, translation, derivation, or code, show a two-row aligned diff instead of a full rewrite plus long error lists:
+
+- **Post-submission only**: an Exploratory feedback visual built after the learner submits, never inside or in the same file as a Practice widget (Practice requires `¬EmbedsAnswer ∧ ¬LocalGrade`; [interactive-visuals.md](./interactive-visuals.md) §2, §4).
+- **Wrap-safe alignment**: each `(draft, target)` pair is one `inline-flex` column (`flex-direction: column`) in a `flex-wrap: wrap` row, so lines wrap between whole pairs and never split them. Group adjacent unchanged words into short `.viz-col` columns, splitting longer unchanged spans at phrase or punctuation boundaries so a single column never grows wide enough to wrap onto multiple lines in narrow containers; use per-character columns in `var(--font-mono, ui-monospace, monospace)` for spelling, inflection, formulas, or code.
+- **Not color alone (WCAG 1.4.1)**: wrong/extra → `<del>` (strikethrough); missing → dotted `—` placeholder above an `<ins>`; correction → `<ins>` (underline + `600` weight); match → plain text on a faint tint. The colors below reach ≥ `4.5:1` in both themes, even on a pressed column or note bar.
+- **Show all reasons upfront + bidirectional highlight (§2, §6)**: never hide edit reasons inside a single click-to-reveal slot learners might miss. Render **every** edit's one-sentence explanation by default in `<ul class="viz-notes">`, pairing each numbered `<button type="button" class="viz-col" data-edit="1">` (`<span class="viz-num">①</span>` + an `aria-label` naming draft and target) with `<button type="button" class="viz-note-btn" data-edit="1" aria-pressed="…">`. Clicking **either** the diff column or the note row syncs `aria-pressed="true"` on both (dashed at rest → solid + tint when pressed, with edit ① pre-pressed in static HTML). Matched columns stay plain `<span>`s (`cursor: default`).
+- **Full-width note bars**: give `.viz-note-btn` `width: 100%` so bordered/tinted note bars fill the card—never put `max-width: 72ch` on a bordered or tinted bar (which leaves a hollow gap on the right inside wide cards; keep `max-width: 72ch` for unboxed prose `<p>` only, §1).
+
+```html
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: light dark; }
+  .viz-diff-card {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--border, light-dark(#e4e4e7, #27272a));
+    border-radius: var(--radius, 0.5rem);
+    background: var(--card, light-dark(#fff, #18181b));
+    color: var(--card-foreground, light-dark(#18181b, #fafafa));
+    --viz-ok: light-dark(#166534, #4ade80);
+    --viz-del: light-dark(#991b1b, #fca5a5);
+    --viz-ins: light-dark(#1d4ed8, #93c5fd);
+    --viz-muted: var(--muted-foreground, light-dark(#52525b, #a1a1aa));
+  }
+  .viz-diff-legend { display: flex; flex-wrap: wrap; gap: 0.5rem; color: var(--viz-muted); font-size: 0.8125rem; }
+  .viz-diff { display: flex; flex-wrap: wrap; gap: 0.625rem 0.25rem; align-items: flex-start; margin-top: 0.625rem; }
+  .viz-col {
+    display: inline-flex; flex-direction: column; max-width: 100%; padding: 0;
+    border: 1.5px solid transparent; border-radius: var(--radius, 0.375rem);
+    background: none; color: inherit; font: inherit; line-height: 1.5; text-align: start;
+  }
+  .viz-col > span {
+    display: flex; align-items: center; gap: 0.25rem;
+    min-height: 1.875rem; padding: 0.125rem 0.375rem; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .viz-col > span + span { border-top: 1px solid var(--border, light-dark(#e4e4e7, #27272a)); }
+  button.viz-col { border-style: dashed; border-color: var(--viz-ins); cursor: pointer; }
+  button.viz-col:hover, button.viz-col[aria-pressed="true"],
+  .viz-note-btn:hover, .viz-note-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--viz-ins) 10%, transparent); }
+  button.viz-col[aria-pressed="true"], .viz-note-btn[aria-pressed="true"] { border-style: solid; }
+  .viz-diff-card :focus-visible { outline: 2px solid var(--ring, light-dark(#2563eb, #60a5fa)); outline-offset: 2px; }
+  .viz-diff-card :is(.viz-ok, del, ins, .viz-omit) { padding: 0 0.3rem; border-radius: 0.25rem; text-decoration-thickness: 1.5px; }
+  .viz-ok { background: color-mix(in srgb, var(--viz-ok) 12%, transparent); }
+  .viz-diff-card del { color: var(--viz-del); background: color-mix(in srgb, var(--viz-del) 14%, transparent); }
+  .viz-diff-card ins { color: var(--viz-ins); background: color-mix(in srgb, var(--viz-ins) 14%, transparent); font-weight: 600; text-underline-offset: 2px; }
+  .viz-omit { border: 1px dotted var(--viz-muted); color: var(--viz-muted); }
+  .viz-num { color: var(--viz-ins); font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
+  .viz-notes { display: flex; flex-direction: column; gap: 0.375rem; list-style: none; margin: 0.75rem 0 0; padding: 0; }
+  .viz-note-btn {
+    display: flex; align-items: baseline; gap: 0.5rem;
+    width: 100%; margin: 0; padding: 0.5rem 0.75rem;
+    border: 1px dashed var(--viz-ins); border-inline-start-width: 3px; border-radius: var(--radius, 0.375rem);
+    background: none; color: inherit; font: inherit; font-size: 0.875rem; line-height: 1.55; text-align: start; cursor: pointer;
+  }
+</style>
+
+<div class="viz-diff-card">
+  <div class="viz-diff-legend">
+    <span>Top: your draft · Bottom: natural form · click an edit or note to match</span>
+    <span class="viz-ok">match</span><del>wrong / extra</del><span><span class="viz-omit">—</span> no text on this row</span><ins>correction</ins>
+  </div>
+  <div class="viz-diff" role="group" aria-label="Your draft aligned with the natural form">
+    <span class="viz-col"><span>きのう</span><span><span class="viz-ok">きのう</span></span></span>
+    <button type="button" class="viz-col" data-edit="1" aria-pressed="true"
+      aria-label="Edit 1: draft has extra に; natural form omits it"><span><span class="viz-num">①</span><del>に</del></span><span><span class="viz-omit">—</span></span></button>
+    <button type="button" class="viz-col" data-edit="2" aria-pressed="false"
+      aria-label="Edit 2: draft 友達を; natural form 友達に"><span><span class="viz-num">②</span><del>友達を</del></span><span><ins>友達に</ins></span></button>
+    <span class="viz-col"><span>もらった本を</span><span><span class="viz-ok">もらった本を</span></span></span>
+    <button type="button" class="viz-col" data-edit="3" aria-pressed="false"
+      aria-label="Edit 3: draft missing もう; natural form adds it"><span><span class="viz-num">③</span><span class="viz-omit">—</span></span><span><ins>もう</ins></span></button>
+    <span class="viz-col"><span>読んだ。</span><span><span class="viz-ok">読んだ。</span></span></span>
+  </div>
+  <ul class="viz-notes" aria-label="Edit explanations">
+    <li>
+      <button type="button" class="viz-note-btn" data-edit="1" aria-pressed="true">
+        <span class="viz-num">①</span><span><strong>Extra に:</strong> relative time nouns (きのう, 毎日) take no に, unlike clock or calendar points (三時に).</span>
+      </button>
+    </li>
+    <li>
+      <button type="button" class="viz-note-btn" data-edit="2" aria-pressed="false">
+        <span class="viz-num">②</span><span><strong>友達を → 友達に:</strong> もらう marks the giver with に (or から); を marks the thing received (本を).</span>
+      </button>
+    </li>
+    <li>
+      <button type="button" class="viz-note-btn" data-edit="3" aria-pressed="false">
+        <span class="viz-num">③</span><span><strong>Missing もう:</strong> もう読んだ means “already read”, not a neutral past action.</span>
+      </button>
+    </li>
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll(".viz-diff-card").forEach((card) => {
+    const edits = [...card.querySelectorAll("[data-edit]")];
+    const select = (id) =>
+      edits.forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.edit === id)));
+    edits.forEach((el) => el.addEventListener("click", () => select(el.dataset.edit)));
+  });
+</script>
+```
