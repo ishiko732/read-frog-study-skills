@@ -79,7 +79,7 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 
 ### 원자적 카드 & 무결점 FSRS
 
-독립된 `Source` 열을 포함한 7열 스키마, 반응형 HTML+Liquid 골든 템플릿(`Rubric: ` / `判分要点：` 자가 평가 박스, `<details>`, `--rf-*` 테마 토큰, 44px 터치 영역), `\(...\)` / `\[...\]` 수식을 사용합니다. 복습 데이터는 읽기 전용으로 유지되며 `record_review`는 절대 호출하지 않고, 삭제·상태 변경은 사용자 확인이 필수입니다.
+독립된 `Source` 열을 포함한 7열 스키마, 반응형 HTML+Liquid 골든 템플릿(`Rubric: ` / `判分要点：` 자가 평가 박스, `<details>`, `--rf-*` 테마 토큰, 44px 터치 영역), `\(...\)` / `\[...\]` 수식을 사용합니다. 복습 데이터는 기본적으로 읽기 전용으로 유지되어 임의로 `record_review`를 호출하지 않으며, 명시적으로 요청하고 카드별로 확인한 평가만 기록합니다. HTML 또는 채팅에서 앞면부터 복습하며, 이미 모든 평가를 지정했다면 목록만 확인하면 됩니다. 삭제·상태 변경은 사용자 확인이 필수입니다.
 
 </td>
 <td width="50%" valign="top">
@@ -102,7 +102,7 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 | :- | :- | :- |
 | [`study-plan`](../skills/study-plan/SKILL.md) | "선형대수를 배우고 싶어요", 강의계획서나 PDF 제공, 시험 마감일 설정 | 사전 진단, 20–30% 여유 버퍼를 둔 실현 가능성 점검, `P0`/`P1`/`P2` 우선순위 분류, Read Frog Notebase 및 카드 템플릿 설정(UI 미리보기 포함), `course.toml` 생성, 건너뛰기 없는 리마인더 구성 |
 | [`study-session`](../skills/study-session/SKILL.md) | `current_lesson` 시작/재개, 수업 후 노트 정리 | 한 턴에 한 문제 원칙, 4단계 힌트, 적응형 속도 조절, 부정행위 방지 인터랙티브 HTML, `mistakes/` 정직한 기록, 원자적 플래시카드 생성 |
-| [`study-review`](../skills/study-review/SKILL.md) | 수업 직후, 다음 날, 단원 마무리, 시험 직전 | 읽기 전용 Read Frog 복습 진단 + `mistakes/`, 동형 변형 문제 훈련, 최소한의 카드 수정. **학습자 대신 카드를 채점하지 않습니다** |
+| [`study-review`](../skills/study-review/SKILL.md) | 수업 직후, 다음 날, 단원 마무리, 시험 직전, 카드 평가 요청 시 | 읽기 전용 Read Frog 복습 진단 + `mistakes/`, 동형 변형 문제 훈련, 최소한의 카드 수정, 명시적 요청 시 인터랙티브 카드 복습 및 확인된 평가 기록 (**무단 자동 채점 금지**) |
 
 ---
 
@@ -156,7 +156,7 @@ API 키 없이 OAuth 2.1로 인증합니다. 도구를 처음 호출하면 Read 
 
 - **읽기**: `notebases`, `notes`, `card_templates`, `study`. `list_cards` / `get_card`를 사용하려면 `notes:read`와 `study:read`가 모두 필요합니다.
 - **쓰기**: 플래시카드 생성에 `notes`, 초기 설정 시 `notebases`와 `card_templates`가 필요합니다.
-- **선택**: `study:write`는 사용자가 확인한 변경, 즉 일일 학습량 상한 변경(`update_study_settings`), 카드 일시 정지·숨김, 로그용 Notebase 휴면 설정(`set_notebase_sleep`)에만 필요합니다. 스킬은 평가 점수를 기록하지 않으며 `record_review`를 절대 호출하지 않습니다. `whoami`가 필요한 경우에만 `account`를 허용하세요.
+- **선택**: `study:write`는 사용자가 명시적으로 요청하고 확인한 작업, 즉 인터랙티브 복습 후 카드별로 확인한 FSRS 평가 제출·취소(`record_review` / `undo_review`), 일일 학습량 상한 변경(`update_study_settings`), 카드 일시 정지·숨김, 로그용 Notebase 휴면 설정(`set_notebase_sleep`)에만 필요합니다. 임의로 평가를 기록하는 일은 절대 없습니다. `whoami`가 필요한 경우에만 `account`를 허용하세요.
 
 Free 계정은 하루 MCP 도구 호출이 10회(Pro는 50회)로 제한되므로 스킬이 호출 횟수를 최소한으로 유지합니다.
 

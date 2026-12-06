@@ -79,7 +79,7 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 
 ### 原子閃卡與 FSRS 零污染
 
-採用含獨立 `Source` 欄的 7 欄結構、響應式 HTML+Liquid 黃金範本（附 `Rubric: ` / `判分要点：` 自評框、`<details>` 折疊、`--rf-*` 主題變數與 44px 觸控區）以及 `\(...\)` / `\[...\]` 公式。複習資料唯讀，Agent 絕不呼叫 `record_review`，刪改皆須先經確認。
+採用含獨立 `Source` 欄的 7 欄結構、響應式 HTML+Liquid 黃金範本（附 `Rubric: ` / `判分要点：` 自評框、`<details>` 折疊、`--rf-*` 主題變數與 44px 觸控區）以及 `\(...\)` / `\[...\]` 公式。複習資料預設唯讀，Agent 絕不擅自呼叫 `record_review`；僅在你明確要求後才提交逐張確認的評分。可透過 HTML 或聊天先看正面再評分；若已給出全部等級，直接核對清單即可。刪改皆須先經確認。
 
 </td>
 <td width="50%" valign="top">
@@ -102,7 +102,7 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 | :- | :- | :- |
 | [`study-plan`](../skills/study-plan/SKILL.md) | 「我想學線性代數」、帶來考綱或 PDF、有考試截止日期 | 摸底、預留 20–30% 緩衝的可行性評估、`P0`/`P1`/`P2` 裁剪、初始化 Read Frog Notebase 與卡片範本（含 UI 預覽）、產生 `course.toml`、設定不跳課的提醒 |
 | [`study-session`](../skills/study-session/SKILL.md) | 開始或繼續 `current_lesson`，或整理課後筆記 | 每輪只問一題、4 級提示、自適應調速、防作弊互動 HTML、如實記錄 `mistakes/`、原子閃卡 |
-| [`study-review`](../skills/study-review/SKILL.md) | 課後、隔天、單元結束、考前 | 唯讀 Read Frog 複習資料 + `mistakes/`、同構變式練習、最小化改卡。**絕不代你評分** |
+| [`study-review`](../skills/study-review/SKILL.md) | 課後、隔天、單元結束、考前，或明確要求卡片評分時 | 唯讀 Read Frog 複習診斷 + `mistakes/`、同構變式練習、最小化改卡，並在你明確要求時提供互動式卡片複習與確認後評分（**絕不擅自代評**） |
 
 ---
 
@@ -156,7 +156,7 @@ git clone --depth 1 https://github.com/ishiko732/read-frog-study-skills.git ~/.c
 
 - **讀取**：`notebases`、`notes`、`card_templates`、`study`。`list_cards` / `get_card` 需要同時具備 `notes:read` 和 `study:read`。
 - **寫入**：製卡需要 `notes`；初始化時還需要 `notebases` 和 `card_templates`。
-- **選填**：只有你確認的變更才需要 `study:write`：調整每日上限（`update_study_settings`）、暫停或擱置卡片、讓日誌庫休眠（`set_notebase_sleep`）。技能從不寫入評分，也從不呼叫 `record_review`。只有需要 `whoami` 時才授予 `account`。
+- **選填**：只有你明確要求並確認的操作才需要 `study:write`：在互動式複習後提交或撤回逐張確認的卡片評分（`record_review` / `undo_review`）、調整每日上限（`update_study_settings`）、暫停或擱置卡片、讓日誌庫休眠（`set_notebase_sleep`）。技能絕不擅自提交評分。只有需要 `whoami` 時才授予 `account`。
 
 Free 帳號每天可呼叫 10 次 MCP 工具（Pro 為 50 次），技能會盡量減少呼叫次數。
 

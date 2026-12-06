@@ -546,3 +546,240 @@ When opening `study-review` (§1.5) or verifying Read Frog study history, show a
   </ol>
 </div>
 ```
+
+## 9. Interactive Card Review Session (Explicit Card-Rating Requests)
+
+When the learner explicitly asks to review or rate Read Frog cards via MCP (`study-review` §4, `study-session` §4), render a self-rated **Card Review Session** ([interactive-visuals.md](./interactive-visuals.md) §2, §3) instead of refusing by policy or silently auto-grading from chat:
+
+- **Real cards, safe markup & capability check**: populate cards from `list_cards` / `get_card` results (card ID, rendered front/back, state/lesson metadata), never fabricated prompts or IDs (the IDs below are placeholders), and check upfront whether `record_review` is exposed in this session's MCP tools (noting a missing tool, `study:write` scope, or call quota in one chat line while still offering the widget). Render fetched faces and labels as inert text. Escape text and quoted attribute values for their HTML context (including the attribute delimiter) so `ExternalText` never runs script, and never place `<audio>` / `<video>` inside an Orca inline visual ([interactive-visuals.md](./interactive-visuals.md) §1).
+- **Fluid shell & dark/light parity (§1, §5)**: `html { color-scheme: light dark; }`, `.viz-review { width: 100%; }` (no `100vh` or narrow `max-width`), and `--viz-again` / `--viz-hard` / `--viz-good` / `--viz-easy` scoped to `.viz-review` with `light-dark(...)` pairs meeting WCAG AA (`≥ 4.5:1` text contrast in both themes), never redefining host tokens on `:root`.
+- **Front-first recall & honest affordances (§2)**:
+  - Keep card position, deck/state metadata (`Card 1 / 2 · new · L05`), and the rated tally (`0 / 2 rated`) as plain muted `<span>` text (`cursor: default`, no pill/chip borders or hover fills). Omit `Prev` / `Next` navigation when reviewing a single card; for 2+ cards, wrap indices (`(i ± 1 + n) % n`) so `Prev` and `Next` are always live without `<button disabled>`.
+  - Keep `.viz-back-wrap` (the card's back/rubric **and** its `Again` / `Hard` / `Good` / `Easy` buttons) `hidden` in static HTML until the learner clicks **Reveal Answer**, so active recall happens on the card face first and every visible button responds to pointer and keyboard (`LooksClickable(e) → RespondsToClick(e)`).
+- **Self-rating beyond color alone (WCAG 1.4.1)**: label the four choices `1 · Again`, `2 · Hard`, `3 · Good`, `4 · Easy` (supporting keys `1`–`4` once revealed), start every card with `aria-pressed="false"` (`¬PreselectedRating`, even after earlier chat practice), move focus to the next card's **Reveal Answer** after auto-advancing (a hidden button cannot keep focus, and keys `1`–`4` stop working without it), and mark the chosen rating with a solid border, soft `color-mix` tint, and `font-weight: 700` (clicking the active rating again clears it back to `skip` so the learner is never forced to rate a card).
+- **Copy Ratings for Agent**: use the clipboard + `execCommand("copy")` + visible `<textarea>` fallback ([interactive-visuals.md](./interactive-visuals.md) §2) to serialize `[Read Frog Review Ratings]` with each card's real `cardId` and chosen rating (`again` / `hard` / `good` / `easy`, or `skip` if unrated) for explicit chat confirmation before calling `record_review`.
+
+```html
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: light dark; }
+  .viz-review {
+    width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+    --viz-muted: var(--muted-foreground, light-dark(#52525b, #a1a1aa));
+    --viz-again: light-dark(#b91c1c, #f87171);
+    --viz-hard: light-dark(#92400e, #fbbf24);
+    --viz-good: light-dark(#166534, #4ade80);
+    --viz-easy: light-dark(#1d4ed8, #93c5fd);
+  }
+  .viz-rev-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.625rem; }
+  .viz-rev-meta { color: var(--viz-muted); font-size: 0.8125rem; cursor: default; }
+  .viz-rev-nav, .viz-rev-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .viz-fcard {
+    padding: 1rem;
+    border: 1px solid var(--border, light-dark(#e4e4e7, #27272a));
+    border-radius: var(--radius, 0.625rem);
+    background: var(--card, light-dark(#fff, #18181b));
+    color: var(--card-foreground, light-dark(#18181b, #fafafa));
+  }
+  .viz-side-label { color: var(--viz-muted); font-size: 0.75rem; cursor: default; }
+  .viz-front { margin: 0.25rem 0 0.875rem; font-size: 1.0625rem; line-height: 1.65; white-space: pre-wrap; }
+  .viz-back-wrap { margin-top: 0.875rem; padding-top: 0.875rem; border-top: 1px solid var(--border, light-dark(#e4e4e7, #27272a)); }
+  .viz-back { margin: 0.25rem 0 0; font-size: 1rem; font-weight: 600; line-height: 1.65; white-space: pre-wrap; }
+  .viz-rubric {
+    margin: 0.625rem 0 0; padding: 0.5rem 0.75rem; max-width: 72ch;
+    border-inline-start: 3px solid var(--primary, light-dark(#2563eb, #60a5fa));
+    border-radius: 0.25rem;
+    background: color-mix(in srgb, var(--primary, light-dark(#2563eb, #60a5fa)) 10%, transparent);
+    font-size: 0.875rem; line-height: 1.55;
+  }
+  .viz-btn {
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--border, light-dark(#d4d4d8, #3f3f46));
+    border-radius: var(--radius, 0.375rem);
+    background: var(--secondary, light-dark(#f4f4f5, #27272a));
+    color: var(--secondary-foreground, light-dark(#18181b, #fafafa));
+    font: inherit; font-size: 0.875rem; cursor: pointer;
+  }
+  .viz-btn:hover { background: var(--accent, light-dark(#e4e4e7, #3f3f46)); color: var(--accent-foreground, light-dark(#18181b, #fafafa)); }
+  .viz-rate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: 0.5rem; margin-top: 0.875rem; }
+  .viz-rate-btn {
+    padding: 0.5rem 0.625rem;
+    border: 1.5px dashed var(--rate-c); border-radius: var(--radius, 0.375rem);
+    background: transparent; color: var(--rate-c);
+    font: inherit; font-size: 0.875rem; font-weight: 500; text-align: center; cursor: pointer;
+  }
+  .viz-rate-btn[data-rating="again"] { --rate-c: var(--viz-again); }
+  .viz-rate-btn[data-rating="hard"] { --rate-c: var(--viz-hard); }
+  .viz-rate-btn[data-rating="good"] { --rate-c: var(--viz-good); }
+  .viz-rate-btn[data-rating="easy"] { --rate-c: var(--viz-easy); }
+  .viz-rate-btn:hover { background: color-mix(in srgb, var(--rate-c) 10%, transparent); }
+  .viz-rate-btn[aria-pressed="true"] {
+    border-style: solid; border-width: 2px; font-weight: 700;
+    background: color-mix(in srgb, var(--rate-c) 14%, transparent);
+  }
+  .viz-rev-actions { margin-top: 0.75rem; }
+  .viz-review textarea {
+    width: 100%; margin-top: 0.5rem; padding: 0.5rem;
+    border: 1px solid var(--border, light-dark(#d4d4d8, #3f3f46)); border-radius: var(--radius, 0.375rem);
+    background: var(--card, light-dark(#fff, #18181b)); color: inherit; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8125rem;
+  }
+  .viz-review :focus-visible { outline: 2px solid var(--ring, light-dark(#2563eb, #60a5fa)); outline-offset: 2px; }
+</style>
+
+<div class="viz-review" id="rf-review">
+  <div class="viz-rev-bar">
+    <span class="viz-rev-meta" id="rev-pos" aria-live="polite">Card 1 / 2 · new · L05</span>
+    <div class="viz-rev-nav">
+      <span class="viz-rev-meta" id="rev-tally" aria-live="polite">0 / 2 rated</span>
+      <button type="button" class="viz-btn" id="rev-prev">Prev</button>
+      <button type="button" class="viz-btn" id="rev-next">Next</button>
+    </div>
+  </div>
+
+  <article class="viz-fcard" data-card-id="0195f3c0-0001-7000-8000-abcdef012345" data-meta="new · L05">
+    <div class="viz-side-label">Front</div>
+    <p class="viz-front">In Japanese, when describing a window left open on purpose with an implied agent (窓が___), which resultative form contrasts with autonomous 開いている?</p>
+    <button type="button" class="viz-btn viz-reveal-btn">Reveal Answer</button>
+    <div class="viz-back-wrap" hidden>
+      <div class="viz-side-label">Back</div>
+      <p class="viz-back" tabindex="-1">開けてある（他動詞「開ける」＋てある）</p>
+      <p class="viz-rubric">判分要点：答出「開けてある」（他動詞＋てある，表人为结果存续）即可。</p>
+      <div class="viz-rate-grid" role="group" aria-label="Choose your FSRS rating">
+        <button type="button" class="viz-rate-btn" data-rating="again" aria-pressed="false">1 · Again</button>
+        <button type="button" class="viz-rate-btn" data-rating="hard" aria-pressed="false">2 · Hard</button>
+        <button type="button" class="viz-rate-btn" data-rating="good" aria-pressed="false">3 · Good</button>
+        <button type="button" class="viz-rate-btn" data-rating="easy" aria-pressed="false">4 · Easy</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="viz-fcard" data-card-id="0195f3c0-0002-7000-8000-abcdef012345" data-meta="new · L05" hidden>
+    <div class="viz-side-label">Front</div>
+    <p class="viz-front">What is the contracted causative-passive past form of 待つ (まつ), and why does す-ending 話す not contract the same way?</p>
+    <button type="button" class="viz-btn viz-reveal-btn">Reveal Answer</button>
+    <div class="viz-back-wrap" hidden>
+      <div class="viz-side-label">Back</div>
+      <p class="viz-back" tabindex="-1">待たされた；話す stays 話させられた（avoiding ×話さされた）</p>
+      <p class="viz-rubric">判分要点：答出「待たされた」且说明 す 词尾不缩略为 ×さされた（保持 話させられた）。</p>
+      <div class="viz-rate-grid" role="group" aria-label="Choose your FSRS rating">
+        <button type="button" class="viz-rate-btn" data-rating="again" aria-pressed="false">1 · Again</button>
+        <button type="button" class="viz-rate-btn" data-rating="hard" aria-pressed="false">2 · Hard</button>
+        <button type="button" class="viz-rate-btn" data-rating="good" aria-pressed="false">3 · Good</button>
+        <button type="button" class="viz-rate-btn" data-rating="easy" aria-pressed="false">4 · Easy</button>
+      </div>
+    </div>
+  </article>
+
+  <div class="viz-rev-actions">
+    <button type="button" class="viz-btn" id="rev-copy">Copy Ratings for Agent</button>
+    <span class="viz-rev-meta" id="rev-status" aria-live="polite"></span>
+  </div>
+  <textarea id="rev-payload" aria-label="Ratings to copy into chat" readonly hidden rows="4"></textarea>
+</div>
+
+<script>
+  (() => {
+    const root = document.getElementById("rf-review");
+    const cards = [...root.querySelectorAll(".viz-fcard")];
+    const ratings = new Map();
+    let idx = 0;
+
+    function syncHeader() {
+      const card = cards[idx];
+      const meta = card.dataset.meta ? ` · ${card.dataset.meta}` : "";
+      document.getElementById("rev-pos").textContent =
+        `Card ${idx + 1} / ${cards.length}${meta}`;
+      document.getElementById("rev-tally").textContent =
+        `${ratings.size} / ${cards.length} rated`;
+    }
+    if (cards.length <= 1) {
+      document.getElementById("rev-prev")?.remove();
+      document.getElementById("rev-next")?.remove();
+    }
+    function showCard(next, moveFocus = false) {
+      idx = (next + cards.length) % cards.length;
+      cards.forEach((c, i) => { c.hidden = i !== idx; });
+      syncHeader();
+      if (moveFocus) {
+        const card = cards[idx];
+        const target = card.querySelector(".viz-back-wrap").hidden
+          ? card.querySelector(".viz-reveal-btn")
+          : card.querySelector(".viz-rate-btn");
+        target?.focus({ preventScroll: true });
+      }
+    }
+    function reveal(card) {
+      const wrap = card.querySelector(".viz-back-wrap");
+      const btn = card.querySelector(".viz-reveal-btn");
+      if (!wrap.hidden) return;
+      wrap.hidden = false;
+      btn.hidden = true;
+      wrap.querySelector(".viz-back").focus({ preventScroll: true });
+    }
+    function setRating(card, choice) {
+      document.getElementById("rev-payload").hidden = true;
+      document.getElementById("rev-status").textContent = "";
+      const id = card.dataset.cardId;
+      const next = ratings.get(id) === choice ? null : choice;
+      if (next) ratings.set(id, next); else ratings.delete(id);
+      card.querySelectorAll(".viz-rate-btn").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.rating === next)));
+      syncHeader();
+      if (next) {
+        const unrated = cards.findIndex((c, i) => i > idx && !ratings.has(c.dataset.cardId));
+        if (unrated >= 0) showCard(unrated, true);
+      }
+    }
+    cards.forEach((card) => {
+      card.querySelector(".viz-reveal-btn").addEventListener("click", () => reveal(card));
+      card.querySelectorAll(".viz-rate-btn").forEach((btn) =>
+        btn.addEventListener("click", () => setRating(card, btn.dataset.rating)));
+    });
+    document.getElementById("rev-prev")?.addEventListener("click", () => showCard(idx - 1));
+    document.getElementById("rev-next")?.addEventListener("click", () => showCard(idx + 1));
+    root.addEventListener("keydown", (e) => {
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.target.tagName === "TEXTAREA") return;
+      const card = cards[idx];
+      const wrap = card.querySelector(".viz-back-wrap");
+      const keyMap = { "1": "again", "2": "hard", "3": "good", "4": "easy" };
+      if (!wrap.hidden && keyMap[e.key]) {
+        e.preventDefault();
+        setRating(card, keyMap[e.key]);
+      }
+    });
+
+    function copySync(box) {
+      box.hidden = false;
+      box.focus({ preventScroll: true });
+      box.select();
+      box.setSelectionRange(0, box.value.length);
+      try { return document.execCommand("copy"); } catch { return false; }
+    }
+    const copyBtn = document.getElementById("rev-copy");
+    copyBtn.addEventListener("click", async () => {
+      const box = document.getElementById("rev-payload");
+      box.value = [
+        "[Read Frog Review Ratings]",
+        ...cards.map((c) => {
+          const id = c.dataset.cardId;
+          return `- ${id}: ${ratings.get(id) || "skip"}`;
+        }),
+      ].join("\n");
+      let copied = false;
+      try { await navigator.clipboard.writeText(box.value); copied = true; } catch {}
+      if (!copied) copied = copySync(box);
+      box.hidden = copied;
+      if (copied) copyBtn.focus({ preventScroll: true });
+      document.getElementById("rev-status").textContent = copied
+        ? `Copied (${ratings.size}/${cards.length} rated). Paste into chat to confirm.`
+        : "Copy the ratings below into chat to confirm.";
+    });
+    syncHeader();
+  })();
+</script>
+```
+
+### Good vs Bad — Explicit Card Rating Requests
+
+- **Bad**: refusing *"可以帮我用rf的mcp进行评分一下"* by policy; or rating cards from earlier chat answers, calling `record_review` before the learner saw and rated each card, or calling it when the tool is not exposed.
+- **Good**: fetch real cards → check `record_review` is exposed (one-line note if not) → deliver `<scope>-card-review-<4hex>.html` → learner reveals, rates, and pastes `[Read Frog Review Ratings]` → one `record_review` per rated card (per its live schema) → grouped results (§4) and a note that `undo_review` can revert a rating.

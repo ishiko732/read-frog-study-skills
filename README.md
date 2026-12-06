@@ -79,7 +79,7 @@ Track `requires` and `confused_with` edges in `graph.json` and trace 1–2 hops 
 
 ### Atomic Cards & Clean FSRS
 
-Use a 7-column schema with a standalone `Source` column, a responsive HTML+Liquid golden template (`Rubric: ` / `判分要点：` callout, `<details>`, `--rf-*` tokens, 44px tap targets), and `\(...\)` / `\[...\]` math. Review data stays read-only—the agent never calls `record_review`, and destructive or state edits require confirmation.
+Use a 7-column schema with a standalone `Source` column, a responsive HTML+Liquid golden template (`Rubric: ` / `判分要点：` callout, `<details>`, `--rf-*` tokens, 44px tap targets), and `\(...\)` / `\[...\]` math. Review data stays read-only by default—the agent never calls `record_review` unasked, and on explicit request submits only your confirmed per-card ratings. Review fronts first in HTML or chat, or confirm a list if you already supplied every rating. Destructive or state edits always require confirmation.
 
 </td>
 <td width="50%" valign="top">
@@ -102,7 +102,7 @@ Each skill stays under 200 lines in `SKILL.md` with on-demand `references/`, ins
 | :- | :- | :- |
 | [`study-plan`](./skills/study-plan/SKILL.md) | "I want to learn linear algebra", a syllabus or PDFs, an exam deadline | Discovery, 20–30% buffer feasibility check, `P0`/`P1`/`P2` triage, Read Frog notebase + card template setup (with UI preview), `course.toml`, no-skip reminders |
 | [`study-session`](./skills/study-session/SKILL.md) | Starting or resuming `current_lesson`, or capturing post-class notes | One question per turn, 4-level hints, adaptive pacing, anti-cheat interactive HTML, honest `mistakes/` logging, atomic flashcards |
-| [`study-review`](./skills/study-review/SKILL.md) | After a lesson, next day, end of unit, before an exam | Read-only Read Frog diagnostics + `mistakes/`, isomorphic drills, minimal card fixes. **Never grades cards for you** |
+| [`study-review`](./skills/study-review/SKILL.md) | After a lesson, next day, end of unit, before an exam, or rating cards on request | Read-only Read Frog diagnostics + `mistakes/`, isomorphic drills, minimal card fixes, and interactive HTML card review on explicit rating request (**never auto-grades unasked**) |
 
 ---
 
@@ -156,7 +156,7 @@ Recommended grant:
 
 - **Read**: `notebases`, `notes`, `card_templates`, `study`. `list_cards` / `get_card` need both `notes:read` and `study:read`.
 - **Write**: `notes` for flashcards; `notebases` and `card_templates` during setup.
-- **Optional**: `study:write` only for changes you confirm: daily limits (`update_study_settings`), suspending or burying cards, or putting a log notebase to sleep (`set_notebase_sleep`). Ratings are never written: the skills never call `record_review`. Grant `account` only if you want `whoami`.
+- **Optional**: `study:write` only for actions you explicitly request and confirm: submitting or undoing per-card FSRS ratings after an interactive review session (`record_review` / `undo_review`), daily limits (`update_study_settings`), suspending or burying cards, or putting a log notebase to sleep (`set_notebase_sleep`). Ratings are never submitted unasked. Grant `account` only if you want `whoami`.
 
 Free accounts get 10 MCP tool calls per day (Pro 50); the skills keep calls to a minimum.
 

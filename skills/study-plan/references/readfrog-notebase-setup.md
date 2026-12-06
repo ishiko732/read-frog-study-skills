@@ -11,7 +11,7 @@ Payload shapes below match the Read Frog MCP server. Do not invent tools or fiel
 - **Default templates**: while a notebase has no template, Read Frog may add one when column names fit a built-in shape. Every template generates its own card per note, so update an existing template instead of adding a second one.
 - **Pagination**: list tools return `{ items, hasMore }`; `limit` defaults to 20, max 100.
 - **Call budget**: Free accounts get 10 tool calls per day, Pro 50 (the first `{ requestState }`-only confirmation of `upload_media` is uncounted, so a two-step upload costs 1 call). Plan calls; the new-notebase flow takes about 6.
-- **Scopes**: setup needs `notebases:write` and `card_templates:write`; notes need `notes:write` and `notes:read`, and `upload_media` and `get_media` need them, respectively. `update_study_settings`, `set_notebase_sleep`, `set_card_suspended`, and `set_card_buried` need `study:write`. `whoami` needs account access.
+- **Scopes**: setup needs `notebases:write` and `card_templates:write`; notes need `notes:write` and `notes:read`, and `upload_media` and `get_media` need them, respectively. `list_cards` and `get_card` need both `notes:read` and `study:read`. `update_study_settings`, `set_notebase_sleep`, `set_card_suspended`, `set_card_buried`, and user-requested `record_review` / `undo_review` need `study:write`. `whoami` needs account access.
 
 ## 2. Existing Notebase
 

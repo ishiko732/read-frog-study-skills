@@ -79,7 +79,7 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 
 ### 原子闪卡与 FSRS 零污染
 
-采用含独立 `Source` 列的 7 列结构、响应式 HTML+Liquid 黄金模板（带 `Rubric: ` / `判分要点：` 自评框、`<details>` 折叠、`--rf-*` 主题变量与 44px 触控区）及 `\(...\)` / `\[...\]` 公式。复习数据严格只读，Agent 绝不调用 `record_review`，删改均需先经确认。
+采用含独立 `Source` 列的 7 列结构、响应式 HTML+Liquid 黄金模板（带 `Rubric: ` / `判分要点：` 自评框、`<details>` 折叠、`--rf-*` 主题变量与 44px 触控区）及 `\(...\)` / `\[...\]` 公式。复习数据默认只读，Agent 绝不擅自调用 `record_review`；仅在你明确要求后才提交逐张确认的评分。可通过 HTML 或聊天先看正面再评分；若已给出全部等级，直接核对清单即可。删改均需先经确认。
 
 </td>
 <td width="50%" valign="top">
@@ -102,7 +102,7 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 | :- | :- | :- |
 | [`study-plan`](../skills/study-plan/SKILL.md) | 「我想学线性代数」、带来考纲或 PDF、有考试截止日期 | 摸底、预留 20–30% 缓冲的可行性评估、`P0`/`P1`/`P2` 裁剪、初始化 Read Frog Notebase 与卡片模板（含 UI 预览）、生成 `course.toml`、设置不跳课的提醒 |
 | [`study-session`](../skills/study-session/SKILL.md) | 开始或继续 `current_lesson`，或整理课后笔记 | 每轮只问一题、4 级提示、自适应变速、防作弊交互 HTML、如实记录 `mistakes/`、原子闪卡 |
-| [`study-review`](../skills/study-review/SKILL.md) | 课后、隔天、单元结束、考前 | 只读 Read Frog 复习数据 + `mistakes/`、同构变式练习、最小化改卡。**绝不代你评分** |
+| [`study-review`](../skills/study-review/SKILL.md) | 课后、隔天、单元结束、考前，或明确要求卡片评分时 | 只读 Read Frog 复习诊断 + `mistakes/`、同构变式练习、最小化改卡，并在你明确要求时提供交互式卡片复习与确认后评分（**绝不擅自代评**） |
 
 ---
 
@@ -156,7 +156,7 @@ git clone --depth 1 https://github.com/ishiko732/read-frog-study-skills.git ~/.c
 
 - **读取**：`notebases`、`notes`、`card_templates`、`study`。`list_cards` / `get_card` 需要同时有 `notes:read` 和 `study:read`。
 - **写入**：制卡需要 `notes`；初始化时还需要 `notebases` 和 `card_templates`。
-- **可选**：只有你确认的变更才需要 `study:write`：调整每日上限（`update_study_settings`）、挂起或搁置卡片、让日志库休眠（`set_notebase_sleep`）。技能从不写入评分，也从不调用 `record_review`。只有需要 `whoami` 时才授予 `account`。
+- **可选**：只有你明确要求并确认的操作才需要 `study:write`：在交互式复习后提交或撤回逐张确认的卡片评分（`record_review` / `undo_review`）、调整每日上限（`update_study_settings`）、挂起或搁置卡片、让日志库休眠（`set_notebase_sleep`）。技能绝不擅自提交评分。只有需要 `whoami` 时才授予 `account`。
 
 Free 账号每天可调用 10 次 MCP 工具（Pro 为 50 次），技能会尽量少用调用次数。
 
