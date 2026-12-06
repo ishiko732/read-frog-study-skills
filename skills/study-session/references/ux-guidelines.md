@@ -1,8 +1,10 @@
 # Interactive Widget UX Guidelines
 
-Practical navigation, signifier, accessibility, typography, and light/dark theming patterns for HTML widgets built under [interactive-visuals.md](./interactive-visuals.md), grounded in NN/g tab usability research, the W3C WAI-ARIA Authoring Practices Guide (APG), and WCAG 2.2 (SC 1.4.1 Use of Color, SC 1.4.3 / 1.4.11 Contrast).
+Practical fluid layout, navigation, direct-manipulation, signifier, accessibility, typography, and light/dark theming patterns for HTML widgets built under [interactive-visuals.md](./interactive-visuals.md), grounded in NN/g usability research, the W3C WAI-ARIA Authoring Practices Guide (APG), and WCAG 2.2 (SC 1.4.1 Use of Color, SC 1.4.3 / 1.4.11 Contrast, SC 2.1.1 Keyboard, SC 2.4.7 Focus Visible).
 
-## 1. Why Wrapped Top Tabs Fail & Vertical Tab Rails Work (NN/g)
+## 1. Fluid Window-Adaptive Layout & Vertical Tab Rails (NN/g)
+
+- **Fluid outer shell**: give `body` and `.viz-shell` `width: 100%; box-sizing: border-box;` and `0.75rem–1rem` padding, never a fixed width or narrow `max-width` (`760px`), which strands the widget mid-window in wide browsers and cramps narrow chat frames. Use `minmax(0, 1fr)` grid tracks (`minmax(11rem, 15rem) minmax(0, 1fr)` for rail + pane, `repeat(2, minmax(0, 1fr))` for contrast columns) so long content cannot overflow, `viewBox` SVGs with `display: block; width: 100%; height: auto;`, and `max-width: 72ch` only on prose `<p>`.
 
 - **Never wrap horizontal tabs onto multiple rows**: horizontal tabs rely on sitting in a single row directly attached to the panel beneath them. When 3+ multi-word labels (e.g. `① 工具・方法`, `② 材料・构成`, `③ 范围・场所`, `④ 原因・基准`) wrap into two rows of rounded pills, upper-row tabs lose their spatial connection to the panel, resemble static tag clouds, and cause learners to stop after reading panel ① without clicking ②–④.
 - **Prefer a left vertical tab rail + right content pane** whenever a widget has **3+ categories** or labels that could wrap:
@@ -20,22 +22,30 @@ Every visual cue of clickability must match real behavior ([interactive-visuals.
 | **Static metadata** (POS, level, rule tag) | Bordered pill/chip, button box, `cursor: pointer`, or hover fill | Plain muted text (`color: var(--muted-foreground, light-dark(#52525b, #a1a1aa)); cursor: default;`), typographic separator (`·`), no control border |
 | **Lesson / multi-section progress** | Header pills (`✓ 第 1 组`, `第 2 组`) styled like category tabs | **Omit**, or render plain `2/3` text or small borderless dots (`cursor: default`, no hover) that differ by fill, not color alone (WCAG 1.4.1): filled green = completed, `var(--foreground, currentColor)` ring with a center dot = current (adapts to light and dark themes; never pure `#fff`, which vanishes on light cards), hollow = pending |
 | **Upcoming / locked sections** (taught in a later turn) | Named pill, muted tab, or `<button disabled>第 3 组</button>` | **Omit completely** from the widget and its tab rail |
+| **Static diagram / axis labels** | Pill box, hotspot ring, `cursor: pointer`, or hover highlight | Plain SVG `<text>` (`fill: currentColor; cursor: default; pointer-events: none;`), reserving bordered/tinted hit areas for real clickable SVG hotspots (§6) |
 
-## 3. Minimal Vertical Tab Rail (`@container` + WAI-ARIA APG)
+## 3. Minimal Fluid Shell & Vertical Tab Rail (`@container` + WAI-ARIA APG)
 
-Follows the WAI-ARIA APG Vertical Tabs pattern: `role="tablist"` with `aria-orientation="vertical"`, roving `tabindex` (`0` on the selected tab, `-1` on inactive tabs so `Tab` moves directly from the active tab into the panel), `ArrowUp` / `ArrowDown` / `Home` / `End` keyboard switching, and a readable static first frame before JS runs.
+Follows the WAI-ARIA APG Vertical Tabs pattern inside a fluid `width: 100%` container: `role="tablist"` with `aria-orientation="vertical"`, roving `tabindex` (`0` on the selected tab, `-1` on inactive tabs so `Tab` moves directly from the active tab into the panel), `ArrowUp` / `ArrowDown` / `Home` / `End` keyboard switching, and a readable static first frame before JS runs.
 
 ```html
 <style>
+  *, *::before, *::after { box-sizing: border-box; }
   html { color-scheme: light dark; }
   body {
+    margin: 0;
+    padding: 0.75rem 1rem;
     background: var(--background, light-dark(#ffffff, #09090b));
     color: var(--foreground, light-dark(#18181b, #fafafa));
   }
-  .viz-shell { container-type: inline-size; }
+  /* Fluid outer shell: fill available frame/window width; never set a narrow max-width */
+  .viz-shell {
+    width: 100%;
+    container-type: inline-size;
+  }
   .viz-split {
     display: grid;
-    grid-template-columns: minmax(10.5rem, 13.5rem) minmax(0, 1fr);
+    grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
     gap: 0.75rem;
     align-items: start;
   }
@@ -86,6 +96,10 @@ Follows the WAI-ARIA APG Vertical Tabs pattern: `role="tablist"` with `aria-orie
     border-radius: var(--radius, 0.5rem);
     background: var(--card, light-dark(#ffffff, #18181b));
     color: var(--card-foreground, light-dark(#18181b, #fafafa));
+  }
+  .viz-pane > p {
+    margin: 0;
+    max-width: 72ch; /* Cap long prose measure only, never the outer shell */
   }
   .viz-examples {
     margin: 0.5rem 0 0;
@@ -195,9 +209,113 @@ html { color-scheme: light dark; }
 ```
 
 ```html
-<svg viewBox="0 0 220 48" role="img" aria-label="Directional trajectory">
+<svg viewBox="0 0 220 48" style="display: block; width: 100%; height: auto;" role="img" aria-label="Directional trajectory">
   <line x1="16" y1="24" x2="180" y2="24" stroke="var(--viz-accent)" stroke-width="2" />
   <circle cx="192" cy="24" r="6" fill="none" stroke="currentColor" stroke-width="2" />
   <text x="16" y="14" fill="currentColor" font-size="12">Path → Target</text>
 </svg>
+```
+
+## 6. Direct Manipulation Controls
+
+In multi-view explorers of ranges, trajectories, parameters, or substitutable words, let learners move the model itself ([interactive-visuals.md](./interactive-visuals.md) §2):
+
+- **Range scrubber**: `<input type="range">` with a `<label>` and a live `<output for="…">` (announced as a status); update geometry and caption on `input`, and make the static HTML match the initial value.
+- **In-sentence slot**: a real `<button type="button">` inside the sentence (never a bare `<span>`), with a resting signifier (dashed border + soft tint) so learners spot it before hovering, and an `aria-live` caption for the new meaning.
+- **SVG hotspot**: `<g role="button" tabindex="0" aria-pressed="…" aria-label="…">` handling `click` plus `Enter`/`Space` (`e.preventDefault()` stops Space scrolling); dashed hit area at rest, solid when pressed (not color alone), and a focus cue. Static SVG `<text>` stays `pointer-events: none`.
+- Use CSS classes for state-dependent SVG colors, and keep meaningful strokes ≥ `3:1` in both themes (`--muted-foreground`, not `--border`, for a track).
+
+```html
+<style>
+  html { color-scheme: light dark; }
+  .viz-dm {
+    background: var(--background, light-dark(#fff, #09090b));
+    color: var(--foreground, light-dark(#18181b, #fafafa));
+    --viz-accent: var(--primary, light-dark(#2563eb, #60a5fa));
+  }
+  .viz-svg { display: block; width: 100%; height: auto; }
+  .viz-svg text { fill: currentColor; font-size: 12px; pointer-events: none; }
+  .viz-hotspot { cursor: pointer; }
+  .viz-hit { fill: color-mix(in srgb, var(--viz-accent) 10%, transparent); stroke: var(--viz-accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .viz-hotspot:hover .viz-hit { fill: color-mix(in srgb, var(--viz-accent) 20%, transparent); }
+  .viz-hotspot[aria-pressed="true"] .viz-hit { stroke-dasharray: none; stroke-width: 2.5; }
+  .viz-hotspot:focus-visible .viz-hit { stroke-width: 3.5; } /* where SVG outlines are not painted */
+  .viz-walker { fill: var(--viz-accent); pointer-events: none; }
+  .viz-track { stroke: var(--muted-foreground, light-dark(#71717a, #a1a1aa)); stroke-width: 1; }
+  .viz-span { stroke: var(--viz-accent); stroke-width: 4; stroke-linecap: round; }
+  .viz-slot {
+    padding: 0.1rem 0.45rem;
+    border: 1.5px dashed var(--viz-accent);
+    border-radius: var(--radius, 0.375rem);
+    background: color-mix(in srgb, var(--viz-accent) 12%, transparent);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .viz-slot:hover { border-style: solid; background: color-mix(in srgb, var(--viz-accent) 22%, transparent); }
+  .viz-scrubber { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.625rem; align-items: center; }
+  .viz-scrubber input { width: 100%; accent-color: var(--viz-accent); cursor: pointer; }
+  .viz-dm :focus-visible { outline: 2px solid var(--ring, light-dark(#2563eb, #60a5fa)); outline-offset: 2px; }
+</style>
+
+<div class="viz-dm">
+  <svg class="viz-svg" viewBox="0 0 360 60" role="group" aria-label="Walking and the park: origin vs path">
+    <g class="viz-hotspot" role="button" tabindex="0" data-particle="から" aria-pressed="true" aria-label="Park as starting point (から)">
+      <rect class="viz-hit" x="12" y="8" width="84" height="44" rx="6" />
+      <text x="54" y="30" text-anchor="middle">Origin (から)</text>
+    </g>
+    <g class="viz-hotspot" role="button" tabindex="0" data-particle="を" aria-pressed="false" aria-label="Park as path walked through (を)">
+      <rect class="viz-hit" x="124" y="8" width="220" height="44" rx="6" />
+      <text x="234" y="30" text-anchor="middle">Path through (を)</text>
+    </g>
+    <circle class="viz-walker" id="viz-walker" cx="54" cy="44" r="5" />
+  </svg>
+  <p>
+    公園<button type="button" class="viz-slot" id="viz-slot" data-particle="から" aria-describedby="viz-meaning">から</button>歩く —
+    <span id="viz-meaning" aria-live="polite">walk from the park (starting point).</span>
+  </p>
+
+  <svg class="viz-svg" viewBox="0 0 360 16" aria-hidden="true">
+    <line class="viz-track" x1="12" y1="8" x2="348" y2="8" />
+    <line class="viz-span" id="viz-span" x1="12" y1="8" x2="138" y2="8" />
+  </svg>
+  <div class="viz-scrubber">
+    <label for="viz-range">まで</label>
+    <input id="viz-range" type="range" min="9" max="17" value="12" />
+    <output id="viz-time" for="viz-range">9:00–12:00, the whole span</output>
+  </div>
+</div>
+
+<script>
+  const info = {
+    "から": { x: 54, text: "walk from the park (starting point)." },
+    "を": { x: 234, text: "walk through the park (path covered)." },
+  };
+  const order = Object.keys(info);
+  const hotspots = [...document.querySelectorAll(".viz-hotspot")];
+  const slot = document.getElementById("viz-slot");
+  function setParticle(p) {
+    hotspots.forEach((g) => g.setAttribute("aria-pressed", String(g.dataset.particle === p)));
+    slot.dataset.particle = slot.textContent = p;
+    document.getElementById("viz-walker").setAttribute("cx", info[p].x);
+    document.getElementById("viz-meaning").textContent = info[p].text;
+  }
+  hotspots.forEach((g) => {
+    g.addEventListener("click", () => setParticle(g.dataset.particle));
+    g.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      setParticle(g.dataset.particle);
+    });
+  });
+  slot.addEventListener("click", () =>
+    setParticle(order[(order.indexOf(slot.dataset.particle) + 1) % order.length]));
+  const range = document.getElementById("viz-range");
+  range.addEventListener("input", () => {
+    const h = Number(range.value);
+    document.getElementById("viz-span").setAttribute("x2", 12 + ((h - 9) / 8) * 336);
+    document.getElementById("viz-time").textContent = `9:00–${h}:00, the whole span`;
+  });
+</script>
 ```
