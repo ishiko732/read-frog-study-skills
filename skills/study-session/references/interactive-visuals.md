@@ -46,7 +46,7 @@ Use plain text for brief follow-ups or when interaction adds nothing or cannot b
    - Bad: putting exploration and practice in one file, storing the right slot order in JS, or generating only `L01-topic-practice.html` and omitting the exploratory HTML file when asked for both.
    - Good: two separate files (`interactives/L01-topic-explore.html` + `interactives/L01-topic-practice.html`, plus fresh `-<4hex>.html` scratch copies in Orca) — one exploratory diagram, one answer-free practice page.
 2. Check only completeness locally (e.g. "Slot 3 is empty" or "Step 2 is blank").
-3. Serialize the learner's text inputs, chosen token order, or category mapping into readable text and send it back: call the host's callback where one exists, and always keep a **Copy Response for Agent** button with a read-only `<textarea>` fallback.
+3. Serialize the learner's text inputs, chosen token order, or category mapping into readable text and send it back: call the host's callback where one exists, and always keep a **Copy Response for Agent** button that tries `navigator.clipboard.writeText`, falls back to `document.execCommand("copy")` on a temporarily unhidden `<textarea>` (iframes without `clipboard-write`, non-secure origins where `navigator.clipboard` is undefined), and leaves the read-only `<textarea>` visible and selected only when both fail.
 
 ```html
 <div class="viz-actions">
@@ -62,19 +62,25 @@ Use plain text for brief follow-ups or when interaction adds nothing or cannot b
       `1. Order or Step 1: ${t("slot-1")} -> ${t("slot-2")} -> ${t("slot-3")} -> ${t("slot-4")}`,
       `2. Target / Step 2: ${v("step-2")}`].join("\n");
   }
-  document.getElementById("copy-btn").addEventListener("click", async () => {
-    const text = buildSubmission();
-    const status = document.getElementById("copy-status");
-    try {
-      await navigator.clipboard.writeText(text);
-      status.textContent = "Copied. Paste it into the chat.";
-    } catch {
-      const box = document.getElementById("payload");
-      box.hidden = false;
-      box.value = text;
-      box.select();
-      status.textContent = "Copy the text below into the chat.";
-    }
+  function copySync(box) {
+    box.hidden = false;
+    box.focus({ preventScroll: true });
+    box.select();
+    box.setSelectionRange(0, box.value.length);
+    try { return document.execCommand("copy"); } catch { return false; }
+  }
+  const btn = document.getElementById("copy-btn");
+  btn.addEventListener("click", async () => {
+    const box = document.getElementById("payload");
+    box.value = buildSubmission();
+    let copied = false;
+    try { await navigator.clipboard.writeText(box.value); copied = true; } catch {}
+    if (!copied) copied = copySync(box);
+    box.hidden = copied;
+    if (copied) btn.focus({ preventScroll: true });
+    document.getElementById("copy-status").textContent = copied
+      ? "Copied. Paste it into the chat."
+      : "Copy the text below into the chat.";
   });
 </script>
 ```
