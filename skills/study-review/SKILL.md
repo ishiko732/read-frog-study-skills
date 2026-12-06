@@ -30,7 +30,7 @@ Brand-new lessons or post-class capture → `study-session`. No `course.toml`, a
 
 ## 2. Targeted Drills
 
-Ask one question per turn. Escalate hints one rung at a time (Nudge → Structure → Partial → Reveal). After 2 misses in a row, drop to a smaller sub-goal or switch modality.
+Ask one question per turn. Keep initial prompts unglossed: no option meanings, distractor cues, or sub-conditions before the first attempt (cite an exam item by source and section/question type without naming the target rule). Escalate hints one rung at a time (Nudge → Structure → Partial → Reveal). After 2 misses in a row, drop to a smaller sub-goal or switch modality.
 
 Check upstream gaps from the diagnosis first. Record a gap outside the syllabus as an `external` node with an acyclic `requires` edge. Small gap: patch it in 2–5 minutes. Large gap: offer a prerequisite lesson in `course.toml` or a separate course via `study-plan`, and change nothing until the user picks.
 

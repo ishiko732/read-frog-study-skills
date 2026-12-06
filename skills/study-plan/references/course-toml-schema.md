@@ -48,8 +48,8 @@ phase = "learning"            # "learning" (default) | "consolidating" | "comple
 
 [providers]
 storage = "folder"            # "folder" (default) | "readfrog" | "nmem"
-ui = "auto"                   # "auto" | "orca" | "codex" | "claude" | "cli"
-schedule = "manual"           # "manual" | "orca" | "codex" | "claude"
+ui = "auto"                   # "auto" | "orca" | "codex" | "claude" | "antigravity" | "cli"
+schedule = "manual"           # "manual" | "orca" | "codex" | "claude" | "antigravity"
 
 [readfrog]
 notebase_id = "0195f3a0-1234-7000-8000-abcdef012345"   # all IDs stay "" until Read Frog is bound

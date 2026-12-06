@@ -154,8 +154,8 @@ For listening, pronunciation, or diagram cards, add a column with `create_noteba
 
 `preview_card_template` cannot show the UI. To show it, render the golden layout yourself with sample values for one realistic card. Define fallback values for the `--rf-*` tokens, which only exist inside Read Frog. Show Front and Back:
 
-- Orca: write the HTML to `$ORCA_CHAT_SCRATCH_DIR` and emit `::orca-visual{file="..." title="..."}`.
-- Claude / Codex: an HTML artifact or browser preview.
+- Orca: when Orca's `chat-scratch` directory (the `Inline visuals` note path, else `ORCA_CHAT_SCRATCH_DIR`) is set and writable, write `<name>-<4hex>.html` there and emit `::orca-visual{file="<name>-<4hex>.html" title="..."}`; otherwise fall back to a browser preview or Markdown mockup.
+- Claude / Codex / Antigravity: an HTML artifact or browser preview.
 - CLI: a Markdown Front/Back mockup.
 
 ## 6. Destructive Operations

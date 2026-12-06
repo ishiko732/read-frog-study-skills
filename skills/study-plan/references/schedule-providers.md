@@ -65,6 +65,10 @@ Create a recurring automation in the Codex app pointed at the course folder, usi
 
 `/schedule` creates a cloud routine that runs against the remote Git repository, not this machine. It only sees progress that has been pushed, so use it only if the user agrees to push course progress. Otherwise offer `manual` with a calendar reminder.
 
+### Antigravity (`providers.schedule = "antigravity"`)
+
+In the course workspace, create a recurring schedule via `/schedule`, the Antigravity 2.0 **Scheduled Tasks** panel, or the agent's `schedule` tool (5-field `CronExpression`, `IsDaemon: true`, and the §1 No-Skip `Prompt`). Unlike Claude Code's cloud routine, it runs locally against the workspace without requiring `git push`, though Antigravity must stay running on this machine.
+
 ### Manual (`providers.schedule = "manual"`)
 
 No scheduler. On request, write a `.ics` reminder whose description holds the §1 prompt.
@@ -74,6 +78,6 @@ No scheduler. On request, write a `.ics` reminder whose description holds the §
 Find the Orca automation ID under `Study: <Course Title>` in `orca automations list --json`.
 
 1. **Consolidate**: when no lesson is `pending` or `in_progress`, set `phase = "consolidating"` and keep the reminder. Offer a lower cadence (every other day or weekly; Orca: `orca automations edit <id> --trigger "<cron>"`). The §1 prompt already switches runs to `study-review`.
-2. **Complete**: when the last 2–3 lessons have no `active` mistakes, or the user ends the course (remaining lessons → `skipped`), set `phase = "completed"` and ask whether to stop the reminder. Orca: `orca automations edit <id> --disabled` to stop it, or `orca automations remove <id>` to delete it with its run history. Codex: change it in the Codex app. Claude Code: turn off the routine with `/schedule`. Then set `providers.schedule = "manual"`.
+2. **Complete**: when the last 2–3 lessons have no `active` mistakes, or the user ends the course (remaining lessons → `skipped`), set `phase = "completed"` and ask whether to stop the reminder. Orca: `orca automations edit <id> --disabled` to stop it, or `orca automations remove <id>` to delete it with its run history. Codex: change it in the Codex app. Claude Code: turn off the routine with `/schedule`. Antigravity: update or cancel via `/schedule`, Scheduled Tasks, or `manage_task` (`kill`). Then set `providers.schedule = "manual"`.
 
 Say that `study-session` and `study-review` still work, and that Read Frog keeps scheduling every card under FSRS (no sleep, no deletion).
