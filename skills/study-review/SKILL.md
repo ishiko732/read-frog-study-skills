@@ -34,6 +34,8 @@ Brand-new lessons or post-class capture → `study-session`. No `course.toml`, a
 
 Ask one question per turn. Keep initial prompts unglossed: no option meanings, distractor cues, or sub-conditions before the first attempt (cite an exam item by source and section/question type without naming the target rule). Escalate hints one rung at a time (Nudge → Structure → Partial → Reveal). After 2 misses in a row, drop to a smaller sub-goal or switch modality.
 
+**Scannable multi-item feedback**: put multi-part drill verdicts, 3+ item enumerations, passed/missed groups, and inline code/ID chains (e.g. `M-001`..`M-006`) in concise grouped bullets in chat (`<ul>`/`<ol>` + `<li>` in HTML), never a dense inline-code paragraph (`study-session` `references/ux-guidelines.md` §4). This does not apply to the §1.5 dashboard pairing, which stays 2–4 prose sentences, and never duplicates a visual's full table in chat.
+
 Check upstream gaps from the diagnosis first. Record a gap outside the syllabus as an `external` node with an acyclic `requires` edge. Small gap: patch it in 2–5 minutes. Large gap: offer a prerequisite lesson in `course.toml` or a separate course via `study-plan`, and change nothing until the user picks.
 
 | Signal | Drill | Card change (proposal) |

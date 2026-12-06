@@ -175,13 +175,38 @@ Follows the WAI-ARIA APG Vertical Tabs pattern inside a fluid `width: 100%` cont
 </script>
 ```
 
-## 4. Example Sentences & Contrast Card Typography
+## 4. Scannable Lists, Multi-Item Feedback & Card Typography
 
-- **Scope**: applies to 2+ examples or contrast points; a single rule or caption stays a plain `<p>`.
-- **One item per `<li>` in a semantic `<ul>`**: give lists visible bullets (`padding-inline-start: 1.25rem`), `line-height: 1.6–1.7`, and `0.35rem–0.5rem` spacing between items (`li + li`).
-- **Never pack multiple sentences onto one line with `/`**: `電車で行く / 日本語で書く / 箸で食べる` blurs sentence boundaries and translation alignment; split each example into its own `<li>`.
-- **Selective emphasis, never whole-block bold**: bold (`<strong>`) only the contrasted particle, inflection, operator, or boundary keyword (`電車<strong>で</strong>行く`) and leave surrounding sentence text at normal weight (`400`). When whole sentences or cards are bold, nothing stands out.
-- **Breathing room**: separate the 1-sentence category/contrast rule from the `<ul>` example list (`margin-top: 0.5rem`) inside padded cards (`0.875rem–1rem`).
+- **Scope**: a single rule or 1–2 sentence caption stays a plain `<p>`. Render **2+ examples or contrast points**—and any **3+ item enumeration, multi-part drill verdict, grouped passed/missed breakdown, or chain of inline code forms/IDs** (`M-001`..`M-006`)—as semantic `<ul>`/`<ol>` + `<li>` lists in HTML and concise grouped Markdown bullet lists in chat.
+- **One item per `<li>` with breathing room**: give HTML lists visible markers (`padding-inline-start: 1.25rem`), `line-height: 1.6–1.7`, `0.35rem–0.5rem` between items (`li + li`), and `margin-top: 0.5rem` below any lead `<p>` inside padded cards (`0.875rem–1rem`). Use `<ol>` when step or question order matters and `<ul>` otherwise.
+- **Never pack sentences or inline-code chains into one paragraph**:
+  - Never join multiple examples onto one line with `/` (`電車で行く / 日本語で書く / 箸で食べる` blurs sentence boundaries and translation alignment); split each example into its own `<li>`.
+  - Never pack multi-item verdicts, rationales, mistake IDs, and slips into a single dense paragraph of inline `<code>` chips—chip walls break eye scanning and wrap mid-token across lines.
+- **Group by outcome**: in multi-part feedback, gather bare passes onto one summary bullet and give each distinct rationale, slip, or miss its own bullet with a short bold lead label.
+- **Selective emphasis, never whole-block bold**: inside example sentences, bold (`<strong>`) only the contrasted particle, inflection, operator, or boundary keyword (`電車<strong>で</strong>行く`) and leave surrounding text at normal weight (`400`).
+- **No table duplication**: chat bullets carry only the verdicts and enumerations chat itself owns—never an accompanying widget's full table or lecture ([interactive-visuals.md](./interactive-visuals.md)).
+
+### Good vs Bad — Multi-Item Drill Feedback
+
+- **Bad** (packing passed answers, rationale, mistake IDs, and a slip into one inline-code paragraph):
+  > In Round 1, `入らない`, `見極めた／思い当たった`, `こよう／こさせる`, `持ってこられなかった`, and `やり直させられた` all passed on the first try, item ⑦ clearly explained class-2 `+た`, class-1 gemination, and `す` avoiding `×さされた` (no repeat of `M-001`, `M-003`, `M-005`, `M-006`), and item ⑥'s contraction rule also held except misreading `待つ (まつ → 待たされた)` as lookalike `持つ (もつ → 持たされた)`.
+
+- **Good** (concise grouped Markdown bullets in chat):
+  ```markdown
+  Round 1 verdict:
+  - **Passed unassisted**: ①–④ and ⑥a
+  - **Sound rationale (⑦)**: distinguished class-2 direct `+た`, class-1 gemination, and `す` avoiding `×さされた`
+  - **Kanji slip (⑥b)**: contraction rule held, but the prompt had `待つ` (`待たされた`), not lookalike `持つ` (`持たされた`)
+  ```
+
+- **Good** (semantic `<ul>` + `<li>` in HTML feedback cards; `<ol>` when ordered by step):
+  ```html
+  <ul class="viz-examples">
+    <li><strong>Passed unassisted:</strong> ①–④ and ⑥a.</li>
+    <li><strong>Sound rationale (⑦):</strong> distinguished class-2 direct <code>+た</code>, class-1 gemination, and <code>す</code> avoiding <code>×さされた</code>.</li>
+    <li><strong>Kanji slip (⑥b):</strong> contraction rule held, but the prompt had <code>待つ → 待たされた</code>, not <code>持つ → 持たされた</code>.</li>
+  </ul>
+  ```
 
 ## 5. Dark & Light Theme Adaptation
 

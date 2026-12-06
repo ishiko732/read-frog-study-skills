@@ -8,7 +8,7 @@
 - **Quantitative, corpus & FSRS diagnostics** (review rating distributions and weak-point breakdowns, sourced exam/corpus frequencies, probability distributions, benchmark trade-offs, parameter sensitivity).
 - **Interactive exploration & answer-free practice** ("what happens if I change X?" sliders/filters, token/sentence slot ordering such as `★` 4-slot scrambles, category sorting, cloze/paradigm tables, exam/isomorphic variants, step fill-ins).
 
-Use plain text for brief follow-ups or when interaction adds nothing or cannot be delivered. When presenting a widget, **never duplicate its full table or lecture in chat prose**—pair it with 2–4 concise sentences and at most one check question.
+Use plain text for brief follow-ups or when interaction adds nothing or cannot be delivered. When presenting a widget, **never duplicate its full table or lecture in chat prose**—pair it with 2–4 concise sentences (or a short grouped bullet list when grading multi-item answers, [ux-guidelines.md](./ux-guidelines.md) §4) and at most one check question.
 
 ## 1. File, Theme & Offline Standard
 
@@ -25,7 +25,7 @@ Use plain text for brief follow-ups or when interaction adds nothing or cannot b
 - **Honest affordances (no dead controls)**:
   - Everything that looks clickable (button, tab, chip, bordered pill, token slot, SVG hotspot, `cursor: pointer`, hover highlight) must perform a real state change by click and keyboard. Render static labels, axis text, and metadata tags as plain text (`cursor: default`, no pill/button border).
   - For lesson/section progress, **omit upcoming sections**, or show plain text (`2/3`) or small borderless status dots with `cursor: default` that differ by fill, not color alone (WCAG 1.4.1): filled green = completed, `var(--foreground, currentColor)` ring with a center dot = current, hollow = pending. Never show named pills or dead tabs for sections not present in the widget.
-- **Readable card copy**: put 2+ examples or contrast points in a spaced `<ul>` with one `<li>` each, never `/`-joined on one line; bold only the target form, not whole blocks. A single caption stays a plain sentence. Patterns and markup: [ux-guidelines.md](./ux-guidelines.md).
+- **Readable card copy & scannable lists**: put 2+ examples or contrast points, and any 3+ item enumerations, multi-part verdicts, or inline code/ID chains, in spaced semantic `<ul>`/`<ol>` + `<li>` lists (concise grouped bullets in chat)—never `/`-joined on one line or packed into a dense inline-code paragraph; bold only the target form, not whole blocks. A single caption stays a plain sentence ([ux-guidelines.md](./ux-guidelines.md) §4).
 - **Offline & media**:
   - No `fetch`, XHR, WebSocket, or external API calls. Draw diagrams and spatial schemas as inline SVG. When pictorial detail matters, generate an image with an available image tool or script. Show it directly or embed it as a `data:` URL if the complete Orca HTML stays under 512 KB. Keep the source image for wrap-up if it belongs on a Read Frog card (§3 of the parent skill).
   - External libraries and fonts may load **only** from `cdn.jsdelivr.net`, `unpkg.com`, `cdnjs.cloudflare.com`, `esm.sh`, `fonts.googleapis.com`, and `fonts.gstatic.com`. Use KaTeX from these CDNs only when SVG labels or Unicode are not enough.
