@@ -47,14 +47,14 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 
 ### Plan & Triage
 
-Discover goals, assess feasibility with a 20–30% review buffer, and triage syllabi into `P0` / `P1` / `P2` priorities with PDF page ranges. Web search runs by default (silent local fallback when offline) to verify edition errata, trace translations back to original texts, and locate related papers and official code.
+Discover goals and daily study budgets (paced under a 4-hour sustained-focus cap; skipped for brief single-lesson topics), assess feasibility with a 20–30% review buffer, and triage syllabi into `P0` / `P1` / `P2` priorities with PDF page ranges. Web search runs by default (silent local fallback when offline) to verify edition errata, trace translations back to original texts, and locate related papers and official code.
 
 </td>
 <td width="50%" valign="top">
 
 ### Socratic Companion
 
-Follows your `SOUL.md` or a [gentle, patient default persona](./skills/study-session/references/tutor-persona.md) that affirms sound reasoning before correcting. Sessions ask one check question per turn, escalate 4-level hints one rung at a time, adapt pacing on misses or mastery, and open with a 2-minute warm-up after gaps over 3 days.
+Follows your `SOUL.md` or a [gentle, patient default persona](./skills/study-session/references/tutor-persona.md) that affirms sound reasoning before correcting. Sessions ask one check question per turn, escalate 4-level hints one rung at a time, adapt pacing on misses or mastery (checking in to defer remaining content when a session reaches your daily study budget), and open with a 2-minute warm-up after gaps over 3 days.
 
 </td>
 </tr>
@@ -100,8 +100,8 @@ Each skill stays under 200 lines in `SKILL.md` with on-demand `references/`, ins
 
 | Skill | Use when | Does |
 | :- | :- | :- |
-| [`study-plan`](./skills/study-plan/SKILL.md) | "I want to learn linear algebra", a syllabus or PDFs, an exam deadline | Discovery, 20–30% buffer feasibility check, `P0`/`P1`/`P2` triage, Read Frog notebase + card template setup (with UI preview), `course.toml`, no-skip reminders |
-| [`study-session`](./skills/study-session/SKILL.md) | Starting or resuming `current_lesson`, or capturing post-class notes | One question per turn, 4-level hints, adaptive pacing, anti-cheat interactive HTML, honest `mistakes/` logging, atomic flashcards |
+| [`study-plan`](./skills/study-plan/SKILL.md) | "I want to learn linear algebra", a syllabus or PDFs, an exam deadline | Discovery + daily study budget (`< 4h` focus cap), 20–30% buffer feasibility check, `P0`/`P1`/`P2` triage, Read Frog notebase + card template setup (with UI preview), `course.toml`, no-skip reminders |
+| [`study-session`](./skills/study-session/SKILL.md) | Starting or resuming `current_lesson`, or capturing post-class notes | One question per turn, 4-level hints, adaptive pacing + daily-budget overrun check-in, anti-cheat interactive HTML, honest `mistakes/` logging, atomic flashcards |
 | [`study-review`](./skills/study-review/SKILL.md) | After a lesson, next day, end of unit, before an exam, or rating cards on request | Read-only Read Frog diagnostics + `mistakes/`, isomorphic drills, minimal card fixes, and interactive HTML card review on explicit rating request (**never auto-grades unasked**) |
 
 ---

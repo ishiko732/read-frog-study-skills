@@ -6,7 +6,7 @@ Recaps follow this setting. `course.toml`, `graph.json`, `mistakes/`, and `notes
 
 ```markdown
 # L03 — Column Space & Nullspace
-- **Date**: 2026-11-26 · **Status**: `done` (or `in_progress` at <checkpoint>)
+- **Date**: 2026-11-26 · **Minutes**: 45 · **Status**: `done` (or `in_progress` at <checkpoint>)
 - **Materials**: Strang 5e Ch. 3.1–3.2
 
 ## Key Concepts
@@ -20,6 +20,8 @@ Recaps follow this setting. `course.toml`, `graph.json`, `mistakes/`, and `notes
 ## Artifacts
 - `interactives/L03-column-vs-nullspace.html`; 5 Read Frog notes (`L03`).
 ```
+
+Include **Minutes** (today's study minutes on this lesson, summed across same-day resumes and reset on a new **Date**) whenever `course.daily_minutes` is set (`readfrog`: on the first line of `Summary`, with `UpdatedDate` as the **Date**).
 
 ## Providers
 

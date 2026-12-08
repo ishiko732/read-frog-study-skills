@@ -47,14 +47,14 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 
 ### 課程規劃與優先級裁剪
 
-圍繞學習目標與教材進行摸底，預留 20–30% 複習緩衝評估時間可行性，並將大綱裁剪為 `P0` / `P1` / `P2`（含 PDF 頁碼範圍）。預設啟用聯網核查（離線時靜默降級本地），核對版次勘誤、將譯文回溯至原版原文，並檢索論文相關文獻與官方程式碼。
+圍繞學習目標、教材與每日學習時長（遵循少於 4 小時的專注上限，內容極少的單課直接豁免）進行摸底，預留 20–30% 複習緩衝評估時間可行性，並將大綱裁剪為 `P0` / `P1` / `P2`（含 PDF 頁碼範圍）。預設啟用聯網核查（離線時靜默降級本地），核對版次勘誤、將譯文回溯至原版原文，並檢索論文相關文獻與官方程式碼。
 
 </td>
 <td width="50%" valign="top">
 
 ### 蘇格拉底式伴學
 
-優先遵循你的 `SOUL.md`，否則採用[溫柔耐心的預設人格](../skills/study-session/references/tutor-persona.md)，先肯定合理思路再修正。每輪僅問一題，4 級提示逐級展開，依掌握度自適應調速；學習中斷超過 3 天時自動開啟 2 分鐘暖身回顧。
+優先遵循你的 `SOUL.md`，否則採用[溫柔耐心的預設人格](../skills/study-session/references/tutor-persona.md)，先肯定合理思路再修正。每輪僅問一題，4 級提示逐級展開，依掌握度自適應調速，並在達到當日學習時長預算時主動詢問是否將後續內容留待下次再學（或調整時長安排）；學習中斷超過 3 天時自動開啟 2 分鐘暖身回顧。
 
 </td>
 </tr>
@@ -100,8 +100,8 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 
 | 技能 | 觸發情境 | 職責 |
 | :- | :- | :- |
-| [`study-plan`](../skills/study-plan/SKILL.md) | 「我想學線性代數」、帶來考綱或 PDF、有考試截止日期 | 摸底、預留 20–30% 緩衝的可行性評估、`P0`/`P1`/`P2` 裁剪、初始化 Read Frog Notebase 與卡片範本（含 UI 預覽）、產生 `course.toml`、設定不跳課的提醒 |
-| [`study-session`](../skills/study-session/SKILL.md) | 開始或繼續 `current_lesson`，或整理課後筆記 | 每輪只問一題、4 級提示、自適應調速、防作弊互動 HTML、如實記錄 `mistakes/`、原子閃卡 |
+| [`study-plan`](../skills/study-plan/SKILL.md) | 「我想學線性代數」、帶來考綱或 PDF、有考試截止日期 | 摸底與每日時長規劃（`< 4h` 專注上限）、預留 20–30% 緩衝的可行性評估、`P0`/`P1`/`P2` 裁剪、初始化 Read Frog Notebase 與卡片範本（含 UI 預覽）、產生 `course.toml`、設定不跳課的提醒 |
+| [`study-session`](../skills/study-session/SKILL.md) | 開始或繼續 `current_lesson`，或整理課後筆記 | 每輪只問一題、4 級提示、自適應調速與每日超時順延詢問、防作弊互動 HTML、如實記錄 `mistakes/`、原子閃卡 |
 | [`study-review`](../skills/study-review/SKILL.md) | 課後、隔天、單元結束、考前，或明確要求卡片評分時 | 唯讀 Read Frog 複習診斷 + `mistakes/`、同構變式練習、最小化改卡，並在你明確要求時提供互動式卡片複習與確認後評分（**絕不擅自代評**） |
 
 ---
