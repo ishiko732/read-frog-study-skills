@@ -49,7 +49,7 @@ No `course.toml`, or a syllabus change → `study-plan`. Rating-only requests, w
 
 ## 2. Interactive Visuals & Code Labs
 
-Across subjects, default to interactive HTML when a learner can explore a contrast, manipulate a model, or practise a step. Use plain text for brief nudges or when interaction cannot help or be delivered. Generate diagrams or images when they clarify the explanation. Follow [references/interactive-visuals.md](./references/interactive-visuals.md) for Orca inline, native preview, and browser-file delivery.
+Across subjects, default to interactive HTML when a learner can explore a contrast, manipulate a model, or practise a step. Use plain text for brief nudges or when interaction cannot help or be delivered. Route each concept's knowledge type to its matching visual or interactive modality, keeping generated raster teaching scenes pixel-text-free with deterministic on-image HTML/SVG labels ([references/interactive-visuals.md](./references/interactive-visuals.md), including Orca inline, native preview, and browser-file delivery).
 
 - **Code labs** (implementable papers or algorithms): a minimal runnable skeleton in `experiments/<lesson>-<topic>/` with the core formula or step left as a `TODO` for the learner, and no reference solution or asserting tests. Diagnose their code and output in chat.
 

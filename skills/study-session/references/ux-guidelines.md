@@ -23,6 +23,7 @@ Every visual cue of clickability must match real behavior ([interactive-visuals.
 | **Lesson / multi-section progress** | Header pills (`✓ 第 1 组`, `第 2 组`) styled like category tabs | **Omit**, or render plain `2/3` text or small borderless dots (`cursor: default`, no hover) that differ by fill, not color alone (WCAG 1.4.1): filled green = completed, `var(--foreground, currentColor)` ring with a center dot = current (adapts to light and dark themes; never pure `#fff`, which vanishes on light cards), hollow = pending |
 | **Upcoming / locked sections** (taught in a later turn) | Named pill, muted tab, or `<button disabled>第 3 组</button>` | **Omit completely** from the widget and its tab rail |
 | **Static diagram / axis labels** | Pill box, hotspot ring, `cursor: pointer`, or hover highlight | Plain SVG `<text>` (`fill: currentColor; cursor: default; pointer-events: none;`), reserving bordered/tinted hit areas for real clickable SVG hotspots (§6) |
+| **On-image scene label cards** (§10) | Always-on card-wide button/hover styling in reading mode, bare unbacked text that vanishes over pixels, or pushing core labels into tabs below | Compact opaque `.viz-card` in low-detail image pockets: card body stays static in reading mode (`cursor: default`, `¬LooksClickable`, with only its optional `§11` speaker icon button interactive) and switches to `? ①` reveal controls (`cursor: pointer`, dashed accent border) while the explicit occlusion self-test toggle is active |
 
 ## 3. Minimal Fluid Shell & Vertical Tab Rail (`@container` + WAI-ARIA APG)
 
@@ -783,3 +784,102 @@ When the learner explicitly asks to review or rate Read Frog cards via MCP (`stu
 
 - **Bad**: refusing *"可以帮我用rf的mcp进行评分一下"* by policy; or rating cards from earlier chat answers, calling `record_review` before the learner saw and rated each card, or calling it when the tool is not exposed.
 - **Good**: fetch real cards → check `record_review` is exposed (one-line note if not) → deliver `<scope>-card-review-<4hex>.html` → learner reveals, rates, and pastes `[Read Frog Review Ratings]` → one `record_review` per rated card (per its live schema) → grouped results (§4) and a note that `undo_review` can revert a rating.
+
+## 10. Layer 3 AI Raster Scene Overlay (On-Image Cards, Occlusion & Optional Audio)
+
+Deliver Exploratory overlays on a verified zero-text AI raster scene as **Layer 3 browser-opened HTML** (`interactives/<scope>-<slug>.html` referencing `assets/<scope>-<slug>.webp`; never render AI raster scene HTML in Orca Layer 1 chat, where local images strip `<script>`—[interactive-visuals.md](./interactive-visuals.md) §1, §3):
+
+- **On-image cards & connectors**: uncropped full-width `<img src="assets/…">` in a `position: relative` stage, subtle dual-halo `<svg>` connectors (`vector-effect="non-scaling-stroke"`) + anchor dots, and compact opaque `.viz-card` blocks (**target term + optional reading + short gloss**) in low-detail pockets clear of faces and focal targets.
+- **Occlusion self-test & subject-gated audio**: a toolbar `<input type="checkbox" class="viz-occlude">` masks cards into `? ①`–`? ④` (hiding `.viz-term` and its `aria-label` until revealed; `<label class="viz-mask">` and `<button class="viz-speak">` stay siblings, never nested). Add `§11` audio controls **only** for language/pronunciation/listening goals—**omit `.viz-speak` buttons and TTS `<script>` completely** on non-audio subjects (math, CS, physics, pure anatomy/geography)—and keep only optional longer notes in one collapsed `<details>` below.
+
+```html
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: light dark; }
+  .viz-scene { width: 100%; color: var(--foreground, light-dark(#18181b, #fafafa)); --viz-c: var(--primary, light-dark(#2563eb, #60a5fa)); }
+  .viz-bar { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; font-size: 0.8125rem; }
+  .viz-toggle { display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; user-select: none; }
+  .viz-stage { position: relative; width: 100%; }
+  .viz-stage img { display: block; width: 100%; height: auto; border-radius: var(--radius, 0.5rem); }
+  .viz-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .viz-halo { stroke: var(--card, light-dark(#fff, #18181b)); stroke-width: 3.5; vector-effect: non-scaling-stroke; }
+  .viz-line { stroke: var(--foreground, light-dark(#18181b, #fafafa)); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .viz-dot { position: absolute; width: 0.5rem; height: 0.5rem; transform: translate(-50%, -50%); border-radius: 999px; background: var(--foreground, light-dark(#18181b, #fafafa)); box-shadow: 0 0 0 2px var(--card, light-dark(#fff, #18181b)); pointer-events: none; }
+  .viz-card { position: absolute; transform: translate(-50%, -50%); max-width: min(12rem, 45%); padding: 0.25rem 0.5rem; border-radius: 0.375rem; background: var(--card, light-dark(#fff, #18181b)); color: var(--card-foreground, light-dark(#18181b, #fafafa)); border: 1.5px solid var(--foreground, light-dark(#18181b, #fafafa)); box-shadow: 0 0 0 1.5px var(--card, light-dark(#fff, #18181b)); font-size: 0.8125rem; line-height: 1.35; cursor: default; }
+  .viz-card small { display: block; color: var(--muted-foreground, light-dark(#52525b, #a1a1aa)); font-size: 0.75rem; }
+  .viz-mask, .viz-peek, .viz-rehide { display: none; }
+  .viz-scene:has(.viz-occlude:checked) .viz-card { border-style: dashed; border-color: var(--viz-c); }
+  .viz-scene:has(.viz-occlude:checked) .viz-mask { display: inline-flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--viz-c); }
+  .viz-scene:has(.viz-occlude:checked) .viz-peek { display: block; position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
+  .viz-scene:has(.viz-occlude:checked) .viz-card:not(:has(.viz-peek:checked)) .viz-term { display: none; }
+  .viz-scene:has(.viz-occlude:checked) .viz-card:has(.viz-peek:checked) { border-style: solid; }
+  .viz-scene:has(.viz-occlude:checked) .viz-card:has(.viz-peek:checked) .viz-q { display: none; }
+  .viz-scene:has(.viz-occlude:checked) .viz-card:has(.viz-peek:checked) .viz-rehide { display: inline; float: inline-end; margin-inline-start: 0.25rem; font-size: 0.75rem; color: var(--muted-foreground, light-dark(#52525b, #a1a1aa)); }
+  .viz-speak:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 1.375rem; height: 1.375rem; margin-inline-start: 0.2rem; padding: 0; border: 1px solid var(--border, light-dark(#e4e4e7, #27272a)); border-radius: 0.25rem; background: transparent; color: var(--muted-foreground, light-dark(#52525b, #a1a1aa)); cursor: pointer; }
+  .viz-speak:hover { background: var(--accent, light-dark(#f4f4f5, #27272a)); color: var(--accent-foreground, light-dark(#18181b, #fafafa)); }
+  .viz-card:has(.viz-peek:focus-visible), .viz-toggle:has(:focus-visible), .viz-speak:focus-visible, .viz-more summary:focus-visible { outline: 2px solid var(--ring, light-dark(#2563eb, #60a5fa)); outline-offset: 2px; border-radius: 0.25rem; }
+  .viz-more { margin-top: 0.625rem; padding: 0.5rem 0.75rem; border: 1px solid var(--border, light-dark(#e4e4e7, #27272a)); border-radius: var(--radius, 0.375rem); background: var(--card, light-dark(#fff, #18181b)); color: var(--card-foreground, light-dark(#18181b, #fafafa)); font-size: 0.875rem; }
+  .viz-more summary { cursor: pointer; font-weight: 600; }
+  .viz-more p { margin: 0.375rem 0 0; max-width: 72ch; line-height: 1.6; }
+</style>
+<div class="viz-scene">
+  <div class="viz-bar"><label class="viz-toggle"><input type="checkbox" class="viz-occlude" /> Self-test labels (click <code>?</code> cards to reveal)</label></div>
+  <div class="viz-stage">
+    <img src="assets/L04-station.webp" alt="Station platform with a stopped train and a ticket gate in the background" />
+    <svg class="viz-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <line class="viz-halo" x1="24" y1="22" x2="34" y2="62" /><line class="viz-line" x1="24" y1="22" x2="34" y2="62" />
+      <line class="viz-halo" x1="78" y1="18" x2="74" y2="40" /><line class="viz-line" x1="78" y1="18" x2="74" y2="40" />
+    </svg>
+    <span class="viz-dot" style="left: 34%; top: 62%;" aria-hidden="true"></span>
+    <span class="viz-dot" style="left: 74%; top: 40%;" aria-hidden="true"></span>
+    <div class="viz-card" style="left: 24%; top: 22%;"><label class="viz-mask"><input type="checkbox" class="viz-peek" aria-label="Toggle label 1" /><span class="viz-q">? ①</span><span class="viz-rehide" title="Hide">↺</span></label><div class="viz-term"><strong>① ホーム</strong> (ほーむ)<button type="button" class="viz-speak" data-say="ホーム" data-lang="ja-JP" aria-label="Listen: ホーム" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><small>platform · contact locus (に)</small></div></div>
+    <div class="viz-card" style="left: 78%; top: 18%;"><label class="viz-mask"><input type="checkbox" class="viz-peek" aria-label="Toggle label 2" /><span class="viz-q">? ②</span><span class="viz-rehide" title="Hide">↺</span></label><div class="viz-term"><strong>② 改札</strong> (かいさつ)<button type="button" class="viz-speak" data-say="改札" data-lang="ja-JP" aria-label="Listen: 改札" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><small>ticket gate · direction (へ)</small></div></div>
+  </div>
+  <details class="viz-more"><summary>Examples &amp; grammar notes</summary><p>ホーム<strong>に</strong>電車が止まっている <button type="button" class="viz-speak" data-say="ホームに電車が止まっている" data-lang="ja-JP" aria-label="Listen: ホームに電車が止まっている" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button> vs 改札<strong>へ</strong>歩く <button type="button" class="viz-speak" data-say="改札へ歩く" data-lang="ja-JP" aria-label="Listen: 改札へ歩く" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button></p></details>
+</div>
+<script>
+  document.querySelector(".viz-occlude")?.addEventListener("change", (e) => {
+    if (!e.target.checked) document.querySelectorAll(".viz-peek").forEach((c) => { c.checked = false; });
+  });
+  if ("speechSynthesis" in window) {
+    document.querySelectorAll(".viz-speak").forEach((btn) => {
+      btn.hidden = false;
+      btn.addEventListener("click", () => {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(btn.dataset.say);
+        u.lang = btn.dataset.lang;
+        window.speechSynthesis.speak(u);
+      });
+    });
+  }
+</script>
+```
+
+## 11. Subject-Gated Audio: Layer 3 Authentic `<audio>` & Inline SVG Speaker Buttons
+
+Include audio controls **only** when spoken pronunciation or listening comprehension matters for the subject or goal (foreign languages, phonetics, oral/reading fluency, past-exam listening, or an explicit user request)—**omit them completely** on non-audio subjects (math, algorithms/CS, physics, pure anatomy/geography diagrams) to keep visuals uncluttered:
+
+- **Authentic source recordings first (Layer 3 browser HTML only)**: when the workspace already has real recordings (e.g., JLPT/IELTS/TOEFL past-exam listening MP3/M4A/WAV in `materials/` or `interactives/assets/`), deliver via **Layer 3** (including Orca's built-in browser) and **prefer native `<audio controls src="../materials/…">`** over synthetic TTS; never place `<audio>` or `<video>` in Orca Layer 1 inline HTML.
+- **`window.speechSynthesis` fallback (Layer 1 local-image-free pages & Layer 3 pages without recordings)**: on **Orca chat (Layer 1)** pages with **no local image files** (inline `<svg>` diagrams, dialogue/example panels, sentence-slot widgets, Anki `type:` diffs, Card Review Sessions—never `<img src="*.svg">`) and **Layer 3** pages (`§10` raster scenes included) when no authentic recording exists, place compact **inline-`<svg>` speaker icon buttons** (never verbose text buttons) beside target words and example sentences; start `hidden`, unhide only when `"speechSynthesis" in window`, and set an explicit BCP-47 `lang` (e.g., `"ja-JP"`):
+
+```html
+<style>
+  .viz-speak:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 1.5rem; height: 1.5rem; margin-inline-start: 0.25rem; padding: 0; border: 1px solid var(--border, light-dark(#e4e4e7, #27272a)); border-radius: var(--radius, 0.375rem); background: transparent; color: var(--muted-foreground, light-dark(#52525b, #a1a1aa)); cursor: pointer; }
+  .viz-speak:hover { background: var(--accent, light-dark(#f4f4f5, #27272a)); color: var(--accent-foreground, light-dark(#18181b, #fafafa)); }
+  .viz-speak:focus-visible { outline: 2px solid var(--ring, light-dark(#2563eb, #60a5fa)); outline-offset: 2px; }
+</style>
+<p>公園<strong>から</strong>歩く <button type="button" class="viz-speak" data-say="公園から歩く" data-lang="ja-JP" aria-label="Listen: 公園から歩く" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></p>
+<script>
+  if ("speechSynthesis" in window) {
+    document.querySelectorAll(".viz-speak").forEach((btn) => {
+      btn.hidden = false;
+      btn.addEventListener("click", () => {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(btn.dataset.say);
+        u.lang = btn.dataset.lang;
+        window.speechSynthesis.speak(u);
+      });
+    });
+  }
+</script>
+```
