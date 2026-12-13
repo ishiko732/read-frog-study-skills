@@ -63,7 +63,7 @@ Follows your `SOUL.md` or a [gentle, patient default persona](./skills/study-ses
 
 ### Anti-Cheat Interactives & Code Labs
 
-Generate self-contained single-file HTML widgets in `interactives/` for intuition and visual exploration. Practice widgets and code-lab skeletons in `experiments/` never embed answers, hashes, or grading logic—learner responses always go back to the agent for diagnosis.
+Route concepts by knowledge type to inline `<svg>` widgets in chat or zero-text AI scenes in `interactives/` (browser-opened HTML) with on-image label cards and `?` occlusion self-test—adding subject-gated audio only for language and listening goals (authentic `<audio>` recordings in browser-opened HTML when available, otherwise `window.speechSynthesis` speaker buttons). Practice widgets and `experiments/` code-lab skeletons never embed answers, hashes, or grading logic; learner responses always return to the agent for diagnosis.
 
 </td>
 <td width="50%" valign="top">
@@ -79,7 +79,7 @@ Track `requires` and `confused_with` edges in `graph.json` and trace 1–2 hops 
 
 ### Atomic Cards & Clean FSRS
 
-Use a 7-column schema with a standalone `Source` column, a responsive HTML+Liquid golden template (`Rubric: ` / `判分要点：` callout, `<details>`, `--rf-*` tokens, 44px tap targets), and `\(...\)` / `\[...\]` math. Review data stays read-only by default—the agent never calls `record_review` unasked, and on explicit request submits only your confirmed per-card ratings. Review fronts first in HTML or chat, or confirm a list if you already supplied every rating. Destructive or state edits always require confirmation.
+Use a 7-column schema with a standalone `Source` column, a responsive HTML+Liquid golden template (`Rubric: ` / `判分要点：` callout, `<details>`, `--rf-*` tokens, 44px tap targets), and `\(...\)` / `\[...\]` math; when an `image` column exists, raw zero-text scene bases upload via `upload_media` for reusable `rf://media/<id>` image occlusion (`clozes[].region`). Review data stays read-only by default—the agent never calls `record_review` unasked, and on explicit request submits only your confirmed per-card ratings (front-first in HTML or chat, or a confirmation list if you already supplied every rating). Destructive or state edits always require confirmation.
 
 </td>
 <td width="50%" valign="top">
@@ -101,15 +101,12 @@ Each skill stays under 200 lines in `SKILL.md` with on-demand `references/`, ins
 | Skill | Use when | Does |
 | :- | :- | :- |
 | [`study-plan`](./skills/study-plan/SKILL.md) | "I want to learn linear algebra", a syllabus or PDFs, an exam deadline | Discovery + daily study budget (`< 4h` focus cap), 20–30% buffer feasibility check, `P0`/`P1`/`P2` triage, Read Frog notebase + card template setup (with UI preview), `course.toml`, no-skip reminders |
-| [`study-session`](./skills/study-session/SKILL.md) | Starting or resuming `current_lesson`, or capturing post-class notes | One question per turn, 4-level hints, adaptive pacing + daily-budget overrun check-in, anti-cheat interactive HTML, honest `mistakes/` logging, atomic flashcards |
-| [`study-review`](./skills/study-review/SKILL.md) | After a lesson, next day, end of unit, before an exam, or rating cards on request | Read-only Read Frog diagnostics + `mistakes/`, isomorphic drills, minimal card fixes, and interactive HTML card review on explicit rating request (**never auto-grades unasked**) |
+| [`study-session`](./skills/study-session/SKILL.md) | Starting or resuming `current_lesson`, or capturing post-class notes | One question per turn, 4-level hints, adaptive pacing + daily-budget overrun check-in, multimodal anti-cheat HTML (inline `<svg>`, browser-opened zero-text scene overlays & subject-gated audio), honest `mistakes/` logging, atomic flashcards (+ zero-text image occlusion reuse) |
+| [`study-review`](./skills/study-review/SKILL.md) | After a lesson, next day, end of unit, before an exam, or rating cards on request | Read-only Read Frog HTML diagnostics + `mistakes/`, isomorphic drills, minimal card fixes, and interactive HTML card review on explicit rating request (**never auto-grades unasked**) |
 
 ---
 
 ## Install
-
-> [!NOTE]
-> The repository is private: your Git credentials need access to `ishiko732/read-frog-study-skills`.
 
 **skills.sh CLI** (skills only; connect the MCP server yourself, see below):
 
@@ -174,7 +171,7 @@ my-study-hub/
     ├── materials/        # textbooks, slides, papers, past exams
     ├── notes/            # lesson recaps + readfrog-pending.md (cards awaiting sync)
     ├── mistakes/         # active / resolved weak points
-    ├── interactives/     # self-contained HTML widgets (<lesson>-<topic>.html)
+    ├── interactives/     # self-contained HTML widgets (<lesson>-<topic>.html, assets/)
     └── experiments/      # optional code-lab skeletons for papers and algorithms
 ```
 
@@ -188,7 +185,7 @@ A single-course folder puts the same files at its root.
 read-frog-study-skills/
 ├── skills/                       # single source of truth
 │   ├── study-plan/      (SKILL.md + references/: course-toml-schema, readfrog-notebase-setup, schedule-providers)
-│   ├── study-session/   (SKILL.md + references/: flashcard-guide, interactive-visuals, storage-providers, tutor-persona)
+│   ├── study-session/   (SKILL.md + references/: flashcard-guide, interactive-visuals, storage-providers, tutor-persona, ux-guidelines)
 │   └── study-review/    (SKILL.md)
 ├── .claude-plugin/               # Claude Code plugin + marketplace
 ├── .codex-plugin/                # Codex plugin

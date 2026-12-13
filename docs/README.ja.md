@@ -63,7 +63,7 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 
 ### カンニング防止インタラクティブ＆コード実験
 
-直感的な理解を助ける自己完結型・単一ファイルの HTML ウィジェットを `interactives/` に生成。演習用ウィジェットや `experiments/` のコード実験スケルトンには解答・ハッシュ・採点ロジックを一切埋め込まず、回答は必ずエージェントへ返して診断します。
+知識タイプに応じてチャット内のインライン `<svg>` ウィジェット、または画像上ラベルカードと `?` 遮蔽セルフテストを備えた `interactives/` のゼロテキスト AI シーン（ブラウザで開く HTML）へ最適にルーティングし、語学・リスニング用途に限り教科ゲート付き音声を追加（実音声がある場合はブラウザで開く HTML でネイティブ `<audio>` を再生し、それ以外は `window.speechSynthesis` スピーカーボタンを使用）。演習用ウィジェットや `experiments/` のコード実験スケルトンには解答・ハッシュ・採点ロジックを一切埋め込まず、回答は必ずエージェントへ返して診断します。
 
 </td>
 <td width="50%" valign="top">
@@ -79,7 +79,7 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 
 ### アトミックカード＆クリーンな FSRS
 
-独立した `Source` 列を含む 7 列構成、レスポンシブな HTML+Liquid ゴールデンテンプレート（`Rubric: ` / `判分要点：` 枠、`<details>`、`--rf-*` トークン、44px タップ領域）、`\(...\)` / `\[...\]` 数式を採用。復習データはデフォルトで読み取り専用（無断で `record_review` を呼ばず、明示的な依頼時のみカードごとに確認した評価を記録。HTML またはチャットで表面から復習し、全評価が指定済みなら一覧で確認）とし、削除や状態変更は必ず事前確認します。
+独立した `Source` 列を含む 7 列構成、レスポンシブな HTML+Liquid ゴールデンテンプレート（`Rubric: ` / `判分要点：` 枠、`<details>`、`--rf-*` トークン、44px タップ領域）、`\(...\)` / `\[...\]` 数式を採用し、`image` 列がある場合はゼロテキストの元画像を `upload_media` でアップロードして `rf://media/<id>` の画像遮蔽（穴埋め、`clozes[].region`）に再利用可能。復習データはデフォルトで読み取り専用（無断で `record_review` を呼ばず、明示的な依頼時のみカードごとに確認した評価を記録。HTML またはチャットで表面から復習し、全評価が指定済みなら一覧で確認）とし、削除や状態変更は必ず事前確認します。
 
 </td>
 <td width="50%" valign="top">
@@ -101,15 +101,12 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 | スキル | 利用シーン | 主な役割 |
 | :- | :- | :- |
 | [`study-plan`](../skills/study-plan/SKILL.md) | 「線形代数を学びたい」、シラバスや PDF の持ち込み、試験日の設定 | ヒアリング + 1日の学習時間設計（`< 4h` 集中上限）、20〜30% のバッファを見込んだ実現可能性チェック、`P0`/`P1`/`P2` トリアージ、Read Frog Notebase とカードテンプレートのセットアップ（UI プレビュー付き）、`course.toml` 生成、レッスンを飛ばさないリマインダー設定 |
-| [`study-session`](../skills/study-session/SKILL.md) | `current_lesson` の開始・再開、授業後ノートの整理 | 1 ターン 1 問の原則、4 段階ヒント、適応的なペース調整 + 1日の学習時間超過時の繰り越し確認、カンニング防止のインタラクティブ HTML、`mistakes/` への正直な記録、アトミックカード生成 |
-| [`study-review`](../skills/study-review/SKILL.md) | 授業後、翌日、単元末、試験前、明示的なカード評価依頼時 | Read Frog の読み取り専用診断 + `mistakes/`、同型問題のドリル、最小限のカード修正、明示的依頼時のインタラクティブ復習＆確認済み評価の記録（**無断での自動採点は厳禁**） |
+| [`study-session`](../skills/study-session/SKILL.md) | `current_lesson` の開始・再開、授業後ノートの整理 | 1 ターン 1 問の原則、4 段階ヒント、適応的なペース調整 + 1日の学習時間超過時の繰り越し確認、マルチモーダルなカンニング防止 HTML（インライン `<svg>`、ブラウザで開くゼロテキストシーン遮蔽＆教科ゲート付き音声）、`mistakes/` への正直な記録、アトミックカード生成（ゼロテキスト画像の遮蔽カード再利用対応） |
+| [`study-review`](../skills/study-review/SKILL.md) | 授業後、翌日、単元末、試験前、明示的なカード評価依頼時 | Read Frog の読み取り専用 HTML 診断 + `mistakes/`、同型問題のドリル、最小限のカード修正、明示的依頼時のインタラクティブ復習＆確認済み評価の記録（**無断での自動採点は厳禁**） |
 
 ---
 
 ## インストール
-
-> [!NOTE]
-> 本リポジトリはプライベートリポジトリです。`ishiko732/read-frog-study-skills` へのアクセス権を持つ Git 認証情報が必要です。
 
 **skills.sh CLI**（スキルのみ。MCP サーバーは別途接続してください。手順は下記参照）：
 
@@ -174,7 +171,7 @@ my-study-hub/
     ├── materials/        # 教科書、スライド、論文、過去問
     ├── notes/            # 各回の振り返り + readfrog-pending.md（同期待ちカード）
     ├── mistakes/         # active / resolved の弱点ログ
-    ├── interactives/     # 自包含型インタラクティブ HTML（<lesson>-<topic>.html）
+    ├── interactives/     # 自己完結型インタラクティブ HTML（<lesson>-<topic>.html, assets/）
     └── experiments/      # 任意：論文・アルゴリズムのコード実験スケルトン
 ```
 
@@ -188,7 +185,7 @@ my-study-hub/
 read-frog-study-skills/
 ├── skills/                       # 単一の信頼できる情報源（Single Source of Truth）
 │   ├── study-plan/      （SKILL.md + references/：course-toml-schema, readfrog-notebase-setup, schedule-providers）
-│   ├── study-session/   （SKILL.md + references/：flashcard-guide, interactive-visuals, storage-providers, tutor-persona）
+│   ├── study-session/   （SKILL.md + references/：flashcard-guide, interactive-visuals, storage-providers, tutor-persona, ux-guidelines）
 │   └── study-review/    （SKILL.md）
 ├── .claude-plugin/               # Claude Code プラグイン + Marketplace
 ├── .codex-plugin/                # Codex プラグイン

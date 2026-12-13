@@ -63,7 +63,7 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 
 ### 防作弊互動元件與程式實驗
 
-在 `interactives/` 產生自包含單檔互動 HTML，直覺探索概念與參數變化。所有練習型頁面與 `experiments/` 程式實驗骨架嚴禁內建答案、雜湊或評分邏輯，作答結果一律交回 Agent 評閱診斷。
+依知識類型智慧路由至聊天內嵌 `<svg>` 元件，或於 `interactives/` 產生零文字 AI 教學場景（瀏覽器開啟的 HTML，附圖上標籤卡與 `?` 遮擋自測），並僅針對語言與聽力需求按學科啟用音訊（有真實錄音時於瀏覽器開啟的 HTML 播放原生 `<audio>`，否則使用 `window.speechSynthesis` 發音按鈕）。所有練習型頁面與 `experiments/` 程式實驗骨架嚴禁內建答案、雜湊或評分邏輯，作答結果一律交回 Agent 評閱診斷。
 
 </td>
 <td width="50%" valign="top">
@@ -79,7 +79,7 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 
 ### 原子閃卡與 FSRS 零污染
 
-採用含獨立 `Source` 欄的 7 欄結構、響應式 HTML+Liquid 黃金範本（附 `Rubric: ` / `判分要点：` 自評框、`<details>` 折疊、`--rf-*` 主題變數與 44px 觸控區）以及 `\(...\)` / `\[...\]` 公式。複習資料預設唯讀，Agent 絕不擅自呼叫 `record_review`；僅在你明確要求後才提交逐張確認的評分。可透過 HTML 或聊天先看正面再評分；若已給出全部等級，直接核對清單即可。刪改皆須先經確認。
+採用含獨立 `Source` 欄的 7 欄結構、響應式 HTML+Liquid 黃金範本（附 `Rubric: ` / `判分要点：` 自評框、`<details>` 折疊、`--rf-*` 主題變數與 44px 觸控區）以及 `\(...\)` / `\[...\]` 公式；當具備 `image` 欄時，零文字原始場景底圖可透過 `upload_media` 上傳並重用 `rf://media/<id>` 建立圖片遮擋卡（`clozes[].region`）。複習資料預設唯讀，Agent 絕不擅自呼叫 `record_review`；僅在你明確要求後才提交逐張確認的評分（透過 HTML 或聊天先看正面再評，若已給出全部等級則直接核對清單）。刪改皆須先經確認。
 
 </td>
 <td width="50%" valign="top">
@@ -101,15 +101,12 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 | 技能 | 觸發情境 | 職責 |
 | :- | :- | :- |
 | [`study-plan`](../skills/study-plan/SKILL.md) | 「我想學線性代數」、帶來考綱或 PDF、有考試截止日期 | 摸底與每日時長規劃（`< 4h` 專注上限）、預留 20–30% 緩衝的可行性評估、`P0`/`P1`/`P2` 裁剪、初始化 Read Frog Notebase 與卡片範本（含 UI 預覽）、產生 `course.toml`、設定不跳課的提醒 |
-| [`study-session`](../skills/study-session/SKILL.md) | 開始或繼續 `current_lesson`，或整理課後筆記 | 每輪只問一題、4 級提示、自適應調速與每日超時順延詢問、防作弊互動 HTML、如實記錄 `mistakes/`、原子閃卡 |
-| [`study-review`](../skills/study-review/SKILL.md) | 課後、隔天、單元結束、考前，或明確要求卡片評分時 | 唯讀 Read Frog 複習診斷 + `mistakes/`、同構變式練習、最小化改卡，並在你明確要求時提供互動式卡片複習與確認後評分（**絕不擅自代評**） |
+| [`study-session`](../skills/study-session/SKILL.md) | 開始或繼續 `current_lesson`，或整理課後筆記 | 每輪只問一題、4 級提示、自適應調速與每日超時順延詢問、多模態防作弊 HTML（內嵌 `<svg>`、瀏覽器開啟的零文字場景標籤遮擋與學科門控音訊）、如實記錄 `mistakes/`、原子閃卡（支援重用零文字場景圖片遮擋） |
+| [`study-review`](../skills/study-review/SKILL.md) | 課後、隔天、單元結束、考前，或明確要求卡片評分時 | 唯讀 Read Frog HTML 複習診斷 + `mistakes/`、同構變式練習、最小化改卡，並在你明確要求時提供互動式卡片複習與確認後評分（**絕不擅自代評**） |
 
 ---
 
 ## 安裝
-
-> [!NOTE]
-> 本儲存庫為私有儲存庫，需要你的 Git 憑證具備 `ishiko732/read-frog-study-skills` 的存取權限。
 
 **skills.sh CLI**（僅安裝技能；MCP 需另行連線，見下文）：
 
@@ -174,7 +171,7 @@ my-study-hub/
     ├── materials/        # 教材、講義、論文、歷屆試題
     ├── notes/            # 課次複盤 + readfrog-pending.md（待同步的卡片）
     ├── mistakes/         # active / resolved 弱點紀錄
-    ├── interactives/     # 自包含互動 HTML（<lesson>-<topic>.html）
+    ├── interactives/     # 自包含互動 HTML（<lesson>-<topic>.html、assets/）
     └── experiments/      # 選填：論文／演算法的程式實驗骨架
 ```
 
@@ -188,7 +185,7 @@ my-study-hub/
 read-frog-study-skills/
 ├── skills/                       # 唯一事實來源
 │   ├── study-plan/      （SKILL.md + references/：course-toml-schema、readfrog-notebase-setup、schedule-providers）
-│   ├── study-session/   （SKILL.md + references/：flashcard-guide、interactive-visuals、storage-providers、tutor-persona）
+│   ├── study-session/   （SKILL.md + references/：flashcard-guide、interactive-visuals、storage-providers、tutor-persona、ux-guidelines）
 │   └── study-review/    （SKILL.md）
 ├── .claude-plugin/               # Claude Code 外掛與 Marketplace
 ├── .codex-plugin/                # Codex 外掛

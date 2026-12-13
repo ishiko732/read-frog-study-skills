@@ -63,7 +63,7 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 
 ### 부정행위 방지 인터랙티브 & 코드 랩
 
-`interactives/`에 직관과 시각적 탐색을 돕는 자체 완결형 단일 HTML 위젯을 생성합니다. 연습형 위젯과 `experiments/`의 코드 실험 골격에는 정답, 해시, 채점 로직을 절대 포함하지 않으며, 학습자의 답안은 항상 에이전트로 전송해 진단받습니다.
+지식 유형에 따라 채팅 내 인라인 `<svg>` 위젯 또는 이미지 위 라벨 카드와 `?` 가림막 자가 테스트를 갖춘 `interactives/`의 무문자(zero-text) AI 장면(브라우저에서 여는 HTML)으로 자동 라우팅하며, 어학·리스닝 목표일 때만 과목 게이트 오디오를 추가합니다(실제 녹음이 있으면 브라우저에서 여는 HTML의 `<audio>`로 재생하고, 없으면 `window.speechSynthesis` 스피커 버튼 사용). 연습형 위젯과 `experiments/`의 코드 실험 골격에는 정답, 해시, 채점 로직을 절대 포함하지 않으며, 학습자의 답안은 항상 에이전트로 전송해 진단받습니다.
 
 </td>
 <td width="50%" valign="top">
@@ -79,7 +79,7 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 
 ### 원자적 카드 & 무결점 FSRS
 
-독립된 `Source` 열을 포함한 7열 스키마, 반응형 HTML+Liquid 골든 템플릿(`Rubric: ` / `判分要点：` 자가 평가 박스, `<details>`, `--rf-*` 테마 토큰, 44px 터치 영역), `\(...\)` / `\[...\]` 수식을 사용합니다. 복습 데이터는 기본적으로 읽기 전용으로 유지되어 임의로 `record_review`를 호출하지 않으며, 명시적으로 요청하고 카드별로 확인한 평가만 기록합니다. HTML 또는 채팅에서 앞면부터 복습하며, 이미 모든 평가를 지정했다면 목록만 확인하면 됩니다. 삭제·상태 변경은 사용자 확인이 필수입니다.
+독립된 `Source` 열을 포함한 7열 스키마, 반응형 HTML+Liquid 골든 템플릿(`Rubric: ` / `判分要点：` 자가 평가 박스, `<details>`, `--rf-*` 테마 토큰, 44px 터치 영역), `\(...\)` / `\[...\]` 수식을 사용하며, `image` 열이 있으면 무문자 원본 장면 이미지를 `upload_media`로 업로드해 `rf://media/<id>` 이미지 가림막(`clozes[].region`) 카드로 재사용합니다. 복습 데이터는 기본적으로 읽기 전용으로 유지되어 임의로 `record_review`를 호출하지 않으며, 명시적으로 요청하고 카드별로 확인한 평가만 기록합니다(HTML 또는 채팅에서 앞면부터 복습하며, 이미 모든 평가를 지정했다면 목록만 확인). 삭제·상태 변경은 사용자 확인이 필수입니다.
 
 </td>
 <td width="50%" valign="top">
@@ -101,15 +101,12 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 | 스킬 | 사용 시점 | 주요 역할 |
 | :- | :- | :- |
 | [`study-plan`](../skills/study-plan/SKILL.md) | "선형대수를 배우고 싶어요", 강의계획서나 PDF 제공, 시험 마감일 설정 | 사전 진단 + 일일 학습 시간 설계(`< 4h` 집중 한도), 20–30% 여유 버퍼를 둔 실현 가능성 점검, `P0`/`P1`/`P2` 우선순위 분류, Read Frog Notebase 및 카드 템플릿 설정(UI 미리보기 포함), `course.toml` 생성, 건너뛰기 없는 리마인더 구성 |
-| [`study-session`](../skills/study-session/SKILL.md) | `current_lesson` 시작/재개, 수업 후 노트 정리 | 한 턴에 한 문제 원칙, 4단계 힌트, 적응형 속도 조절 + 일일 학습 시간 초과 시 이월 확인, 부정행위 방지 인터랙티브 HTML, `mistakes/` 정직한 기록, 원자적 플래시카드 생성 |
-| [`study-review`](../skills/study-review/SKILL.md) | 수업 직후, 다음 날, 단원 마무리, 시험 직전, 카드 평가 요청 시 | 읽기 전용 Read Frog 복습 진단 + `mistakes/`, 동형 변형 문제 훈련, 최소한의 카드 수정, 명시적 요청 시 인터랙티브 카드 복습 및 확인된 평가 기록 (**무단 자동 채점 금지**) |
+| [`study-session`](../skills/study-session/SKILL.md) | `current_lesson` 시작/재개, 수업 후 노트 정리 | 한 턴에 한 문제 원칙, 4단계 힌트, 적응형 속도 조절 + 일일 학습 시간 초과 시 이월 확인, 멀티모달 부정행위 방지 HTML(인라인 `<svg>`, 브라우저에서 여는 무문자 장면 가림막 & 과목 게이트 오디오), `mistakes/` 정직한 기록, 원자적 플래시카드 생성(무문자 장면 이미지 가림막 재사용 지원) |
+| [`study-review`](../skills/study-review/SKILL.md) | 수업 직후, 다음 날, 단원 마무리, 시험 직전, 카드 평가 요청 시 | 읽기 전용 Read Frog HTML 복습 진단 + `mistakes/`, 동형 변형 문제 훈련, 최소한의 카드 수정, 명시적 요청 시 인터랙티브 카드 복습 및 확인된 평가 기록 (**무단 자동 채점 금지**) |
 
 ---
 
 ## 설치
-
-> [!NOTE]
-> 이 저장소는 비공개(private) 저장소이므로 `ishiko732/read-frog-study-skills`에 접근할 수 있는 Git 자격 증명이 필요합니다.
 
 **skills.sh CLI** (스킬만 설치; MCP 서버는 아래 안내에 따라 별도 연결):
 
@@ -174,7 +171,7 @@ my-study-hub/
     ├── materials/        # 교재, 강의 자료, 논문, 기출문제
     ├── notes/            # 차시별 복습 요약 + readfrog-pending.md (동기화 대기 카드)
     ├── mistakes/         # active / resolved 약점 기록
-    ├── interactives/     # 자체 완결형 인터랙티브 HTML (<lesson>-<topic>.html)
+    ├── interactives/     # 자체 완결형 인터랙티브 HTML (<lesson>-<topic>.html, assets/)
     └── experiments/      # 선택: 논문·알고리즘 코드 실험 골격
 ```
 
@@ -188,7 +185,7 @@ my-study-hub/
 read-frog-study-skills/
 ├── skills/                       # 단일 진실 공급원 (Single Source of Truth)
 │   ├── study-plan/      (SKILL.md + references/: course-toml-schema, readfrog-notebase-setup, schedule-providers)
-│   ├── study-session/   (SKILL.md + references/: flashcard-guide, interactive-visuals, storage-providers, tutor-persona)
+│   ├── study-session/   (SKILL.md + references/: flashcard-guide, interactive-visuals, storage-providers, tutor-persona, ux-guidelines)
 │   └── study-review/    (SKILL.md)
 ├── .claude-plugin/               # Claude Code 플러그인 + Marketplace
 ├── .codex-plugin/                # Codex 플러그인
