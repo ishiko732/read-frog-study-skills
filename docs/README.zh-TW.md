@@ -47,14 +47,14 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 
 ### 課程規劃與優先級裁剪
 
-圍繞學習目標、教材與每日學習時長（遵循少於 4 小時的專注上限，內容極少的單課直接豁免）進行摸底，預留 20–30% 複習緩衝評估時間可行性，並將大綱裁剪為 `P0` / `P1` / `P2`（含 PDF 頁碼範圍）。預設啟用聯網核查（離線時靜默降級本地），核對版次勘誤、將譯文回溯至原版原文，並檢索論文相關文獻與官方程式碼。
+圍繞學習目標、教材與每日有效學習時長（遵循少於 4 小時的專注上限，內容極少的單課直接豁免）進行摸底，預留 20–30% 複習緩衝評估時間可行性，並將大綱裁剪為 `P0` / `P1` / `P2`（含 PDF 頁碼範圍）。預設啟用聯網核查（離線時靜默降級本地），核對版次勘誤、將譯文回溯至原版原文，並檢索論文相關文獻與官方程式碼。
 
 </td>
 <td width="50%" valign="top">
 
 ### 蘇格拉底式伴學
 
-優先遵循你的 `SOUL.md`，否則採用[溫柔耐心的預設人格](../skills/study-session/references/tutor-persona.md)，先肯定合理思路再修正。每輪僅問一題，4 級提示逐級展開，依掌握度自適應調速，並在達到當日學習時長預算時主動詢問是否將後續內容留待下次再學（或調整時長安排）；學習中斷超過 3 天時自動開啟 2 分鐘暖身回顧。
+優先遵循你的 `SOUL.md`，否則採用[溫柔耐心的預設人格](../skills/study-session/references/tutor-persona.md)，先具體肯定合理思路再修正。預設每輪僅問一題（僅於鞏固已教分組或定向專項訓練時允許閉卷批次練習），4 級提示逐級展開，依掌握度自適應調速，並在有效學習時長達到當日預算時主動詢問是否將後續內容留待下次再學（或調整時長安排）；學習中斷超過 3 天時自動開啟 2 分鐘暖身回顧。
 
 </td>
 </tr>
@@ -79,14 +79,14 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 
 ### 原子閃卡與 FSRS 零污染
 
-採用含獨立 `Source` 欄的 7 欄結構、響應式 HTML+Liquid 黃金範本（附 `Rubric: ` / `判分要点：` 自評框、`<details>` 折疊、`--rf-*` 主題變數與 44px 觸控區）以及 `\(...\)` / `\[...\]` 公式；當具備 `image` 欄時，零文字原始場景底圖可透過 `upload_media` 上傳並重用 `rf://media/<id>` 建立圖片遮擋卡（`clozes[].region`）。複習資料預設唯讀，Agent 絕不擅自呼叫 `record_review`；僅在你明確要求後才提交逐張確認的評分（透過 HTML 或聊天先看正面再評，若已給出全部等級則直接核對清單）。刪改皆須先經確認。
+採用含獨立 `Source` 欄的 7 欄結構、響應式 HTML+Liquid 黃金範本（附 `Rubric: ` / `判分要点：` 自評框、`<details>` 折疊、`--rf-*` 主題變數與 44px 觸控區）以及 `\(...\)` / `\[...\]` 公式；當具備 `image` 欄時，零文字原始場景底圖可透過 `upload_media` 上傳並重用 `rf://media/<id>` 建立圖片遮擋卡（`clozes[].region`）。新建閃卡預設先列出候選清單供你確認或裁剪（亦可在 `course.toml` 中顯式啟用 `auto_create_notes` 自動入庫）。複習資料預設唯讀，Agent 絕不擅自呼叫 `record_review`；僅在你明確要求後才提交逐張確認的評分（透過 HTML 或聊天先看正面再評，若已給出全部等級則直接核對清單）。刪改皆須先經確認。
 
 </td>
 <td width="50%" valign="top">
 
 ### 不滾雪球提醒與本地優先
 
-提醒永遠從 `current_lesson`（或其 `checkpoint`）接續，絕不自行跳課。課程依循 `learning → consolidating → completed` 兩段式結課；工作區為純文字目錄，變更自動 `git add`（絕不擅自推送），離線時未同步閃卡暫存於 `notes/readfrog-pending.md`。
+提醒永遠從 `current_lesson`（或其 `checkpoint`）接續，絕不自行跳課。課程依循 `learning → consolidating → completed` 兩段式結課；工作區檔案與子目錄皆於首次實際寫入時按需建立，變更自動 `git add`（絕不擅自推送），離線時已獲批的未同步閃卡暫存於 `notes/readfrog-pending.md`。
 
 </td>
 </tr>
@@ -100,8 +100,8 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 
 | 技能 | 觸發情境 | 職責 |
 | :- | :- | :- |
-| [`study-plan`](../skills/study-plan/SKILL.md) | 「我想學線性代數」、帶來考綱或 PDF、有考試截止日期 | 摸底與每日時長規劃（`< 4h` 專注上限）、預留 20–30% 緩衝的可行性評估、`P0`/`P1`/`P2` 裁剪、初始化 Read Frog Notebase 與卡片範本（含 UI 預覽）、產生 `course.toml`、設定不跳課的提醒 |
-| [`study-session`](../skills/study-session/SKILL.md) | 開始或繼續 `current_lesson`，或整理課後筆記 | 每輪只問一題、4 級提示、自適應調速與每日超時順延詢問、多模態防作弊 HTML（內嵌 `<svg>`、瀏覽器開啟的零文字場景標籤遮擋與學科門控音訊）、如實記錄 `mistakes/`、原子閃卡（支援重用零文字場景圖片遮擋） |
+| [`study-plan`](../skills/study-plan/SKILL.md) | 「我想準備 JLPT N2」、「我想學線性代數」、帶來考綱或 PDF、有考試截止日期 | 摸底與每日有效學習時長規劃（`< 4h` 專注上限）、預留 20–30% 緩衝的可行性評估、`P0`/`P1`/`P2` 裁剪、初始化 Read Frog Notebase 與卡片範本（含 UI 預覽）、產生 `course.toml`、設定不跳課的提醒 |
+| [`study-session`](../skills/study-session/SKILL.md) | 開始或繼續 `current_lesson`，或整理課後筆記 | 預設每輪一題（支援已教分組閉卷批次練習）、4 級提示、自適應調速與每日有效時長順延詢問、多模態防作弊 HTML（內嵌 `<svg>`、瀏覽器開啟的零文字場景標籤遮擋與學科門控音訊）、記錄概念性 `mistakes/`、經確認的原子閃卡（選填 `auto_create_notes`，支援重用零文字場景圖片遮擋） |
 | [`study-review`](../skills/study-review/SKILL.md) | 課後、隔天、單元結束、考前，或明確要求卡片評分時 | 唯讀 Read Frog HTML 複習診斷 + `mistakes/`、同構變式練習、最小化改卡，並在你明確要求時提供互動式卡片複習與確認後評分（**絕不擅自代評**） |
 
 ---
@@ -163,16 +163,18 @@ Free 帳號每天可呼叫 10 次 MCP 工具（Pro 為 50 次），技能會盡�
 
 ```text
 my-study-hub/
-├── profile.md            # 學習者畫像（與目前對話衝突時以對話為準）
+├── profile.md            # 共用學習者畫像（與目前對話衝突時以對話為準）
 ├── SOUL.md               # 選填的伴學人格（預設為溫柔伴學）
-└── linear-algebra/
-    ├── course.toml       # 大綱、current_lesson、providers、Read Frog 欄位 ID
-    ├── graph.json        # 輕量知識點依賴圖（requires / confused_with）
-    ├── materials/        # 教材、講義、論文、歷屆試題
-    ├── notes/            # 課次複盤 + readfrog-pending.md（待同步的卡片）
-    ├── mistakes/         # active / resolved 弱點紀錄
-    ├── interactives/     # 自包含互動 HTML（<lesson>-<topic>.html、assets/）
-    └── experiments/      # 選填：論文／演算法的程式實驗骨架
+├── jlpt-n2/              # 語言學習課程（文法、詞彙、閱讀與聽力）
+│   ├── course.toml       # 大綱、current_lesson、providers、Read Frog 欄位 ID
+│   ├── materials/        # 教材、文法筆記、歷屆聽力音訊與 PDF（首次放入檔案時建立）
+│   ├── notes/            # 課次複盤 + readfrog-pending.md（首次寫入時建立）
+│   ├── mistakes/         # active / resolved 概念弱點紀錄（首次記錄時建立）
+│   ├── graph.json        # 知識點依賴圖（requires / confused_with；首次寫入時建立）
+│   └── interactives/     # 自包含互動 HTML（<lesson>-<topic>.html、assets/；首次寫入時建立）
+└── linear-algebra/       # 理工科課程（同樣按需延遲建立目錄 + 選填 experiments/ 程式實驗）
+    ├── course.toml
+    └── experiments/      # 選填：論文／演算法的程式實驗骨架（首次實驗時建立）
 ```
 
 單課目錄則把這些檔案直接放在根目錄。

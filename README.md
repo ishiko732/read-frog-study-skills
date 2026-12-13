@@ -47,14 +47,14 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 
 ### Plan & Triage
 
-Discover goals and daily study budgets (paced under a 4-hour sustained-focus cap; skipped for brief single-lesson topics), assess feasibility with a 20–30% review buffer, and triage syllabi into `P0` / `P1` / `P2` priorities with PDF page ranges. Web search runs by default (silent local fallback when offline) to verify edition errata, trace translations back to original texts, and locate related papers and official code.
+Discover goals and active daily study budgets (paced under a 4-hour sustained-focus cap; skipped for brief single-lesson topics), assess feasibility with a 20–30% review buffer, and triage syllabi into `P0` / `P1` / `P2` priorities with PDF page ranges. Web search runs by default (silent local fallback when offline) to verify edition errata, trace translations back to original texts, and locate related papers and official code.
 
 </td>
 <td width="50%" valign="top">
 
 ### Socratic Companion
 
-Follows your `SOUL.md` or a [gentle, patient default persona](./skills/study-session/references/tutor-persona.md) that affirms sound reasoning before correcting. Sessions ask one check question per turn, escalate 4-level hints one rung at a time, adapt pacing on misses or mastery (checking in to defer remaining content when a session reaches your daily study budget), and open with a 2-minute warm-up after gaps over 3 days.
+Follows your `SOUL.md` or a [gentle, patient default persona](./skills/study-session/references/tutor-persona.md) that affirms sound reasoning before correcting. Sessions ask one check question per turn by default (allowing closed-book multi-item checks only to consolidate taught groups or run targeted drills), escalate 4-level hints one rung at a time, adapt pacing on misses or mastery (checking in to defer remaining content when active study time reaches your daily budget), and open with a 2-minute warm-up after gaps over 3 days.
 
 </td>
 </tr>
@@ -79,14 +79,14 @@ Track `requires` and `confused_with` edges in `graph.json` and trace 1–2 hops 
 
 ### Atomic Cards & Clean FSRS
 
-Use a 7-column schema with a standalone `Source` column, a responsive HTML+Liquid golden template (`Rubric: ` / `判分要点：` callout, `<details>`, `--rf-*` tokens, 44px tap targets), and `\(...\)` / `\[...\]` math; when an `image` column exists, raw zero-text scene bases upload via `upload_media` for reusable `rf://media/<id>` image occlusion (`clozes[].region`). Review data stays read-only by default—the agent never calls `record_review` unasked, and on explicit request submits only your confirmed per-card ratings (front-first in HTML or chat, or a confirmation list if you already supplied every rating). Destructive or state edits always require confirmation.
+Use a 7-column schema with a standalone `Source` column, a responsive HTML+Liquid golden template (`Rubric: ` / `判分要点：` callout, `<details>`, `--rf-*` tokens, 44px tap targets), and `\(...\)` / `\[...\]` math; when an `image` column exists, raw zero-text scene bases upload via `upload_media` for reusable `rf://media/<id>` image occlusion (`clozes[].region`). New flashcards preview as a candidate list for your confirmation or trimming by default (with an optional `auto_create_notes` opt-in in `course.toml`). Review data stays read-only by default—the agent never calls `record_review` unasked, and on explicit request submits only your confirmed per-card ratings (front-first in HTML or chat, or a confirmation list if you already supplied every rating). Destructive or state edits always require confirmation.
 
 </td>
 <td width="50%" valign="top">
 
 ### No-Snowball Reminders & Local-First
 
-Reminders always resume `current_lesson` (or its `checkpoint`) and never skip ahead. Courses transition cleanly through `learning → consolidating → completed`, storing plain files staged with `git add` (never pushed unasked) and queuing unsynced flashcards in `notes/readfrog-pending.md` when offline.
+Reminders always resume `current_lesson` (or its `checkpoint`) and never skip ahead. Courses transition cleanly through `learning → consolidating → completed`, creating local files lazily on first write, staging changes with `git add` (never pushed unasked), and queuing approved unsynced flashcards in `notes/readfrog-pending.md` when offline.
 
 </td>
 </tr>
@@ -100,8 +100,8 @@ Each skill stays under 200 lines in `SKILL.md` with on-demand `references/`, ins
 
 | Skill | Use when | Does |
 | :- | :- | :- |
-| [`study-plan`](./skills/study-plan/SKILL.md) | "I want to learn linear algebra", a syllabus or PDFs, an exam deadline | Discovery + daily study budget (`< 4h` focus cap), 20–30% buffer feasibility check, `P0`/`P1`/`P2` triage, Read Frog notebase + card template setup (with UI preview), `course.toml`, no-skip reminders |
-| [`study-session`](./skills/study-session/SKILL.md) | Starting or resuming `current_lesson`, or capturing post-class notes | One question per turn, 4-level hints, adaptive pacing + daily-budget overrun check-in, multimodal anti-cheat HTML (inline `<svg>`, browser-opened zero-text scene overlays & subject-gated audio), honest `mistakes/` logging, atomic flashcards (+ zero-text image occlusion reuse) |
+| [`study-plan`](./skills/study-plan/SKILL.md) | "I want to prep for JLPT N2", "I want to learn linear algebra", a syllabus or PDFs, an exam deadline | Discovery + active daily study budget (`< 4h` focus cap), 20–30% buffer feasibility check, `P0`/`P1`/`P2` triage, Read Frog notebase + card template setup (with UI preview), `course.toml`, no-skip reminders |
+| [`study-session`](./skills/study-session/SKILL.md) | Starting or resuming `current_lesson`, or capturing post-class notes | One check per turn by default (+ closed-book batch drills on taught groups), 4-level hints, adaptive pacing + active daily-budget check-in, multimodal anti-cheat HTML (inline `<svg>`, browser-opened zero-text scene overlays & subject-gated audio), conceptual `mistakes/` logging, learner-confirmed atomic flashcards (optional `auto_create_notes`, + zero-text image occlusion reuse) |
 | [`study-review`](./skills/study-review/SKILL.md) | After a lesson, next day, end of unit, before an exam, or rating cards on request | Read-only Read Frog HTML diagnostics + `mistakes/`, isomorphic drills, minimal card fixes, and interactive HTML card review on explicit rating request (**never auto-grades unasked**) |
 
 ---
@@ -163,16 +163,18 @@ Free accounts get 10 MCP tool calls per day (Pro 50); the skills keep calls to a
 
 ```text
 my-study-hub/
-├── profile.md            # learner profile (the current conversation wins on conflict)
+├── profile.md            # shared learner profile (the current conversation wins on conflict)
 ├── SOUL.md               # optional tutor persona (default: gentle companion)
-└── linear-algebra/
-    ├── course.toml       # syllabus, current_lesson, providers, Read Frog field IDs
-    ├── graph.json        # lightweight concept dependency graph (requires / confused_with)
-    ├── materials/        # textbooks, slides, papers, past exams
-    ├── notes/            # lesson recaps + readfrog-pending.md (cards awaiting sync)
-    ├── mistakes/         # active / resolved weak points
-    ├── interactives/     # self-contained HTML widgets (<lesson>-<topic>.html, assets/)
-    └── experiments/      # optional code-lab skeletons for papers and algorithms
+├── jlpt-n2/              # language course (grammar, vocabulary, reading & listening)
+│   ├── course.toml       # syllabus, current_lesson, providers, Read Frog field IDs
+│   ├── materials/        # textbooks, grammar notes, past-exam audio & PDFs (created on first file)
+│   ├── notes/            # lesson recaps + readfrog-pending.md (created on first write)
+│   ├── mistakes/         # active / resolved conceptual weak points (created on first entry)
+│   ├── graph.json        # concept dependency graph (requires / confused_with; created on first write)
+│   └── interactives/     # self-contained HTML widgets (<lesson>-<topic>.html, assets/; created on first write)
+└── linear-algebra/       # STEM course (same lazy layout + optional experiments/ code labs)
+    ├── course.toml
+    └── experiments/      # optional code-lab skeletons for papers and algorithms (created on first lab)
 ```
 
 A single-course folder puts the same files at its root.

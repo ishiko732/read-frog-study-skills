@@ -9,13 +9,13 @@ All three skills share state through plain files, so any host can resume without
 ├── profile.md                   # learner profile (override clause required)
 ├── SOUL.md                      # optional custom tutor persona
 ├── course.toml                  # syllabus, pointer, providers, Read Frog IDs
-├── graph.json                   # lightweight concept dependency graph
-├── materials/                   # textbooks, slides, syllabi, past exams
-├── notes/                       # lesson recaps (folder storage provider)
-│   └── readfrog-pending.md      # cards not yet written to Read Frog
-├── mistakes/index.md            # weak-point log
-├── interactives/                # <lesson>-<topic>.html widgets
-└── experiments/                 # optional <lesson>-<topic>/ code-lab skeletons
+├── graph.json                   # concept dependency graph (created on first concept write)
+├── materials/                   # textbooks, slides, syllabi, past exams (created on first file)
+├── notes/                       # lesson recaps (folder storage; created on first write)
+│   └── readfrog-pending.md      # authorized cards awaiting Read Frog sync (created when needed)
+├── mistakes/index.md            # conceptual weak-point log (created on first active entry)
+├── interactives/                # <lesson>-<topic>.html widgets (created on first archived/Layer 3 visual)
+└── experiments/                 # optional <lesson>-<topic>/ code-lab skeletons (created on first lab)
 
 <hub>/                           # multi-course hub
 ├── profile.md                   # shared by all courses
@@ -30,6 +30,8 @@ Resolve the layout from the current directory:
 2. Otherwise `*/course.toml` exists → this is a hub. Use the course folder the user names (or ask when there are several) as the course root and apply rule 1.
 3. Neither → ask whether the folder is for one course or a hub.
 
+Only `course.toml` and the applicable `profile.md` are scaffolded upfront; `graph.json` and subdirectories (`materials/`, `notes/`, `mistakes/`, `interactives/`, `experiments/`) create their parent folders lazily on first real write, preserving any existing files.
+
 ## 2. `course.toml`
 
 ```toml
@@ -41,7 +43,7 @@ title = "Linear Algebra (Strang 5e)"
 goal = "Eigenvalues, SVD, and positive definite matrices before the final"
 language = "zh-CN"            # explanation and note language
 deadline = "2026-12-20"       # optional, YYYY-MM-DD
-daily_minutes = 60            # daily study budget (< 240 by default; omitted only on fast-track one-lesson courses)
+daily_minutes = 60            # daily active study budget (< 240 by default; excludes known wait/away time; omitted only on fast-track one-lesson courses)
 buffer_ratio = 0.25           # optional, 0.20–0.30
 current_lesson = "L03"        # the only pointer sessions and schedulers read
 phase = "learning"            # "learning" (default) | "consolidating" | "completed"
@@ -56,6 +58,7 @@ notebase_id = "0195f3a0-1234-7000-8000-abcdef012345"   # all IDs stay "" until R
 notebase_name = "Linear Algebra"
 template_ids = ["0195f3a2-5678-7000-8000-abcdef012345"]
 log_notebase_id = ""          # only for providers.storage = "readfrog"
+auto_create_notes = false     # optional; true only after explicit persistent opt-in for this bound notebase_id
 
 # Roles → field IDs from get_notebase_schema (never column names).
 [readfrog.field_map]
@@ -100,8 +103,10 @@ Lesson status:
 Course `phase`:
 
 - `learning`: lessons remain.
-- `consolidating`: no lesson is `pending` or `in_progress`; low-cadence reminders run `study-review` on the last 2–3 lessons and `active` mistakes.
-- `completed`: those lessons have no `active` mistakes left, or the user ended the course. Read Frog keeps scheduling every card.
+- `consolidating`: no lesson is `pending` or `in_progress`; low-cadence reminders run `study-review` on the last 1–3 lessons (`min(3, |Lessons|)`) and any `active` mistakes.
+- `completed`: no lesson is `pending` or `in_progress`, those final 1–3 lessons have consolidation pass evidence with no unresolved `active` mistakes left (missing logs or offline Read Frog alone never prove completion), or the user explicitly ended the course. Read Frog keeps scheduling every card.
+
+`[readfrog].auto_create_notes` (optional boolean): when omitted, `false`, or non-boolean (including older `course.toml` files without the key), new flashcards preview for confirmation before `upload_media` / `create_notes`. Set `auto_create_notes = true` only when the user explicitly grants persistent future auto-creation for the currently bound `notebase_id` (single-batch approval never persists it, and re-binding to a different `notebase_id` clears it back to `false` unless re-confirmed). It never covers `update_notes`, splits, `delete_notes`, ratings, study settings, or template/field edits.
 
 ## 3. `profile.md`
 
@@ -123,7 +128,7 @@ The single-course or hub-shared `profile.md` (under about 60 lines) holds cross-
 
 ## 4. `mistakes/index.md`
 
-Shard by topic for large courses and link the shards from `index.md`.
+Created lazily (with `mistakes/`) on the first logged `active` entry; shard by topic for large courses and link the shards from `index.md`.
 
 ```markdown
 ## [M-001] Nullity of a non-square matrix
@@ -134,11 +139,11 @@ Shard by topic for large courses and link the shards from `index.md`.
 - **Remediation**: Contrast `dim N(A) = n - r` with `dim N(A^T) = m - r` on a `2 x 4` example.
 ```
 
-Resolution rule (all skills; `∀m ∈ Mistakes: MarksResolved(m) → ∃p ∈ UnassistedPasses(m): session(p) ≠ logSession(m)`, where `Mistakes` = `mistakes/` entries, `logSession(m)` = the session that last logged `m` `active`, `MarksResolved(m)` = sets `m` to `resolved`, `UnassistedPasses(m)` = unassisted passes on `m` since that log, and `session(p)` = the session of pass `p`): log a point as `active` when it failed or needed hints. Mark it `resolved` only after an unassisted pass in a later session than the one that logged it; across days is preferred.
+Resolution rule (all skills; `∀m ∈ Mistakes: MarksResolved(m) → ∃p ∈ UnassistedPasses(m): session(p) ≠ logSession(m)`, where `Mistakes` = `mistakes/` entries, `logSession(m)` = the session that last logged `m` `active`, `MarksResolved(m)` = sets `m` to `resolved`, `UnassistedPasses(m)` = unassisted passes on `m` since that log, and `session(p)` = the session of pass `p`): log conceptual or rule failures, prerequisite gaps, and hint-assisted passes as `active`—excluding isolated surface slips (typo, IME, arithmetic) where surrounding reasoning or an immediate check already evidences sound understanding (a bare self-correction does not automatically exempt an error on the tested target itself or a recurring slip). Mark an `active` entry `resolved` only after an unassisted pass in a later session than the one that logged it; across days is preferred.
 
 ## 5. `graph.json`
 
-One concept graph per course. Sessions add one node per key concept they teach; sessions and reviews add edges as they surface. Nothing builds the whole graph up front. Excerpt:
+One concept graph per course, created lazily on the first real concept write (never pre-created empty). Sessions add one node per key concept they teach; sessions and reviews add edges only between real concepts as they surface. Nothing builds the whole graph up front. Excerpt:
 
 ```json
 {
@@ -171,4 +176,4 @@ One concept graph per course. Sessions add one node per key concept they teach; 
 - `id` is a unique kebab-case slug; `requires` (upstream prerequisites) and `confused_with` (symmetric, listed on either node) hold node IDs. Omit empty fields.
 - `external: true` marks a prerequisite outside this syllabus, so it has no `lesson`. The optional `external_course` is the relative path of the course folder that teaches it.
 - `readfrog_note_ids` (optional) maps lapsing cards back to their node. Replace the IDs when notes are split or deleted.
-- If the file is missing or unreadable, skip tracing and never block a session.
+- If `graph.json` does not exist yet, treat the concept graph as empty and skip tracing without blocking; if an existing `graph.json` is malformed or unreadable, report it in one line, skip tracing, and never overwrite it with an empty graph.

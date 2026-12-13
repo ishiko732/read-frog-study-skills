@@ -47,14 +47,14 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 
 ### 课程规划与优先级裁剪
 
-围绕目标、教材与每日学习时长（遵循少于 4 小时的专注上限，内容极少的单课直接豁免）开展摸底，按 20–30% 复习缓冲评估时间可行性，并将大纲裁剪为 `P0` / `P1` / `P2`（含 PDF 页码范围）。默认开启联网核查（无网时静默降级本地），用于核对版次勘误、回溯译文原版原文，并检索论文关联工作与官方代码。
+围绕目标、教材与每日有效学习时长（遵循少于 4 小时的专注上限，内容极少的单课直接豁免）开展摸底，按 20–30% 复习缓冲评估时间可行性，并将大纲裁剪为 `P0` / `P1` / `P2`（含 PDF 页码范围）。默认开启联网核查（无网时静默降级本地），用于核对版次勘误、回溯译文原版原文，并检索论文关联工作与官方代码。
 
 </td>
 <td width="50%" valign="top">
 
 ### 苏格拉底式伴学
 
-优先遵循你的 `SOUL.md`，默认使用[温柔耐心的伴学人格](../skills/study-session/references/tutor-persona.md)，先肯定合理思路再纠偏。每轮只问一题，4 级提示逐级递进，依据掌握度动态变速，并在达到当日学习时长预算时主动询问是否将后续内容留到下次再学（或调整时长安排）；学习间隔超过 3 天时自动开启 2 分钟热身回顾。
+优先遵循你的 `SOUL.md`，默认使用[温柔耐心的伴学人格](../skills/study-session/references/tutor-persona.md)，先具体肯定合理思路再纠偏。默认每轮只问一题（仅在巩固已教内容或定向专项训练时允许使用闭卷批量练习），4 级提示逐级递进，依据掌握度动态变速，并在有效学习时长达到当日预算时主动询问是否将后续内容留到下次再学（或调整时长安排）；学习间隔超过 3 天时自动开启 2 分钟热身回顾。
 
 </td>
 </tr>
@@ -79,14 +79,14 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 
 ### 原子闪卡与 FSRS 零污染
 
-采用含独立 `Source` 列的 7 列结构、响应式 HTML+Liquid 黄金模板（带 `Rubric: ` / `判分要点：` 自评框、`<details>` 折叠、`--rf-*` 主题变量与 44px 触控区）及 `\(...\)` / `\[...\]` 公式；当存在 `image` 列时，零文字原始场景底图可通过 `upload_media` 上传并复用 `rf://media/<id>` 生成图片遮挡卡（`clozes[].region`）。复习数据默认只读，Agent 绝不擅自调用 `record_review`；仅在你明确要求后才提交逐张确认的评分（通过 HTML 或聊天先看正面再评，已给出全部等级时直接核对清单）。删改均需先经确认。
+采用含独立 `Source` 列的 7 列结构、响应式 HTML+Liquid 黄金模板（带 `Rubric: ` / `判分要点：` 自评框、`<details>` 折叠、`--rf-*` 主题变量与 44px 触控区）及 `\(...\)` / `\[...\]` 公式；当存在 `image` 列时，零文字原始场景底图可通过 `upload_media` 上传并复用 `rf://media/<id>` 生成图片遮挡卡（`clozes[].region`）。新建闪卡默认先列出候选清单供你确认或裁剪（也可在 `course.toml` 中显式开启 `auto_create_notes` 自动入库）。复习数据默认只读，Agent 绝不擅自调用 `record_review`；仅在你明确要求后才提交逐张确认的评分（通过 HTML 或聊天先看正面再评，已给出全部等级时直接核对清单）。删改均需先经确认。
 
 </td>
 <td width="50%" valign="top">
 
 ### 不滚雪球提醒与本地优先
 
-提醒永远从 `current_lesson`（或其 `checkpoint`）继续，绝不擅自跳课。课程遵循 `learning → consolidating → completed` 两段式结课；工作区为普通目录，变更自动 `git add`（绝不私自推送），离线卡片暂存 `notes/readfrog-pending.md` 待同步。
+提醒永远从 `current_lesson`（或其 `checkpoint`）继续，绝不擅自跳课。课程遵循 `learning → consolidating → completed` 两段式结课；工作区文件与目录均在首次实际写入时按需创建，变更自动 `git add`（绝不私自推送），离线时已获批卡片暂存 `notes/readfrog-pending.md` 待同步。
 
 </td>
 </tr>
@@ -100,8 +100,8 @@ https://github.com/user-attachments/assets/e4fdc128-f938-4d7f-be1c-51ad711b209c
 
 | 技能 | 触发场景 | 职责 |
 | :- | :- | :- |
-| [`study-plan`](../skills/study-plan/SKILL.md) | 「我想学线性代数」、带来考纲或 PDF、有考试截止日期 | 摸底与每日时长规划（`< 4h` 专注上限）、预留 20–30% 缓冲的可行性评估、`P0`/`P1`/`P2` 裁剪、初始化 Read Frog Notebase 与卡片模板（含 UI 预览）、生成 `course.toml`、设置不跳课的提醒 |
-| [`study-session`](../skills/study-session/SKILL.md) | 开始或继续 `current_lesson`，或整理课后笔记 | 每轮只问一题、4 级提示、自适应变速与每日超时顺延询问、多模态防作弊 HTML（内联 `<svg>`、浏览器打开的零文字场景标签遮挡与学科门控音频）、如实记录 `mistakes/`、原子闪卡（支持复用零文字场景图片遮挡） |
+| [`study-plan`](../skills/study-plan/SKILL.md) | 「我想备考 JLPT N2」、「我想学线性代数」、带来考纲或 PDF、有考试截止日期 | 摸底与每日有效学习时长规划（`< 4h` 专注上限）、预留 20–30% 缓冲的可行性评估、`P0`/`P1`/`P2` 裁剪、初始化 Read Frog Notebase 与卡片模板（含 UI 预览）、生成 `course.toml`、设置不跳课的提醒 |
+| [`study-session`](../skills/study-session/SKILL.md) | 开始或继续 `current_lesson`，或整理课后笔记 | 默认每轮一题（支持已教分组闭卷批量练习）、4 级提示、自适应变速与每日有效时长顺延询问、多模态防作弊 HTML（内联 `<svg>`、浏览器打开的零文字场景标签遮挡与学科门控音频）、记录概念性 `mistakes/`、经确认的原子闪卡（可选 `auto_create_notes`，支持复用零文字场景图片遮挡） |
 | [`study-review`](../skills/study-review/SKILL.md) | 课后、隔天、单元结束、考前，或明确要求卡片评分时 | 只读 Read Frog HTML 复习诊断 + `mistakes/`、同构变式练习、最小化改卡，并在你明确要求时提供交互式卡片复习与确认后评分（**绝不擅自代评**） |
 
 ---
@@ -163,16 +163,18 @@ Free 账号每天可调用 10 次 MCP 工具（Pro 为 50 次），技能会尽�
 
 ```text
 my-study-hub/
-├── profile.md            # 学习者画像（与当前对话冲突时以对话为准）
+├── profile.md            # 共享学习者画像（与当前对话冲突时以对话为准）
 ├── SOUL.md               # 可选的伴学人格（默认温柔伴学）
-└── linear-algebra/
-    ├── course.toml       # 大纲、current_lesson、providers、Read Frog 字段 ID
-    ├── graph.json        # 轻量知识点依赖图（requires / confused_with）
-    ├── materials/        # 教材、讲义、论文、真题
-    ├── notes/            # 课次复盘 + readfrog-pending.md（待同步的卡片）
-    ├── mistakes/         # active / resolved 薄弱点
-    ├── interactives/     # 自包含交互 HTML（<lesson>-<topic>.html、assets/）
-    └── experiments/      # 可选：论文/算法的代码实验骨架
+├── jlpt-n2/              # 语言学习课程（语法、词汇、阅读与听力）
+│   ├── course.toml       # 大纲、current_lesson、providers、Read Frog 字段 ID
+│   ├── materials/        # 教材、语法笔记、真题音频与 PDF（首次放入文件时创建）
+│   ├── notes/            # 课次复盘 + readfrog-pending.md（首次写入时创建）
+│   ├── mistakes/         # active / resolved 概念薄弱点（首次记录时创建）
+│   ├── graph.json        # 知识点依赖图（requires / confused_with；首次写入时创建）
+│   └── interactives/     # 自包含交互 HTML（<lesson>-<topic>.html、assets/；首次写入时创建）
+└── linear-algebra/       # 理工科课程（同样按需延迟创建目录 + 可选 experiments/ 代码实验）
+    ├── course.toml
+    └── experiments/      # 可选：论文/算法的代码实验骨架（首次实验时创建）
 ```
 
 单课目录则把这些文件直接放在根目录。

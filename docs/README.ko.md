@@ -47,14 +47,14 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 
 ### 커리큘럼 설계 및 우선순위 분류
 
-학습 목표, 교재, 일일 학습 가능 시간(4시간 미만의 지속 집중 한도를 반영한 페이스 설계; 분량이 적은 단발성 1차시 주제는 면제)을 바탕으로 사전 진단을 진행하고, 20–30% 복습 버퍼를 둔 실현 가능성 점검과 `P0` / `P1` / `P2` 우선순위 분류(PDF 페이지 범위 지정 포함)를 수행합니다. 기본적으로 웹 검색을 활용해(오프라인 시 로컬로 자동 폴백) 판본 정오표 확인, 번역서 원문 대조, 논문의 관련 연구 및 공식 코드를 찾아냅니다.
+학습 목표, 교재, 일일 순수 학습 가능 시간(4시간 미만의 지속 집중 한도를 반영한 페이스 설계; 분량이 적은 단발성 1차시 주제는 면제)을 바탕으로 사전 진단을 진행하고, 20–30% 복습 버퍼를 둔 실현 가능성 점검과 `P0` / `P1` / `P2` 우선순위 분류(PDF 페이지 범위 지정 포함)를 수행합니다. 기본적으로 웹 검색을 활용해(오프라인 시 로컬로 자동 폴백) 판본 정오표 확인, 번역서 원문 대조, 논문의 관련 연구 및 공식 코드를 찾아냅니다.
 
 </td>
 <td width="50%" valign="top">
 
 ### 소크라테스식 튜터 동반자
 
-`SOUL.md` 또는 [따뜻하고 인내심 있는 기본 페르소나](../skills/study-session/references/tutor-persona.md)를 따르며, 교정하기 전에 타당한 추론을 먼저 긍정합니다. 한 턴에 한 문제씩 묻고 4단계 힌트를 한 단계씩 제공하며, 오답·숙달도에 따라 속도를 조절하고(일일 학습 시간 예산 도달 시 남은 내용을 다음으로 미룰지 확인) 3일 이상 공백 후에는 2분 워밍업으로 시작합니다.
+`SOUL.md` 또는 [따뜻하고 인내심 있는 기본 페르소나](../skills/study-session/references/tutor-persona.md)를 따르며, 교정하기 전에 타당한 추론이나 자연스러운 표현을 구체적으로 긍정합니다. 기본적으로 한 턴에 한 문제씩 묻고(학습한 그룹의 정착 확인이나 표적 훈련에 한해 클로즈드북 일괄 점검 허용) 4단계 힌트를 한 단계씩 제공하며, 오답·숙달도에 따라 속도를 조절하고(순수 학습 시간이 일일 예산에 도달하면 남은 내용을 다음으로 미룰지 확인) 3일 이상 공백 후에는 2분 워밍업으로 시작합니다.
 
 </td>
 </tr>
@@ -79,14 +79,14 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 
 ### 원자적 카드 & 무결점 FSRS
 
-독립된 `Source` 열을 포함한 7열 스키마, 반응형 HTML+Liquid 골든 템플릿(`Rubric: ` / `判分要点：` 자가 평가 박스, `<details>`, `--rf-*` 테마 토큰, 44px 터치 영역), `\(...\)` / `\[...\]` 수식을 사용하며, `image` 열이 있으면 무문자 원본 장면 이미지를 `upload_media`로 업로드해 `rf://media/<id>` 이미지 가림막(`clozes[].region`) 카드로 재사용합니다. 복습 데이터는 기본적으로 읽기 전용으로 유지되어 임의로 `record_review`를 호출하지 않으며, 명시적으로 요청하고 카드별로 확인한 평가만 기록합니다(HTML 또는 채팅에서 앞면부터 복습하며, 이미 모든 평가를 지정했다면 목록만 확인). 삭제·상태 변경은 사용자 확인이 필수입니다.
+독립된 `Source` 열을 포함한 7열 스키마, 반응형 HTML+Liquid 골든 템플릿(`Rubric: ` / `判分要点：` 자가 평가 박스, `<details>`, `--rf-*` 테마 토큰, 44px 터치 영역), `\(...\)` / `\[...\]` 수식을 사용하며, `image` 열이 있으면 무문자 원본 장면 이미지를 `upload_media`로 업로드해 `rf://media/<id>` 이미지 가림막(`clozes[].region`) 카드로 재사용합니다. 새 플래시카드는 기본적으로 후보 목록을 먼저 보여 주어 확인·선별한 뒤 생성합니다(`course.toml`의 `auto_create_notes`로 자동 업로드 설정 가능). 복습 데이터는 기본적으로 읽기 전용으로 유지되어 임의로 `record_review`를 호출하지 않으며, 명시적으로 요청하고 카드별로 확인한 평가만 기록합니다(HTML 또는 채팅에서 앞면부터 복습하며, 이미 모든 평가를 지정했다면 목록만 확인). 삭제·상태 변경은 사용자 확인이 필수입니다.
 
 </td>
 <td width="50%" valign="top">
 
 ### 진도 눈덩이 방지 & 로컬 우선
 
-리마인더는 항상 `current_lesson`(또는 해당 `checkpoint`)부터 재개하며 임의로 다음 차시로 건너뛰지 않습니다. 과목은 `learning → consolidating → completed` 2단계 완료 흐름을 따르며, 일반 폴더 파일을 `git add`로 스테이징(무단 푸시 금지)하고 오프라인 시 미동기화 카드를 `notes/readfrog-pending.md`에 대기시킵니다.
+리마인더는 항상 `current_lesson`(또는 해당 `checkpoint`)부터 재개하며 임의로 다음 차시로 건너뛰지 않습니다. 과목은 `learning → consolidating → completed` 2단계 완료 흐름을 따르며, 로컬 파일과 하위 폴더는 첫 실제 쓰기 시점에 필요에 따라 생성해 `git add`로 스테이징(무단 푸시 금지)하고 오프라인 시 승인된 미동기화 카드를 `notes/readfrog-pending.md`에 대기시킵니다.
 
 </td>
 </tr>
@@ -100,8 +100,8 @@ https://github.com/user-attachments/assets/94f1dd86-7b57-43cd-9a43-a9493beac4b4
 
 | 스킬 | 사용 시점 | 주요 역할 |
 | :- | :- | :- |
-| [`study-plan`](../skills/study-plan/SKILL.md) | "선형대수를 배우고 싶어요", 강의계획서나 PDF 제공, 시험 마감일 설정 | 사전 진단 + 일일 학습 시간 설계(`< 4h` 집중 한도), 20–30% 여유 버퍼를 둔 실현 가능성 점검, `P0`/`P1`/`P2` 우선순위 분류, Read Frog Notebase 및 카드 템플릿 설정(UI 미리보기 포함), `course.toml` 생성, 건너뛰기 없는 리마인더 구성 |
-| [`study-session`](../skills/study-session/SKILL.md) | `current_lesson` 시작/재개, 수업 후 노트 정리 | 한 턴에 한 문제 원칙, 4단계 힌트, 적응형 속도 조절 + 일일 학습 시간 초과 시 이월 확인, 멀티모달 부정행위 방지 HTML(인라인 `<svg>`, 브라우저에서 여는 무문자 장면 가림막 & 과목 게이트 오디오), `mistakes/` 정직한 기록, 원자적 플래시카드 생성(무문자 장면 이미지 가림막 재사용 지원) |
+| [`study-plan`](../skills/study-plan/SKILL.md) | "JLPT N2를 준비하고 싶어요", "선형대수를 배우고 싶어요", 강의계획서나 PDF 제공, 시험 마감일 설정 | 사전 진단 + 일일 순수 학습 시간 설계(`< 4h` 집중 한도), 20–30% 여유 버퍼를 둔 실현 가능성 점검, `P0`/`P1`/`P2` 우선순위 분류, Read Frog Notebase 및 카드 템플릿 설정(UI 미리보기 포함), `course.toml` 생성, 건너뛰기 없는 리마인더 구성 |
+| [`study-session`](../skills/study-session/SKILL.md) | `current_lesson` 시작/재개, 수업 후 노트 정리 | 기본 한 턴 한 문제(+ 학습한 그룹의 클로즈드북 일괄 훈련), 4단계 힌트, 적응형 속도 조절 + 일일 순수 학습 시간 도달 시 이월 확인, 멀티모달 부정행위 방지 HTML(인라인 `<svg>`, 브라우저에서 여는 무문자 장면 가림막 & 과목 게이트 오디오), 개념적 `mistakes/` 기록, 사용자 확인 기반 원자적 플래시카드(선택형 `auto_create_notes`, 무문자 장면 이미지 가림막 재사용 지원) |
 | [`study-review`](../skills/study-review/SKILL.md) | 수업 직후, 다음 날, 단원 마무리, 시험 직전, 카드 평가 요청 시 | 읽기 전용 Read Frog HTML 복습 진단 + `mistakes/`, 동형 변형 문제 훈련, 최소한의 카드 수정, 명시적 요청 시 인터랙티브 카드 복습 및 확인된 평가 기록 (**무단 자동 채점 금지**) |
 
 ---
@@ -163,16 +163,18 @@ Free 계정은 하루 MCP 도구 호출이 10회(Pro는 50회)로 제한되므�
 
 ```text
 my-study-hub/
-├── profile.md            # 학습자 프로필 (현재 대화와 충돌할 경우 대화 내용을 우선)
+├── profile.md            # 공유 학습자 프로필 (현재 대화와 충돌할 경우 대화 내용을 우선)
 ├── SOUL.md               # 선택형 튜터 페르소나 (기본값: 따뜻한 동반자)
-└── linear-algebra/
-    ├── course.toml       # 커리큘럼, current_lesson, providers, Read Frog 필드 ID
-    ├── graph.json        # 경량 개념 의존성 그래프 (requires / confused_with)
-    ├── materials/        # 교재, 강의 자료, 논문, 기출문제
-    ├── notes/            # 차시별 복습 요약 + readfrog-pending.md (동기화 대기 카드)
-    ├── mistakes/         # active / resolved 약점 기록
-    ├── interactives/     # 자체 완결형 인터랙티브 HTML (<lesson>-<topic>.html, assets/)
-    └── experiments/      # 선택: 논문·알고리즘 코드 실험 골격
+├── jlpt-n2/              # 어학 과목 (문법, 어휘, 독해 및 청해)
+│   ├── course.toml       # 커리큘럼, current_lesson, providers, Read Frog 필드 ID
+│   ├── materials/        # 교재, 문법 노트, 기출 오디오 및 PDF (첫 파일 추가 시 생성)
+│   ├── notes/            # 차시별 복습 요약 + readfrog-pending.md (첫 쓰기 시 생성)
+│   ├── mistakes/         # active / resolved 개념 약점 기록 (첫 기록 시 생성)
+│   ├── graph.json        # 개념 의존성 그래프 (requires / confused_with; 첫 쓰기 시 생성)
+│   └── interactives/     # 자체 완결형 인터랙티브 HTML (<lesson>-<topic>.html, assets/; 첫 쓰기 시 생성)
+└── linear-algebra/       # 이공계·STEM 과목 (동일한 지연 생성 구조 + 선택형 experiments/ 코드 랩)
+    ├── course.toml
+    └── experiments/      # 선택: 논문·알고리즘 코드 실험 골격 (첫 실습 시 생성)
 ```
 
 단일 과목 폴더에서는 동일한 파일들을 루트 디렉터리에 바로 배치합니다.

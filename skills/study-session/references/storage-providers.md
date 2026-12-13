@@ -1,6 +1,6 @@
 # Recap Storage (`providers.storage`)
 
-Recaps follow this setting. `course.toml`, `graph.json`, `mistakes/`, and `notes/readfrog-pending.md` always stay local.
+Recaps follow this setting. `course.toml` and any lazily created `graph.json`, `mistakes/`, or `notes/readfrog-pending.md` always stay local.
 
 ## Recap Format (about 40–120 lines)
 
@@ -21,11 +21,11 @@ Recaps follow this setting. `course.toml`, `graph.json`, `mistakes/`, and `notes
 - `interactives/L03-column-vs-nullspace.html`; 5 Read Frog notes (`L03`).
 ```
 
-Include **Minutes** (today's study minutes on this lesson, summed across same-day resumes and reset on a new **Date**) whenever `course.daily_minutes` is set (`readfrog`: on the first line of `Summary`, with `UpdatedDate` as the **Date**).
+Include **Minutes** (today's cumulative active learner study minutes on this lesson—reading, thinking, answering checks, and working labs, excluding known model/tool wait latency and away breaks without inferring away time from slow thoughtful replies—summed across same-day resumes and reset on a new **Date**) whenever `course.daily_minutes` is set (`readfrog`: on the first line of `Summary`, with `UpdatedDate` as the **Date**).
 
 ## Providers
 
-**`folder`** (default): read `notes_ref` from the previous lesson. Write `notes/<lesson-id>-<slug>.md` and set `notes_ref`.
+**`folder`** (default): read `notes_ref` from the previous lesson. Create `notes/` lazily if missing, write `notes/<lesson-id>-<slug>.md`, and set `notes_ref`.
 
 **`readfrog`** (recaps synced inside Read Frog):
 
@@ -39,4 +39,4 @@ Include **Minutes** (today's study minutes on this lesson, summed across same-da
 - Read: search `<course.id> <lesson id>` at session start.
 - Write: save the recap tagged with `<course.id>` and `<lesson_id>`, and set `notes_ref` to the memory ID.
 
-**Fallback (any provider)**: if the provider fails, write the recap to `notes/<lesson-id>-<slug>.md` and say so in one line.
+**Fallback (any provider)**: if the provider fails, create `notes/` if missing, write the recap to `notes/<lesson-id>-<slug>.md`, and say so in one line.

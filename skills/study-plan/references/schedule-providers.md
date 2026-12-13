@@ -15,7 +15,7 @@ A scheduled run never advances `current_lesson` over an unfinished lesson. It re
 Prompt for every scheduler (adapt the path and language):
 
 ```text
-Open <course-dir>/course.toml, load profile.md (in a hub, then <course-dir>/profile.md on top) and the active entries in mistakes/. If current_lesson is "in_progress", greet me with the checkpoint and resume it; if "pending", start it interactively. Never move past current_lesson unless it is already "done" or "skipped". If no lesson is left, run study-review on the last 2–3 lessons and the active mistakes instead.
+Open <course-dir>/course.toml, load profile.md (in a hub, then <course-dir>/profile.md on top) and any active entries in mistakes/ (if present). If current_lesson is "in_progress", greet me with the checkpoint and resume it; if "pending", start it interactively. Never move past current_lesson unless it is already "done" or "skipped". If no lesson is left, run study-review on the last 1–3 lessons and any active mistakes (if present) instead.
 ```
 
 ### Companion & external-execution tracks
@@ -78,6 +78,6 @@ No scheduler. On request, write a `.ics` reminder whose description holds the §
 Find the Orca automation ID under `Study: <Course Title>` in `orca automations list --json`.
 
 1. **Consolidate**: when no lesson is `pending` or `in_progress`, set `phase = "consolidating"` and keep the reminder. Offer a lower cadence (every other day or weekly; Orca: `orca automations edit <id> --trigger "<cron>"`). The §1 prompt already switches runs to `study-review`.
-2. **Complete**: when the last 2–3 lessons have no `active` mistakes, or the user ends the course (remaining lessons → `skipped`), set `phase = "completed"` and ask whether to stop the reminder. Orca: `orca automations edit <id> --disabled` to stop it, or `orca automations remove <id>` to delete it with its run history. Codex: change it in the Codex app. Claude Code: turn off the routine with `/schedule`. Antigravity: update or cancel via `/schedule`, Scheduled Tasks, or `manage_task` (`kill`). Then set `providers.schedule = "manual"`.
+2. **Complete**: when no lesson is `pending` or `in_progress` and the final 1–3 lessons (`min(3, |Lessons|)`) have consolidation pass evidence with no unresolved `active` mistakes (an absent log or offline Read Frog alone is not pass evidence), or the user explicitly ends the course (remaining lessons → `skipped`), set `phase = "completed"` and ask whether to stop the reminder. Orca: `orca automations edit <id> --disabled` to stop it, or `orca automations remove <id>` to delete it with its run history. Codex: change it in the Codex app. Claude Code: turn off the routine with `/schedule`. Antigravity: update or cancel via `/schedule`, Scheduled Tasks, or `manage_task` (`kill`). Then set `providers.schedule = "manual"`.
 
 Say that `study-session` and `study-review` still work, and that Read Frog keeps scheduling every card under FSRS (no sleep, no deletion).
