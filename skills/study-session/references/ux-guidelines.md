@@ -552,13 +552,19 @@ When opening `study-review` (§1.5) or verifying Read Frog study history, show a
 
 When the learner explicitly asks to review or rate Read Frog cards via MCP (`study-review` §4, `study-session` §4), render a self-rated **Card Review Session** ([interactive-visuals.md](./interactive-visuals.md) §2, §3) instead of refusing by policy or silently auto-grading from chat:
 
-- **Real cards, safe markup & capability check**: populate cards from `list_cards` / `get_card` results (card ID, rendered front/back, state/lesson metadata), never fabricated prompts or IDs (the IDs below are placeholders), and check upfront whether `record_review` is exposed in this session's MCP tools (noting a missing tool, `study:write` scope, or call quota in one chat line while still offering the widget). Render fetched faces and labels as inert text. Escape text and quoted attribute values for their HTML context (including the attribute delimiter) so `ExternalText` never runs script, and never place `<audio>` / `<video>` inside an Orca inline visual ([interactive-visuals.md](./interactive-visuals.md) §1).
+- **Real cards, safe markup & capability/quota check**: size the target set upfront (`get_study_stats` or requested scope) against the remaining daily MCP call quota—if the target queue or deck exceeds the remaining budget, state the quota limit in one chat line and direct bulk routine due queues to Read Frog's native review screen (offering a within-budget priority slice only when remaining quota after reads still covers `≥ 1` `record_review` call, and fetching cards only if the user picks that slice). For an in-budget set (or chosen slice), populate cards from `list_cards` / `get_card` results (card ID, rendered front/back, state/lesson metadata—never fabricated prompts or IDs; the IDs below are placeholders), and check whether `record_review` is exposed in this session's MCP tools (noting a missing tool or `study:write` scope in one chat line while still offering the recall widget). Render fetched faces and labels as inert text. Escape text and quoted attribute values for their HTML context (including the attribute delimiter) so `ExternalText` never runs script, and never place `<audio>` / `<video>` or scripted local-image pages inside an Orca inline visual ([interactive-visuals.md](./interactive-visuals.md) §1, §3).
+- **Card audio, Read Frog media assets & canonical Layer 3 path**:
+  - **Text-only language/pronunciation cards**: attach `§11` feature-detected (`"speechSynthesis" in window`) compact inline-`<svg>` `window.speechSynthesis` speaker buttons with an explicit BCP-47 `lang` (works on both Layer 1 and Layer 3; **omit completely** on non-audio subjects, and never put a masked answer in a front-side `data-say`).
+  - **Cards with real Read Frog `audio` / `image` fields** (`list_cards` face contains `[audio]` or `[image: …]`): when `¬OneOff ∧ WorkspaceWritable` (`interactives/` and `interactives/assets/` are writable) and daily MCP quota permits, fetch `get_note` + `get_media({ id, includeInlineContent: false })`, download `ready` assets (`downloadUrl`) into `interactives/assets/`, and deliver directly via **Layer 3** ([interactive-visuals.md](./interactive-visuals.md) §3) at the fixed canonical path `interactives/<scope>-card-review.html`, updating it **in place** (never accumulate dated or `-r2`/`-r3` suffixed files in `interactives/`). When `OneOff ∨ ¬WorkspaceWritable` (e.g., only scratch/preview is writable, so Layer 3 cannot be delivered) or quota cannot fetch the media, direct cards that depend on real `audio` / `image` media to Read Frog's native review screen instead of rendering broken `[audio]` / `[image: …]` placeholders. When a card's front carries an `audio` or `image` cloze (`clozes` matching that card's `cN` group), **never expose the occluded audio `range` (`startMs`..`endMs`), masked image `region` (`x, y, width, height`), or answer text before Reveal Answer**—cover an image cloze's normalized `region` with an opaque mask box and gate/mute audio across `[startMs / 1000, endMs / 1000]` (or withhold unmasked playback) until **Reveal Answer** unmasks the full asset.
 - **Fluid shell & dark/light parity (§1, §5)**: `html { color-scheme: light dark; }`, `.viz-review { width: 100%; }` (no `100vh` or narrow `max-width`), and `--viz-again` / `--viz-hard` / `--viz-good` / `--viz-easy` scoped to `.viz-review` with `light-dark(...)` pairs meeting WCAG AA (`≥ 4.5:1` text contrast in both themes), never redefining host tokens on `:root`.
-- **Front-first recall & honest affordances (§2)**:
-  - Keep card position, deck/state metadata (`Card 1 / 2 · new · L05`), and the rated tally (`0 / 2 rated`) as plain muted `<span>` text (`cursor: default`, no pill/chip borders or hover fills). Omit `Prev` / `Next` navigation when reviewing a single card; for 2+ cards, wrap indices (`(i ± 1 + n) % n`) so `Prev` and `Next` are always live without `<button disabled>`.
-  - Keep `.viz-back-wrap` (the card's back/rubric **and** its `Again` / `Hard` / `Good` / `Easy` buttons) `hidden` in static HTML until the learner clicks **Reveal Answer**, so active recall happens on the card face first and every visible button responds to pointer and keyboard (`LooksClickable(e) → RespondsToClick(e)`).
-- **Self-rating beyond color alone (WCAG 1.4.1)**: label the four choices `1 · Again`, `2 · Hard`, `3 · Good`, `4 · Easy` (supporting keys `1`–`4` once revealed), start every card with `aria-pressed="false"` (`¬PreselectedRating`, even after earlier chat practice), move focus to the next card's **Reveal Answer** after auto-advancing (a hidden button cannot keep focus, and keys `1`–`4` stop working without it), and mark the chosen rating with a solid border, soft `color-mix` tint, and `font-weight: 700` (clicking the active rating again clears it back to `skip` so the learner is never forced to rate a card).
-- **Copy Ratings for Agent**: use the clipboard + `execCommand("copy")` + visible `<textarea>` fallback ([interactive-visuals.md](./interactive-visuals.md) §2) to serialize `[Read Frog Review Ratings]` with each card's real `cardId` and chosen rating (`again` / `hard` / `good` / `easy`, or `skip` if unrated) for explicit chat confirmation before calling `record_review`.
+- **Front-first recall, keyboard flow & honest affordances (§2)**:
+  - Keep card position, deck/state metadata (`Card 1 / 2 · new · L05`), and the rated tally (`0 / 2 rated`) as plain muted `<span>` text (`cursor: default`, no pill/chip borders or hover fills). Hide `Prev` / `Next` when the active view has a single card; for 2+ cards, wrap indices (`(i ± 1 + n) % n`) so `Prev` and `Next` are always live without `<button disabled>`.
+  - Keep `.viz-back-wrap` (the card's back/rubric **and** its `Again` / `Hard` / `Good` / `Easy` buttons) `hidden` in static HTML until the learner clicks **Reveal Answer** (or presses `Space` / `Enter` when focus is not on `Prev` / `Next` / `Copy` / `Redo` / speaker buttons or an input/`TEXTAREA`/`<audio>` control; support `ArrowLeft` / `ArrowRight` to switch cards), so active recall happens on the card face first and every visible button responds to pointer and keyboard (`LooksClickable(e) → RespondsToClick(e)`).
+- **Self-rating beyond color alone (WCAG 1.4.1) & visible-tab `durationMs` timing**:
+  - Label the four choices `1 · Again`, `2 · Hard`, `3 · Good`, `4 · Easy` (supporting keys `1`–`4` once revealed), start every card with `aria-pressed="false"` (`¬PreselectedRating`, even after earlier chat practice), move focus to the next card's **Reveal Answer** after auto-advancing, and mark the chosen rating with a solid border, soft `color-mix` tint, and `font-weight: 700` (clicking the active rating again clears it back to `skip`).
+  - Track the current card's visible-tab elapsed milliseconds: accumulate time **only** while `!document.hidden`, pausing and resuming on `visibilitychange`; reset the active card's timer when navigating away from it unrated; when a first-round rating is **first** selected on a card, clamp and store `Math.min(180000, Math.max(0, Math.round(elapsedMs)))` alongside that card's rating, and clear it if the learner toggles the rating off.
+- **Optional in-page `Redo Again/Hard` drill (isolated from first-round FSRS ratings)**: once at least one card is rated `again` or `hard` in the first round, an optional **Redo Again/Hard** toggle may re-drill only those `again` / `hard` cards locally front-first. Clicks inside this second-round drill **never overwrite** the first-round `ratings` map or its `durationMs` (if exported, list them separately under `[Drill round — local practice only, not for record_review]`, and the agent **never** calls `record_review` a second time for them).
+- **Copy Ratings for Agent & `record_review` arguments**: use the clipboard + `execCommand("copy")` + visible `<textarea>` fallback ([interactive-visuals.md](./interactive-visuals.md) §2) to serialize `[Read Frog Review Ratings]` as `- <cardId>: <rating> | durationMs=<ms>` (or `- <cardId>: skip` if unrated) for explicit chat confirmation. When submitting confirmed first-round ratings via `record_review`, pass the confirmed `durationMs` (`0..180000` integer) and any known local IANA `timezone`, and **never** invent or pass a random UUID as `id` (`id` is an existing server-state-derived review ID; omit `id` whenever no server-state-derived ID is known).
 
 ```html
 <style>
@@ -602,6 +608,13 @@ When the learner explicitly asks to review or rate Read Frog cards via MCP (`stu
     font: inherit; font-size: 0.875rem; cursor: pointer;
   }
   .viz-btn:hover { background: var(--accent, light-dark(#e4e4e7, #3f3f46)); color: var(--accent-foreground, light-dark(#18181b, #fafafa)); }
+  .viz-speak:not([hidden]) {
+    display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+    width: 1.5rem; height: 1.5rem; margin-inline-start: 0.25rem; padding: 0;
+    border: 1px solid var(--border, light-dark(#e4e4e7, #27272a)); border-radius: var(--radius, 0.375rem);
+    background: transparent; color: var(--viz-muted); cursor: pointer;
+  }
+  .viz-speak:hover { background: var(--accent, light-dark(#f4f4f5, #27272a)); color: var(--accent-foreground, light-dark(#18181b, #fafafa)); }
   .viz-rate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: 0.5rem; margin-top: 0.875rem; }
   .viz-rate-btn {
     padding: 0.5rem 0.625rem;
@@ -643,7 +656,7 @@ When the learner explicitly asks to review or rate Read Frog cards via MCP (`stu
     <button type="button" class="viz-btn viz-reveal-btn">Reveal Answer</button>
     <div class="viz-back-wrap" hidden>
       <div class="viz-side-label">Back</div>
-      <p class="viz-back" tabindex="-1">開けてある（他動詞「開ける」＋てある）</p>
+      <p class="viz-back" tabindex="-1">開けてある（他動詞「開ける」＋てある）<button type="button" class="viz-speak" data-say="窓が開けてある" data-lang="ja-JP" aria-label="Listen: 窓が開けてある" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button></p>
       <p class="viz-rubric">判分要点：答出「開けてある」（他動詞＋てある，表人为结果存续）即可。</p>
       <div class="viz-rate-grid" role="group" aria-label="Choose your FSRS rating">
         <button type="button" class="viz-rate-btn" data-rating="again" aria-pressed="false">1 · Again</button>
@@ -660,7 +673,7 @@ When the learner explicitly asks to review or rate Read Frog cards via MCP (`stu
     <button type="button" class="viz-btn viz-reveal-btn">Reveal Answer</button>
     <div class="viz-back-wrap" hidden>
       <div class="viz-side-label">Back</div>
-      <p class="viz-back" tabindex="-1">待たされた；話す stays 話させられた（avoiding ×話さされた）</p>
+      <p class="viz-back" tabindex="-1">待たされた；話す stays 話させられた（avoiding ×話さされた）<button type="button" class="viz-speak" data-say="待たされた、話させられた" data-lang="ja-JP" aria-label="Listen: 待たされた、話させられた" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button></p>
       <p class="viz-rubric">判分要点：答出「待たされた」且说明 す 词尾不缩略为 ×さされた（保持 話させられた）。</p>
       <div class="viz-rate-grid" role="group" aria-label="Choose your FSRS rating">
         <button type="button" class="viz-rate-btn" data-rating="again" aria-pressed="false">1 · Again</button>
@@ -673,6 +686,7 @@ When the learner explicitly asks to review or rate Read Frog cards via MCP (`stu
 
   <div class="viz-rev-actions">
     <button type="button" class="viz-btn" id="rev-copy">Copy Ratings for Agent</button>
+    <button type="button" class="viz-btn" id="rev-drill" hidden>Redo Again/Hard</button>
     <span class="viz-rev-meta" id="rev-status" aria-live="polite"></span>
   </div>
   <textarea id="rev-payload" aria-label="Ratings to copy into chat" readonly hidden rows="4"></textarea>
@@ -681,28 +695,65 @@ When the learner explicitly asks to review or rate Read Frog cards via MCP (`stu
 <script>
   (() => {
     const root = document.getElementById("rf-review");
-    const cards = [...root.querySelectorAll(".viz-fcard")];
-    const ratings = new Map();
+    const allCards = [...root.querySelectorAll(".viz-fcard")];
+    const prevBtn = document.getElementById("rev-prev");
+    const nextBtn = document.getElementById("rev-next");
+    const drillBtn = document.getElementById("rev-drill");
+    const ratings = new Map();      // cardId -> { rating, durationMs } (first-round FSRS)
+    const drillRatings = new Map(); // cardId -> rating (local consolidation only)
+    let deck = allCards;
+    let inDrill = false;
     let idx = 0;
+    let elapsedMs = 0;
+    let visAt = document.hidden ? null : performance.now();
 
-    function syncHeader() {
-      const card = cards[idx];
-      const meta = card.dataset.meta ? ` · ${card.dataset.meta}` : "";
-      document.getElementById("rev-pos").textContent =
-        `Card ${idx + 1} / ${cards.length}${meta}`;
-      document.getElementById("rev-tally").textContent =
-        `${ratings.size} / ${cards.length} rated`;
+    function resetTimer() {
+      elapsedMs = 0;
+      visAt = document.hidden ? null : performance.now();
     }
-    if (cards.length <= 1) {
-      document.getElementById("rev-prev")?.remove();
-      document.getElementById("rev-next")?.remove();
+    function readDurationMs() {
+      const live = visAt === null ? 0 : performance.now() - visAt;
+      return Math.min(180000, Math.max(0, Math.round(elapsedMs + live)));
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (visAt !== null) {
+          elapsedMs += performance.now() - visAt;
+          visAt = null;
+        }
+      } else if (visAt === null) {
+        visAt = performance.now();
+      }
+    });
+
+    function weakCards() {
+      return allCards.filter((c) => {
+        const r = ratings.get(c.dataset.cardId)?.rating;
+        return r === "again" || r === "hard";
+      });
+    }
+    function syncHeader() {
+      const card = deck[idx];
+      const meta = card.dataset.meta ? ` · ${card.dataset.meta}` : "";
+      const prefix = inDrill ? "Drill (local only) " : "Card ";
+      document.getElementById("rev-pos").textContent =
+        `${prefix}${idx + 1} / ${deck.length}${meta}`;
+      document.getElementById("rev-tally").textContent = inDrill
+        ? `${drillRatings.size} / ${deck.length} redone · ${ratings.size} / ${allCards.length} rated`
+        : `${ratings.size} / ${allCards.length} rated`;
+      if (prevBtn && nextBtn) prevBtn.hidden = nextBtn.hidden = deck.length <= 1;
+      const weak = weakCards().length;
+      drillBtn.hidden = !inDrill && weak === 0;
+      drillBtn.textContent = inDrill ? "Back to Full Set" : `Redo Again/Hard (${weak})`;
     }
     function showCard(next, moveFocus = false) {
-      idx = (next + cards.length) % cards.length;
-      cards.forEach((c, i) => { c.hidden = i !== idx; });
+      const nextIdx = (next + deck.length) % deck.length;
+      if (nextIdx !== idx) resetTimer();
+      idx = nextIdx;
+      allCards.forEach((c) => { c.hidden = c !== deck[idx]; });
       syncHeader();
       if (moveFocus) {
-        const card = cards[idx];
+        const card = deck[idx];
         const target = card.querySelector(".viz-back-wrap").hidden
           ? card.querySelector(".viz-reveal-btn")
           : card.querySelector(".viz-rate-btn");
@@ -721,33 +772,108 @@ When the learner explicitly asks to review or rate Read Frog cards via MCP (`stu
       document.getElementById("rev-payload").hidden = true;
       document.getElementById("rev-status").textContent = "";
       const id = card.dataset.cardId;
-      const next = ratings.get(id) === choice ? null : choice;
-      if (next) ratings.set(id, next); else ratings.delete(id);
+      let next = null;
+      if (inDrill) {
+        next = drillRatings.get(id) === choice ? null : choice;
+        if (next) drillRatings.set(id, next); else drillRatings.delete(id);
+      } else {
+        const prev = ratings.get(id);
+        next = prev?.rating === choice ? null : choice;
+        if (next) {
+          ratings.set(id, { rating: next, durationMs: prev ? prev.durationMs : readDurationMs() });
+        } else {
+          ratings.delete(id);
+          resetTimer();
+        }
+      }
       card.querySelectorAll(".viz-rate-btn").forEach((b) =>
         b.setAttribute("aria-pressed", String(b.dataset.rating === next)));
       syncHeader();
       if (next) {
-        const unrated = cards.findIndex((c, i) => i > idx && !ratings.has(c.dataset.cardId));
+        const store = inDrill ? drillRatings : ratings;
+        const unrated = deck.findIndex((c, i) => i > idx && !store.has(c.dataset.cardId));
         if (unrated >= 0) showCard(unrated, true);
       }
     }
-    cards.forEach((card) => {
+    drillBtn.addEventListener("click", () => {
+      if (!inDrill) {
+        const subset = weakCards();
+        if (!subset.length) return;
+        inDrill = true;
+        deck = subset;
+        drillRatings.clear();
+        deck.forEach((c) => {
+          c.querySelector(".viz-back-wrap").hidden = true;
+          c.querySelector(".viz-reveal-btn").hidden = false;
+          c.querySelectorAll(".viz-rate-btn").forEach((b) => b.setAttribute("aria-pressed", "false"));
+        });
+      } else {
+        inDrill = false;
+        deck = allCards;
+        allCards.forEach((c) => {
+          const saved = ratings.get(c.dataset.cardId)?.rating || null;
+          c.querySelector(".viz-back-wrap").hidden = !saved;
+          c.querySelector(".viz-reveal-btn").hidden = Boolean(saved);
+          c.querySelectorAll(".viz-rate-btn").forEach((b) =>
+            b.setAttribute("aria-pressed", String(b.dataset.rating === saved)));
+        });
+      }
+      idx = 0;
+      resetTimer();
+      allCards.forEach((c) => { c.hidden = c !== deck[0]; });
+      syncHeader();
+      const first = deck[0];
+      (first.querySelector(".viz-back-wrap").hidden
+        ? first.querySelector(".viz-reveal-btn")
+        : first.querySelector(".viz-rate-btn"))?.focus({ preventScroll: true });
+    });
+
+    allCards.forEach((card) => {
       card.querySelector(".viz-reveal-btn").addEventListener("click", () => reveal(card));
       card.querySelectorAll(".viz-rate-btn").forEach((btn) =>
         btn.addEventListener("click", () => setRating(card, btn.dataset.rating)));
     });
-    document.getElementById("rev-prev")?.addEventListener("click", () => showCard(idx - 1));
-    document.getElementById("rev-next")?.addEventListener("click", () => showCard(idx + 1));
-    root.addEventListener("keydown", (e) => {
-      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.target.tagName === "TEXTAREA") return;
-      const card = cards[idx];
+    prevBtn?.addEventListener("click", () => showCard(idx - 1));
+    nextBtn?.addEventListener("click", () => showCard(idx + 1));
+    document.addEventListener("keydown", (e) => {
+      if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      const active = document.activeElement;
+      if (active && active !== document.body && active !== document.documentElement && !root.contains(active)) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|AUDIO|VIDEO)$/.test(t.tagName))) return;
+      const card = deck[idx];
+      if (!card) return;
       const wrap = card.querySelector(".viz-back-wrap");
+      const onOtherControl = t instanceof Element && t.closest("button:not(.viz-reveal-btn), a[href], summary, audio, video");
+      if (wrap.hidden && !onOtherControl && (e.key === " " || e.key === "Enter")) {
+        e.preventDefault();
+        reveal(card);
+        return;
+      }
+      if (deck.length > 1 && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        showCard(idx + (e.key === "ArrowRight" ? 1 : -1), true);
+        return;
+      }
       const keyMap = { "1": "again", "2": "hard", "3": "good", "4": "easy" };
       if (!wrap.hidden && keyMap[e.key]) {
         e.preventDefault();
         setRating(card, keyMap[e.key]);
       }
     });
+
+    /* Language/pronunciation cards only (§11); omit .viz-speak on math/CS/non-audio subjects. */
+    if ("speechSynthesis" in window) {
+      root.querySelectorAll(".viz-speak").forEach((btn) => {
+        btn.hidden = false;
+        btn.addEventListener("click", () => {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(btn.dataset.say);
+          u.lang = btn.dataset.lang;
+          window.speechSynthesis.speak(u);
+        });
+      });
+    }
 
     function copySync(box) {
       box.hidden = false;
@@ -759,20 +885,31 @@ When the learner explicitly asks to review or rate Read Frog cards via MCP (`stu
     const copyBtn = document.getElementById("rev-copy");
     copyBtn.addEventListener("click", async () => {
       const box = document.getElementById("rev-payload");
-      box.value = [
+      const lines = [
         "[Read Frog Review Ratings]",
-        ...cards.map((c) => {
+        ...allCards.map((c) => {
           const id = c.dataset.cardId;
-          return `- ${id}: ${ratings.get(id) || "skip"}`;
+          const entry = ratings.get(id);
+          return entry
+            ? `- ${id}: ${entry.rating} | durationMs=${entry.durationMs}`
+            : `- ${id}: skip`;
         }),
-      ].join("\n");
+      ];
+      if (drillRatings.size > 0) {
+        lines.push(
+          "",
+          "[Drill round — local practice only, not for record_review]",
+          ...[...drillRatings.entries()].map(([id, r]) => `- ${id}: ${r}`),
+        );
+      }
+      box.value = lines.join("\n");
       let copied = false;
       try { await navigator.clipboard.writeText(box.value); copied = true; } catch {}
       if (!copied) copied = copySync(box);
       box.hidden = copied;
       if (copied) copyBtn.focus({ preventScroll: true });
       document.getElementById("rev-status").textContent = copied
-        ? `Copied (${ratings.size}/${cards.length} rated). Paste into chat to confirm.`
+        ? `Copied (${ratings.size}/${allCards.length} rated). Paste into chat to confirm.`
         : "Copy the ratings below into chat to confirm.";
     });
     syncHeader();
@@ -782,8 +919,8 @@ When the learner explicitly asks to review or rate Read Frog cards via MCP (`stu
 
 ### Good vs Bad — Explicit Card Rating Requests
 
-- **Bad**: refusing *"可以帮我用rf的mcp进行评分一下"* by policy; or rating cards from earlier chat answers, calling `record_review` before the learner saw and rated each card, or calling it when the tool is not exposed.
-- **Good**: fetch real cards → check `record_review` is exposed (one-line note if not) → deliver `<scope>-card-review-<4hex>.html` → learner reveals, rates, and pastes `[Read Frog Review Ratings]` → one `record_review` per rated card (per its live schema) → grouped results (§4) and a note that `undo_review` can revert a rating.
+- **Bad**: refusing *"可以帮我用rf的mcp进行评分一下"* by policy; pulling a large due deck without stating the MCP quota cap upfront; rating cards from earlier chat answers or calling `record_review` before the learner saw and rated each card; overwriting first-round ratings during a local `Redo Again/Hard` round or calling `record_review` on drill-round lines; passing a fabricated random UUID to `record_review.id`; leaking a front-side audio/image cloze before **Reveal Answer**; or piling up dated / `-r2` / `-r3` copies in `interactives/`.
+- **Good**: check quota & target size (`get_study_stats` / targeted slice) → fetch real cards & check `record_review` is exposed → deliver `<scope>-card-review-<4hex>.html` (or Layer 3 canonical `interactives/<scope>-card-review.html` updated in place when cards carry downloaded Read Frog `audio` / `image` assets in `interactives/assets/`) → learner reveals (`Space`/`Enter`), rates (`1`–`4` with visible-tab `durationMs`), optionally runs local-only `Redo Again/Hard`, and pastes `[Read Frog Review Ratings]` → one `record_review` per confirmed first-round card (passing `durationMs` and known `timezone`, omitting `id` unless state-derived) → grouped results (§4) and a note that `undo_review` can revert a rating.
 
 ## 10. Layer 3 AI Raster Scene Overlay (On-Image Cards, Occlusion & Optional Audio)
 
