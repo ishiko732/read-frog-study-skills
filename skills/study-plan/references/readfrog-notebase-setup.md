@@ -25,9 +25,9 @@ Payload shapes below match the Read Frog MCP server. Do not invent tools or fiel
 | Role (`field_map`) | EN | ZH-CN | Content |
 | :- | :- | :- | :- |
 | `concept` (primary, first) | Concept | 知识点 | Atomic concept title, e.g. `24-02a Modus Tollens` |
-| `question` | Question | 问题 | Specific, unambiguous prompt |
-| `answer` | Answer | 答案 | One fact, formula, or conclusion |
-| `explanation` | Explanation | 讲解 | One `Rubric: ` / `判分要点：` line, then reasoning lines |
+| `question` | Question | 问题 | Single-question, unambiguous prompt (no multi-ask or list/taxonomy essays) |
+| `answer` | Answer | 答案 | One fact in a 3–5 s minimal ~1-line answer (word, short phrase, formula, or conclusion) |
+| `explanation` | Explanation | 讲解 | Line 1 `Rubric: ` / `判分要点：` satisfied by `Answer` verbatim (no extra list/proof demands), then `\n` collapsed reasoning/taxonomy lines |
 | `example` | Example | 例子 | Worked example or counterexample |
 | `lesson` | Lesson | 课次 | Lesson label, e.g. `24｜Derived Rules` |
 | `source` | Source | 来源 | Standalone citation: book + chapter/page, URL, paper section, or note path |
