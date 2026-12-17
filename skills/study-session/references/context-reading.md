@@ -29,15 +29,15 @@ Keep each slot within ±10 percentage points of its target (on cold start, the 2
 2. Hard items of the current lesson (hinted points, prerequisite gaps, `confused_with` partners in `graph.json`).
 3. Known words, which grow the 50% `Known` slot.
 
-**Never fabricate review history.** A popup tag says "high-lapse" or shows `lapses = N` only when `N` comes from `Known`. A fallback item is tagged "recent weak" or "this lesson".
+**Never fabricate review history.** A popup tag says "often missed" or shows a miss count (`忘过 N 次` / `Missed N×`) only when `N = lapses(i)` comes from `Known`. A fallback item is tagged `最近出错 / Recent miss` or `本课难点 / This lesson`.
 
-- *Bad*: no Read Frog binding, but the popup tags `たものです` with "高遗忘 · lapses=3"; or a 400-character passage with 15 highlights and 30% untaught words.
-- *Good*: a 180-character diary with 3 new words, 2 SQLite-evidenced `lapses ≥ 2` grammar points, and known words; on cold start, the 2 grammar slots come from `mistakes/` and are tagged "近期薄弱".
+- *Bad*: no Read Frog binding, but the popup tags `たものです` with "常错 · 忘过 3 次"; or a 400-character passage with 15 highlights and 30% untaught words.
+- *Good*: a 180-character diary with 3 new words, 2 SQLite-evidenced `lapses ≥ 2` grammar points, and known words; on cold start, the 2 grammar slots come from `mistakes/` and are tagged "最近出错".
 
 ## 2. Recall-First Highlights & In-Place Popup
 
 - **Category colors, no inline gloss**: mark new/`Again` words and high-lapse (or fallback weak) grammar/words with two distinct styles that differ in more than color (dashed underline vs. tinted chip, WCAG 1.4.1). Show a two-entry legend. Never print the reading, translation, or meaning inline, so the learner tries to recall first.
-- **Plain learner-facing labels**: legends, counts, and popup tags use everyday names: `新词 / New` (or `Again`), `高遗忘 / High-lapse` (`近期薄弱 / Recent weak` on cold start), and `已知 / Known` (e.g. `已知 5`). Never show internal terms such as `Scaffold`, `脚手架`, `pool`, or `3/2/5` in the page; `Scaffold` names the slot only inside the §4 contract, where `Known` already names the evidence set.
+- **Plain learner-facing labels**: page titles, legends, counts, and popup tags use natural language: `生词 / New`, `常错 · 忘过 3 次 / Often missed · Missed 3×` (`最近出错 / Recent miss` on cold start), and `已知 / Known` (e.g. `已知 5`). Never expose internal codes or field names such as `3/2/5`, `Scaffold`, `脚手架`, `pool`, or `lapses` (*Bad*: `生词 · 3/2/5`, `lapses 3`); `Scaffold` and `lapses` appear only in the §4 contract, where `Known` already names the evidence set.
 - **Real controls**: each highlight is a `<button type="button">` (keyboard focusable), so it passes the honest-affordance rule.
 - **Popup beside the word**: clicking a highlight opens one floating panel next to that word with the reading, a category tag, a short meaning, one confusion/usage note, and a speaker button. Position it from `getBoundingClientRect()` and clamp it inside the viewport: flip above the word when there is no room below, cap its height at the viewport height minus padding (set in JS, never `100vh`), scroll inside it, and clamp `top` against the capped height so a short viewport (e.g. a 180 px frame with a 230 px panel) never clips it. Close it on an outside click, `Esc` (return focus to the word), or a second click on the same word.
 - **Collapsed whole-passage translation**: below the passage, add one toggle that shows or hides a full translation in the learner's interface language (`course.language`). It starts collapsed (a native `<details>` without `open`, or a button with `aria-expanded="false"` controlling a `hidden` region), so the learner reads and recalls first, then expands it to check. This is not an inline gloss: it sits below the passage, never beside a highlight, and never marks which words map to which highlight.
@@ -58,7 +58,7 @@ Keep each slot within ±10 percentage points of its target (on cold start, the 2
   .viz-pop small { color: var(--muted-foreground, light-dark(#52525b, #a1a1aa)); }
 </style>
 <div class="viz-ctx">
-  <p><small>图例：<span class="viz-hl" data-cat="new" style="cursor:default">新词 3</span> · <span class="viz-hl" data-cat="lapse" style="cursor:default">高遗忘 2</span> · 已知 5</small></p>
+  <p><small>图例：<span class="viz-hl" data-cat="new" style="cursor:default">生词 3</span> · <span class="viz-hl" data-cat="lapse" style="cursor:default">常错 2</span> · 已知 5</small></p>
   <p id="viz-story">若い頃は駅に<button type="button" class="viz-hl" data-cat="new" data-k="直結">直結</button>した喫茶店に通っ<button type="button" class="viz-hl" data-cat="lapse" data-k="たものです">たものです</button>。</p>
   <details class="viz-trans"><summary>显示/隐藏译文</summary><p lang="zh-CN">年轻时我常去一家与车站直接相连的咖啡店。</p></details>
 </div>
@@ -70,10 +70,10 @@ Keep each slot within ±10 percentage points of its target (on cold start, the 2
   <div><small id="viz-pop-n"></small></div>
 </div>
 <script>
-  // Gloss data: r = reading (kana), t = evidenced tag, m = meaning, n = confusion/usage note.
+  // Gloss data: r = reading (kana), t = evidenced natural-language tag (miss count = recorded lapses), m = meaning, n = confusion/usage note.
   const GLOSS = {
-    "直結": { r: "ちょっけつ", t: "新词", m: "直接相连", n: "多用于「駅に直結」。" },
-    "たものです": { r: "たものです", t: "高遗忘 · lapses=3（Read Frog）", m: "过去常常……", n: "接动词た形，怀旧回忆；≠「ものだ」感叹。" }
+    "直結": { r: "ちょっけつ", t: "生词", m: "直接相连", n: "多用于「駅に直結」。" },
+    "たものです": { r: "たものです", t: "常错 · 忘过 3 次", m: "过去常常……", n: "接动词た形，怀旧回忆；≠「ものだ」感叹。" }
   };
   const pop = document.getElementById("viz-pop");
   let anchor = null;
