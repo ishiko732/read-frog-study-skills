@@ -980,11 +980,11 @@ Deliver Exploratory overlays on a verified zero-text AI raster scene as **Layer 
   });
   if ("speechSynthesis" in window) {
     document.querySelectorAll(".viz-speak").forEach((btn) => {
-      btn.hidden = false;
+      btn.hidden = false; if (!btn.dataset.say || btn.dataset.ttsBound) return; btn.dataset.ttsBound = "1"; // bind once
       btn.addEventListener("click", () => {
+        if (window.vizSpeak) return window.vizSpeak(btn.dataset.say, btn.dataset.lang); // ranked voice, context-reading.md §3
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(btn.dataset.say);
-        u.lang = btn.dataset.lang;
+        const u = new SpeechSynthesisUtterance(btn.dataset.say); u.lang = btn.dataset.lang;
         window.speechSynthesis.speak(u);
       });
     });
@@ -997,7 +997,7 @@ Deliver Exploratory overlays on a verified zero-text AI raster scene as **Layer 
 Include audio controls **only** when spoken pronunciation or listening comprehension matters for the subject or goal (foreign languages, phonetics, oral/reading fluency, past-exam listening, or an explicit user request)—**omit them completely** on non-audio subjects (math, algorithms/CS, physics, pure anatomy/geography diagrams) to keep visuals uncluttered:
 
 - **Authentic source recordings first (Layer 3 browser HTML only)**: when the workspace already has real recordings (e.g., JLPT/IELTS/TOEFL past-exam listening MP3/M4A/WAV in `materials/` or `interactives/assets/`), deliver via **Layer 3** (including Orca's built-in browser) and **prefer native `<audio controls src="../materials/…">`** over synthetic TTS; never place `<audio>` or `<video>` in Orca Layer 1 inline HTML.
-- **`window.speechSynthesis` fallback (Layer 1 local-image-free pages & Layer 3 pages without recordings)**: on **Orca chat (Layer 1)** pages with **no local image files** (inline `<svg>` diagrams, dialogue/example panels, sentence-slot widgets, Anki `type:` diffs, Card Review Sessions—never `<img src="*.svg">`) and **Layer 3** pages (`§10` raster scenes included) when no authentic recording exists, place compact **inline-`<svg>` speaker icon buttons** (never verbose text buttons) beside target words and example sentences; start `hidden`, unhide only when `"speechSynthesis" in window`, and set an explicit BCP-47 `lang` (e.g., `"ja-JP"`):
+- **`window.speechSynthesis` fallback (Layer 1 local-image-free pages & Layer 3 pages without recordings)**: on **Orca chat (Layer 1)** pages with **no local image files** (inline `<svg>` diagrams, dialogue/example panels, sentence-slot widgets, Anki `type:` diffs, Card Review Sessions—never `<img src="*.svg">`) and **Layer 3** pages (`§10` raster scenes included) when no authentic recording exists, place compact **inline-`<svg>` speaker icon buttons** (never verbose text buttons) beside target words and example sentences; start `hidden`, unhide only when `"speechSynthesis" in window`, and set an explicit BCP-47 `lang` (e.g., `"ja-JP"`); for voice ranking after `voiceschanged` and kana-reading word playback, use [context-reading.md](./context-reading.md) §3:
 
 ```html
 <style>
@@ -1009,11 +1009,11 @@ Include audio controls **only** when spoken pronunciation or listening comprehen
 <script>
   if ("speechSynthesis" in window) {
     document.querySelectorAll(".viz-speak").forEach((btn) => {
-      btn.hidden = false;
+      btn.hidden = false; if (!btn.dataset.say || btn.dataset.ttsBound) return; btn.dataset.ttsBound = "1"; // bind once
       btn.addEventListener("click", () => {
+        if (window.vizSpeak) return window.vizSpeak(btn.dataset.say, btn.dataset.lang); // ranked voice, context-reading.md §3
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(btn.dataset.say);
-        u.lang = btn.dataset.lang;
+        const u = new SpeechSynthesisUtterance(btn.dataset.say); u.lang = btn.dataset.lang;
         window.speechSynthesis.speak(u);
       });
     });
