@@ -14,13 +14,15 @@ All three skills share state through plain files, so any host can resume without
 ├── notes/                       # lesson recaps (folder storage; created on first write)
 │   └── readfrog-pending.md      # authorized cards awaiting Read Frog sync (created when needed)
 ├── mistakes/index.md            # conceptual weak-point log (created on first active entry)
-├── interactives/                # <lesson>-<topic>.html widgets (created on first archived/Layer 3 visual)
-└── experiments/                 # optional <lesson>-<topic>/ code-lab skeletons (created on first lab)
+├── interactives/                # <lesson>-<slug>.html, assets/, <lesson>-manifest.json (created on first write)
+├── experiments/                 # optional <lesson>-<topic>/ code-lab skeletons (created on first lab)
+└── .cache/readfrog/             # 7-day <notebase_id>.sqlite + .meta.json cache (created on first export; gitignored)
 
 <hub>/                           # multi-course hub
 ├── profile.md                   # shared by all courses
 ├── SOUL.md                      # optional, shared
-└── <course-slug>/               # everything else from the single-course layout
+├── .cache/readfrog/             # shared 7-day SQLite export cache across hub courses (gitignored)
+└── <course-slug>/               # everything else from the single-course layout except .cache/
     └── profile.md               # optional course-only learner notes, layered over the hub's
 ```
 
@@ -30,7 +32,7 @@ Resolve the layout from the current directory:
 2. Otherwise `*/course.toml` exists → this is a hub. Use the course folder the user names (or ask when there are several) as the course root and apply rule 1.
 3. Neither → ask whether the folder is for one course or a hub.
 
-Only `course.toml` and the applicable `profile.md` are scaffolded upfront; `graph.json` and subdirectories (`materials/`, `notes/`, `mistakes/`, `interactives/`, `experiments/`) create their parent folders lazily on first real write, preserving any existing files.
+Only `course.toml` and the applicable `profile.md` are scaffolded upfront (plus `.gitignore` entries `.cache/readfrog/`, `*.sqlite`, `*.sqlite.gz`, `*.sqlite3`, `*.sqlite-*` whenever initializing or using a Git repository, so 7-day `export_notebase` SQLite caches in `.cache/readfrog/` stay visible for easy user deletion while never tracked by Git); `graph.json` and subdirectories (`materials/`, `notes/`, `mistakes/`, `interactives/`, `experiments/`, `.cache/readfrog/`) create their parent folders lazily on first real write (including non-blocking background pre-generation of lesson assets after Phase 4), preserving any existing files.
 
 ## 2. `course.toml`
 
@@ -83,6 +85,7 @@ errata_url = ""                    # optional: official errata page
 [[lessons]]
 id = "L03"
 title = "Column Space and Nullspace"
+material_id = "strang-5e"          # optional: [[materials]].id for direct file lookup without directory scans
 source_ref = "Ch. 3.1–3.2"
 pages = "142-168"                  # optional: PDF page range for source_ref
 priority = "P0"                    # optional: "P0" | "P1" | "P2"
@@ -177,3 +180,24 @@ One concept graph per course, created lazily on the first real concept write (ne
 - `external: true` marks a prerequisite outside this syllabus, so it has no `lesson`. The optional `external_course` is the relative path of the course folder that teaches it.
 - `readfrog_note_ids` (optional) maps lapsing cards back to their node. Replace the IDs when notes are split or deleted.
 - If `graph.json` does not exist yet, treat the concept graph as empty and skip tracing without blocking; if an existing `graph.json` is malformed or unreadable, report it in one line, skip tracing, and never overwrite it with an empty graph.
+
+## 6. `interactives/<lesson>-manifest.json`
+
+Created lazily and atomically (write `.tmp` then rename) by background or scheduled pre-generation jobs **only after** every prepared interactive asset for `<lesson>` exists on disk and passes anti-cheat and zero-text checks. Background asset jobs write **only** lesson-scoped paths (`interactives/<lesson>-*`, `interactives/assets/<lesson>-*`, `experiments/<lesson>-*/`) and `interactives/<lesson>-manifest.json`—never modifying `course.toml`, `profile.md`, `mistakes/`, or Read Frog state, so live sessions never conflict with background preparation:
+
+```json
+{
+  "schema_version": 1,
+  "lesson_id": "L03",
+  "generated_at": "2026-12-17T00:40:00Z",
+  "source_ref": "Ch. 3.1–3.2",
+  "adapted_from_mistakes": ["M-001"],
+  "assets": [
+    { "group": 1, "kind": "html", "role": "explore", "path": "interactives/L03-g1-column-space.html", "title": "Column Space Intuition" },
+    { "group": 2, "kind": "code_lab", "role": "lab", "path": "experiments/L03-nullspace-basis/", "title": "Nullspace Basis Skeleton" }
+  ]
+}
+```
+
+- `kind` ∈ `{"html", "image", "audio", "code_lab"}` generalizes interactive lesson assets across subjects (`html` / inline-`<svg>` widgets scoped to one concept group at `≤ 200–250` lines, zero-text `image` scene bases + Layer 3 overlays, subject-gated `audio` drills for language/listening courses, and runnable `experiments/` `code_lab` skeletons with `TODO` core steps and no solutions or local grading).
+- `study-session` reads `interactives/<current_lesson>-manifest.json` in Batch 2 right after `course.toml` resolves `current_lesson`: if present and valid, Group 1's prepared asset delivers immediately without regeneration delay; if absent, live sessions open lightly in 3–6 s while background jobs prepare Turn 2–N assets.

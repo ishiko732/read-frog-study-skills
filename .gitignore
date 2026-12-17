@@ -14,3 +14,11 @@ pnpm-debug.log*
 *.swp
 *.swo
 *~
+
+# Local SQLite export cache
+.cache/
+.cache/readfrog/
+*.sqlite
+*.sqlite.gz
+*.sqlite3
+*.sqlite-*

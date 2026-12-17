@@ -11,11 +11,12 @@ A scheduled run never advances `current_lesson` over an unfinished lesson. It re
 - `in_progress` → resume at `checkpoint`.
 - `pending` → start the lesson.
 - `done` or `skipped` (pointer not yet moved) → move `current_lesson` to the next `pending` or `in_progress` lesson in file order (`min_<(Unfinished)`); if none is left, run §4.
+- **Unattended asset readiness (`[Scheduled study run]`)**: because no learner is waiting live at a spinner when a timer fires, a scheduled run whose `interactives/<current_lesson>-manifest.json` is missing (or unadapted to newer `active` `mistakes/`) prepares `current_lesson`'s modular interactive assets (`html`, `image`, `audio`, or `experiments/` `code_lab`) directly in Turn 1 and delivers Group 1's asset with the opening check, so Turn 2–N respond without lag once the learner replies.
 
-Prompt for every scheduler (adapt the path and language):
+Prompt for every scheduler (adapt the path and language; keep the `[Scheduled study run]` prefix so `study-session` distinguishes unattended runs from live cold starts):
 
 ```text
-Open <course-dir>/course.toml, load profile.md (in a hub, then <course-dir>/profile.md on top) and any active entries in mistakes/ (if present). If current_lesson is "in_progress", greet me with the checkpoint and resume it; if "pending", start it interactively. Never move past current_lesson unless it is already "done" or "skipped". If no lesson is left, run study-review on the last 1–3 lessons and any active mistakes (if present) instead.
+[Scheduled study run] Open <course-dir>/course.toml, load profile.md (in a hub, then <course-dir>/profile.md on top) and any active entries in mistakes/, then read interactives/<current_lesson>-manifest.json (if present) once course.toml resolves current_lesson. If current_lesson is "in_progress", greet me with the checkpoint and resume it; if "pending", start it interactively—preparing current_lesson's modular interactive assets in Turn 1 when uncached so follow-up turns respond immediately. Never move past current_lesson unless it is already "done" or "skipped". If no lesson is left, run study-review on the last 1–3 lessons and any active mistakes (if present) instead.
 ```
 
 ### Companion & external-execution tracks
