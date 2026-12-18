@@ -122,47 +122,61 @@ Keep each slot within ±10 percentage points of its target (on cold start, the 2
 
 ## 3. High-Quality `window.speechSynthesis` Voice Selection
 
-Audio stays subject-gated (`interactive-visuals.md` §1): add speaker buttons only where pronunciation or listening matters. On Orca Layer 1 inline HTML, use `window.speechSynthesis` (never `<audio>`); on Layer 3, prefer authentic recordings when they exist (`ux-guidelines.md` §11).
+Audio stays subject-gated (`interactive-visuals.md` §1): add speaker buttons only where pronunciation or listening matters. On Orca Layer 1 inline HTML, use `window.speechSynthesis` (never `<audio>`); on Layer 3, prefer authentic recordings when they exist (`ux-guidelines.md` §11) and keep TTS speaker buttons and the voice picker below as a fallback for items without a recording; a recording never disables or hides them.
 
 - **Fail safe & fresh voices**: read `window.speechSynthesis` once into a nullable `synth`, and make every helper return early when it is missing, so nothing throws in engines without TTS. `getVoices()` is often empty or stale at first load and some engines never fire `voiceschanged`; warm the list on `voiceschanged` (`addEventListener`, else `onvoiceschanged`), but re-read `getVoices()` and re-rank at **every** speak instead of caching a voice.
 - **One listener per button**: bind each `[data-say]` button once (`data-tts-bound` guard) and expose `window.vizSpeak`, so the base `ux-guidelines.md` §11 snippet and this one never stack two listeners that cancel each other.
-- **Rank voices per language**: match by `lang` prefix, then by name priority, then fall back to any voice of that language, then the engine default with `u.lang` set. Japanese priority: `Google 日本語` > `Otoya` > `O-Ren` > `Hattori` > `Kyoko`. For other languages, prefer `Google` / `Natural` / `Premium` / `Enhanced` names before the first matching voice.
-- **Word vs. sentence text**: a single Japanese word with a kana `reading` is spoken from the reading, because isolated kanji are often misread (e.g. `客席` read by on'yomi guesswork). Exceptions: if the reading is not pure kana (romaji, notes), speak the surface form; on non-Google voices, a reading with small `ゃゅょ` (拗音) can be clipped when spoken alone, so speak the surface form instead. Whole sentences pass the original sentence, with one exception: when the target word appears in 交ぜ書き or variant form (「石けんで手を洗う」, often read as `いしけん`), replace just that form with the word's reading before speaking, using the same rule: kana on Google voices or when the reading has no 拗音; otherwise the standard kanji form (`石鹸`). Never kana-rewrite the rest of the sentence.
+- **Rank, never restrict**: installed voices differ per machine and browser, so the name priority is only a default order, never a whitelist. Match by `lang` prefix, then by name priority, then fall back to the first voice of that language, then to the engine default with only `u.lang` set (also when `getVoices()` is empty). Japanese default order: `Google 日本語` > `Otoya` > `O-Ren` > `Hattori` > `Kyoko`; other languages prefer `Google` / `Natural` / `Premium` / `Enhanced` names. Never drop an unlisted voice.
+- **Switchable voice & rate**: on pages with speaker buttons, add one compact picker rendered from the live `getVoices()` on load and on `voiceschanged`. It offers "Auto (recommended)" plus this machine's same-language voices, a "show all voices" toggle (also used automatically when no same-language voice exists), and rate options `0.8×` / `1.0×` / `1.15×`. The learner's voice and rate override the default order for every word and sentence call, persist in `localStorage` wrapped in `try`/`catch` (sandboxed iframes may throw), and fall back to Auto when the saved voice is not installed here. With 0 voices, keep the picker `hidden`; buttons still speak through `u.lang`.
+- **Word vs. sentence text**: a single Japanese word with a kana `reading` is spoken from the reading, because isolated kanji are often misread (e.g. `客席` read by on'yomi guesswork). Exceptions: if the reading is not pure kana (romaji, notes), speak the surface form; on any voice not known to handle isolated kana (every voice except `Google` ones, including unknown or learner-chosen voices), a reading with small `ゃゅょ` (拗音) can be clipped when spoken alone, so speak the surface form instead. Decide this from the voice actually used, chosen or ranked. Whole sentences pass the original sentence, with one exception: when the target word appears in 交ぜ書き or variant form (「石けんで手を洗う」, often read as `いしけん`), replace just that form with the word's reading before speaking, using the same rule: kana on Google voices or when the reading has no 拗音; otherwise the standard kanji form (`石鹸`). Never kana-rewrite the rest of the sentence.
 - Speaker buttons start `hidden`, unhide only when `"speechSynthesis" in window`, call `speechSynthesis.cancel()` before `speak()`, and set an explicit BCP-47 `lang`.
 
 ```html
+<div class="viz-tts" id="viz-tts" data-lang="ja-JP" hidden>
+  <label>声音 <select id="viz-tts-voice"></select></label>
+  <label><input type="checkbox" id="viz-tts-all"> 全部声音</label>
+  <label>语速 <select id="viz-tts-rate"><option value="0.8">0.8×</option><option value="1">1.0×</option><option value="1.15">1.15×</option></select></label>
+</div>
 <script>
   const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+  // Default order only: unlisted voices stay available and selectable.
   const VOICE_PRIORITY = {
     ja: [/Google\s*日本語/i, /Otoya/i, /O-Ren/i, /Hattori/i, /Kyoko/i],
     en: [/Google/i, /Natural/i, /Premium|Enhanced/i, /Samantha|Daniel/i],
   };
-  // No voice cache: re-read getVoices() at every speak so an empty or stale first list never locks in.
-  function pickVoice(lang) {
-    if (!synth) return null;
-    const base = lang.slice(0, 2).toLowerCase();
-    const vs = synth.getVoices().filter((v) => v.lang?.toLowerCase().startsWith(base));
-    if (!vs.length) return null;
-    for (const rx of VOICE_PRIORITY[base] ?? [/Google/i, /Natural/i, /Premium|Enhanced/i]) {
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  };
+  const prefs = { voice: store.get("viz-tts-voice") || "", rate: Number(store.get("viz-tts-rate")) || 1 };
+  // No voice cache: re-read getVoices() at every call so an empty or stale first list never locks in.
+  const voices = () => (synth ? synth.getVoices() : []);
+  const sameLang = (v, lang) => (v.lang ?? "").toLowerCase().startsWith(lang.slice(0, 2).toLowerCase());
+  function rankedVoice(lang) {
+    const vs = voices().filter((v) => sameLang(v, lang));
+    for (const rx of VOICE_PRIORITY[lang.slice(0, 2).toLowerCase()] ?? [/Google/i, /Natural/i, /Premium|Enhanced/i]) {
       const hit = vs.find((v) => rx.test(v.name));
       if (hit) return hit;
     }
-    return vs[0];
+    return vs[0] ?? null; // null: engine default through u.lang
   }
+  // The learner's saved voice wins whenever it is installed on this machine.
+  const currentVoice = (lang) => voices().find((v) => v.voiceURI === prefs.voice) ?? rankedVoice(lang);
   window.vizSpeak = (text, lang = "ja-JP") => {
     if (!synth || !text) return;
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
-    const v = pickVoice(lang);
+    u.rate = prefs.rate;
+    const v = currentVoice(lang);
     if (v) u.voice = v;
     synth.speak(u);
   };
-  // Single word: prefer the kana reading to avoid isolated-kanji misreads.
+  // Single word: prefer the kana reading; only Google voices get isolated 拗音 kana.
   function wordText(surface, reading, lang) {
     const kana = (reading ?? "").replace(/[\s・]/g, "");
     const pureKana = /^[\u3040-\u30ffー]+$/.test(kana);
-    const google = /Google/i.test(pickVoice(lang)?.name ?? "");
+    const google = /Google/i.test(currentVoice(lang)?.name ?? "");
     const yoon = /[ゃゅょャュョ]/.test(kana);
     return pureKana && (google || !yoon) ? kana : surface;
   }
@@ -176,11 +190,36 @@ Audio stays subject-gated (`interactive-visuals.md` §1): add speaker buttons on
     const swap = shownForm && shownForm !== standard;
     window.vizSpeak(swap ? sentence.split(shownForm).join(wordText(standard, reading, lang)) : sentence, lang);
   };
+  function renderPicker() {
+    const box = document.getElementById("viz-tts");
+    if (!box || !synth) return;
+    const lang = box.dataset.lang || "ja-JP", all = voices();
+    const sel = document.getElementById("viz-tts-voice");
+    let list = document.getElementById("viz-tts-all").checked ? all : all.filter((v) => sameLang(v, lang));
+    if (!list.length) list = all; // no same-language voice: offer every installed voice
+    const saved = all.find((v) => v.voiceURI === prefs.voice);
+    if (saved && !list.includes(saved)) list = [saved, ...list];
+    const rec = rankedVoice(lang);
+    sel.replaceChildren(new Option(rec ? `自动（推荐：${rec.name}）` : "自动", ""),
+      ...list.map((v) => new Option(`${v.name} · ${v.lang}`, v.voiceURI)));
+    sel.value = saved ? saved.voiceURI : "";
+    document.getElementById("viz-tts-rate").value = String(prefs.rate);
+    box.hidden = all.length === 0; // 0 voices: hide the picker, keep buttons working
+  }
   if (synth) {
-    const warm = () => synth.getVoices();
-    if (synth.addEventListener) synth.addEventListener("voiceschanged", warm);
-    else synth.onvoiceschanged = warm;
-    warm();
+    if (synth.addEventListener) synth.addEventListener("voiceschanged", renderPicker);
+    else synth.onvoiceschanged = renderPicker;
+    renderPicker();
+    setTimeout(renderPicker, 600); // engines that never fire voiceschanged
+    document.getElementById("viz-tts-voice")?.addEventListener("change", (e) => {
+      prefs.voice = e.target.value;
+      store.set("viz-tts-voice", prefs.voice);
+    });
+    document.getElementById("viz-tts-rate")?.addEventListener("change", (e) => {
+      prefs.rate = Number(e.target.value) || 1;
+      store.set("viz-tts-rate", String(prefs.rate));
+    });
+    document.getElementById("viz-tts-all")?.addEventListener("change", renderPicker);
     // Sentence buttons: <button class="viz-speak" data-say="<original sentence>" data-lang="ja-JP">
     document.querySelectorAll(".viz-speak").forEach((b) => {
       b.hidden = false;
@@ -192,12 +231,12 @@ Audio stays subject-gated (`interactive-visuals.md` §1): add speaker buttons on
 </script>
 ```
 
-- *Bad*: `new SpeechSynthesisUtterance("客席")` on the first available voice before `voiceschanged`; or speaking a whole sentence from a kana rewrite.
-- *Good*: word button → `vizSpeakWord("客席", "きゃくせき")` (Google voice: kana; other voices: surface, because of `きゃ`); sentence button → `vizSpeak("若い頃は…たものです。")`.
+- *Bad*: `new SpeechSynthesisUtterance("客席")` on the first available voice before `voiceschanged`; speaking a whole sentence from a kana rewrite; filtering `getVoices()` down to the priority names so a machine without `Kyoko` or `Google 日本語` gets no voice or no choice; or an unguarded `localStorage` call that throws in a sandboxed iframe.
+- *Good*: word button → `vizSpeakWord("客席", "きゃくせき")` (Google voice: kana; other voices: surface, because of `きゃ`); sentence button → `vizSpeak("若い頃は…たものです。")`; a learner who picks `Microsoft Nanami` at `0.8×` hears every word and sentence in that voice and rate, and 拗音 readings still fall back to the surface form because it is not a Google voice.
 
 ## 4. Contract
 
-- **Domain**: `LanguageSubject` = the course or task teaches a natural language (vocabulary, grammar, reading, listening); `Known` = workspace files and Read Frog results; `ContextPassages` = context-passage widgets built under this guide. For `p ∈ ContextPassages`: `Pool(p)` = highlighted target items plus scaffold content words; `New(p)`, `Weak(p)`, `Scaffold(p)` = the §1 30% / 20% / 50% slots, a partition of `Pool(p)` (pairwise disjoint, union `Pool(p)`; an item that is both new/`Again` and high-lapse belongs to `New(p)`; `Scaffold(p)` is the Known slot, labelled `已知` / `Known` in the UI and named `Scaffold` here only because `Known` is the evidence set); `Share(p, S)` = `|S| / |Pool(p)|`; `lapses(i)` = the largest `lapses` value recorded in `Known` for item `i`'s Read Frog cards (SQLite `cards.lapses`, `list_cards`, or `get_card`), undefined when `Known` records none; `LapseEvidence` = `{i: lapses(i) is defined ∧ lapses(i) ≥ 2}`; `ShownLapses(p, i)` = the lapse count `p` prints for `i`, undefined when it prints none; `rank(i)` = the frequency-rank value recorded in `Known` for item `i` (a Read Frog note or SQLite field such as `rank` or `frequency`), undefined when `Known` records none; `ShownRank(p, i)` = the frequency rank `p`'s popup prints for `i`, undefined when it prints none; `Need(p)` = `round(0.2 · |Pool(p)|)`; `ScopeLapse(p)` = `(LapseEvidence ∩ target scope) \ New(p)`; `Fallback1(p)` = items outside `New(p)` with `active` `mistakes/` entries or recent `Again`/`Hard` revlogs in `Known`; `Fallback2(p)` = hard items of the current lesson in `Known` (hinted points, prerequisite gaps, `confused_with` partners) minus `New(p) ∪ Fallback1(p)`; `FallbackItems(p)` = `Fallback1(p) ∪ Fallback2(p)` (disjoint from `New(p)` by construction); `FilledInOrder(p)` = `Weak(p) ⊆ ScopeLapse(p) ∪ FallbackItems(p)`, `|Weak(p)| = min(Need(p), |ScopeLapse(p) ∪ FallbackItems(p)|)`, and `Weak(p)` takes every item of an earlier source in the order `ScopeLapse(p)`, `Fallback1(p)`, `Fallback2(p)` before any item of a later one, leaving the remaining gap to `Scaffold(p)`; `ColdStart(p)` = `|ScopeLapse(p)| < Need(p)`; `UnfamiliarDensity(p)` = content tokens not yet stably known ÷ all content tokens; `LengthOK(p)` = 120–220 CJK characters or 80–150 space-delimited words; `Highlights(p)` = highlighted items; `ClaimsLapse(p, i)` = `p` tags `i` as high-lapse or prints a lapse count for it; `InlineGloss(p)` = `p` prints a reading or meaning beside a highlight outside the popup (the collapsed translation below the passage is not an inline gloss); `TranslationToggle(p)` = `p` has exactly one whole-passage translation in the learner's interface language, placed below the passage inside a native `<details>` without `open` or a `hidden` region controlled by a button with `aria-expanded="false"`, so it is collapsed when the page first renders and opens only on learner action; `PopupBeside(p)` = clicking a highlight opens a viewport-clamped panel next to it that closes on outside click and `Esc`; `JumpsAway(p)` = opening a gloss scrolls or navigates away from the reading line; `Distinct(p)` = highlight categories differ by more than color. `SpeakerButtons` = TTS buttons; for `b ∈ SpeakerButtons`: `IsWord(b)` = speaks one word, `reading(b)` = its kana reading if any, `surface(b)` = its written form, `Sentence(b)` = the original sentence of a sentence button, except that a target word shown in 交ぜ書き or variant form is replaced by `ReadingRule` applied to its standard form and reading (§3), `Spoken(b)` = text passed to `speak`, `ReadingRule(b)` = §3 choice between `reading(b)` and `surface(b)`; `RanksVoices` = at every speak, the voice is re-picked from a fresh `getVoices()` by language prefix + §3 name priority (`voiceschanged` only warms the list), every TTS helper returns without throwing when `speechSynthesis` is missing, and each `[data-say]` button has exactly one click listener; `AudioSubject` = the `interactive-visuals.md` §1 audio gate holds.
+- **Domain**: `LanguageSubject` = the course or task teaches a natural language (vocabulary, grammar, reading, listening); `Known` = workspace files and Read Frog results; `ContextPassages` = context-passage widgets built under this guide. For `p ∈ ContextPassages`: `Pool(p)` = highlighted target items plus scaffold content words; `New(p)`, `Weak(p)`, `Scaffold(p)` = the §1 30% / 20% / 50% slots, a partition of `Pool(p)` (pairwise disjoint, union `Pool(p)`; an item that is both new/`Again` and high-lapse belongs to `New(p)`; `Scaffold(p)` is the Known slot, labelled `已知` / `Known` in the UI and named `Scaffold` here only because `Known` is the evidence set); `Share(p, S)` = `|S| / |Pool(p)|`; `lapses(i)` = the largest `lapses` value recorded in `Known` for item `i`'s Read Frog cards (SQLite `cards.lapses`, `list_cards`, or `get_card`), undefined when `Known` records none; `LapseEvidence` = `{i: lapses(i) is defined ∧ lapses(i) ≥ 2}`; `ShownLapses(p, i)` = the lapse count `p` prints for `i`, undefined when it prints none; `rank(i)` = the frequency-rank value recorded in `Known` for item `i` (a Read Frog note or SQLite field such as `rank` or `frequency`), undefined when `Known` records none; `ShownRank(p, i)` = the frequency rank `p`'s popup prints for `i`, undefined when it prints none; `Need(p)` = `round(0.2 · |Pool(p)|)`; `ScopeLapse(p)` = `(LapseEvidence ∩ target scope) \ New(p)`; `Fallback1(p)` = items outside `New(p)` with `active` `mistakes/` entries or recent `Again`/`Hard` revlogs in `Known`; `Fallback2(p)` = hard items of the current lesson in `Known` (hinted points, prerequisite gaps, `confused_with` partners) minus `New(p) ∪ Fallback1(p)`; `FallbackItems(p)` = `Fallback1(p) ∪ Fallback2(p)` (disjoint from `New(p)` by construction); `FilledInOrder(p)` = `Weak(p) ⊆ ScopeLapse(p) ∪ FallbackItems(p)`, `|Weak(p)| = min(Need(p), |ScopeLapse(p) ∪ FallbackItems(p)|)`, and `Weak(p)` takes every item of an earlier source in the order `ScopeLapse(p)`, `Fallback1(p)`, `Fallback2(p)` before any item of a later one, leaving the remaining gap to `Scaffold(p)`; `ColdStart(p)` = `|ScopeLapse(p)| < Need(p)`; `UnfamiliarDensity(p)` = content tokens not yet stably known ÷ all content tokens; `LengthOK(p)` = 120–220 CJK characters or 80–150 space-delimited words; `Highlights(p)` = highlighted items; `ClaimsLapse(p, i)` = `p` tags `i` as high-lapse or prints a lapse count for it; `InlineGloss(p)` = `p` prints a reading or meaning beside a highlight outside the popup (the collapsed translation below the passage is not an inline gloss); `TranslationToggle(p)` = `p` has exactly one whole-passage translation in the learner's interface language, placed below the passage inside a native `<details>` without `open` or a `hidden` region controlled by a button with `aria-expanded="false"`, so it is collapsed when the page first renders and opens only on learner action; `PopupBeside(p)` = clicking a highlight opens a viewport-clamped panel next to it that closes on outside click and `Esc`; `JumpsAway(p)` = opening a gloss scrolls or navigates away from the reading line; `Distinct(p)` = highlight categories differ by more than color. `SpeakerButtons` = TTS buttons; for `b ∈ SpeakerButtons`: `IsWord(b)` = speaks one word, `reading(b)` = its kana reading if any, `surface(b)` = its written form, `Sentence(b)` = the original sentence of a sentence button, except that a target word shown in 交ぜ書き or variant form is replaced by `ReadingRule` applied to its standard form and reading (§3), `Spoken(b)` = text passed to `speak`, `ReadingRule(b)` = §3 choice between `reading(b)` and `surface(b)`; `RanksVoices` = at every speak, the voice is re-picked from a fresh `getVoices()` by language prefix + §3 default name order, which only orders and never removes installed voices (no priority voice → first same-language voice → engine default through `u.lang`, also with 0 voices), every TTS helper returns without throwing when `speechSynthesis` is missing, and each `[data-say]` button has exactly one click listener; `UsesChoice(b)` = `b` speaks with the learner's saved voice when it is installed on this machine (else `RanksVoices`) and with the saved rate, and `ReadingRule(b)` reads the voice actually used; `VoiceOptions(p)` = a page with speaker buttons offers the §3 picker built from live `getVoices()` (same-language voices, a show-all fallback, rates `0.8`/`1.0`/`1.15`), stores choices only through `try`/`catch`-guarded `localStorage`, and hides the picker when no voice exists; `AudioSubject` = the `interactive-visuals.md` §1 audio gate holds.
 - **Pre**: `LanguageSubject ∧ CanDeliverHTML` (`interactive-visuals.md` §4).
 - **Post**: every delivered `p ∈ ContextPassages` satisfies the invariants below and is saved per `interactive-visuals.md` §1.
 - **Invariants**:
@@ -207,4 +246,4 @@ Audio stays subject-gated (`interactive-visuals.md` §1): add speaker buttons on
   - **No fabricated history** (`∀p, ∀i ∈ Highlights(p): ClaimsLapse(p, i) → i ∈ LapseEvidence ∧ (ShownLapses(p, i) is defined → ShownLapses(p, i) = lapses(i))`): never show `lapses = 3` for an item whose recorded count is `2`.
   - **Recorded frequency rank only** (`∀p, ∀i ∈ Highlights(p): (ShownRank(p, i) is defined → rank(i) is defined ∧ ShownRank(p, i) = rank(i)) ∧ (rank(i) is undefined → ShownRank(p, i) is undefined)`): show `词频 #N` only when `N` is the recorded rank; never guess or estimate one.
   - **Recall-first popup & collapsed translation** (`∀p: ¬InlineGloss(p) ∧ PopupBeside(p) ∧ ¬JumpsAway(p) ∧ Distinct(p) ∧ TranslationToggle(p)`).
-  - **Voice & reading** (`∀b ∈ SpeakerButtons: AudioSubject ∧ RanksVoices ∧ (IsWord(b) → Spoken(b) = ReadingRule(b)) ∧ (¬IsWord(b) → Spoken(b) = Sentence(b))`).
+  - **Voice & reading** (`(∀b ∈ SpeakerButtons: AudioSubject ∧ RanksVoices ∧ UsesChoice(b) ∧ (IsWord(b) → Spoken(b) = ReadingRule(b)) ∧ (¬IsWord(b) → Spoken(b) = Sentence(b))) ∧ (∀p ∈ ContextPassages: SpeakerButtons ≠ ∅ → VoiceOptions(p))`).

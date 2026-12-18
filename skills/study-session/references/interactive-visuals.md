@@ -15,7 +15,7 @@ Prefer plain chat for a brief single follow-up that needs no interaction beyond 
 - `§1–§3` Fluid shell, false-signifier checklist & vertical tab rail: **L5–L178** · `§4` Scannable lists & multi-item feedback: **L179–L211** · `§5` Light/dark theme tokens: **L212–L244**
 - `§6` Direct manipulation (SVG hotspots, sentence slots, scrubbers): **L245–L348** · `§7` Anki `type:` correction diff: **L349–L451** · `§8` Review diagnostic dashboard: **L452–L550**
 - `§9` Interactive Card Review Session: **L551–L924** · `§10` Layer 3 AI raster scene overlay & occlusion: **L925–L994** · `§11` Subject-gated `<audio>` & TTS buttons: **L995–L1022**
-- Language-only 3/2/5 context passages, word-side popups & TTS voice ranking: [context-reading.md](./context-reading.md)
+- Language-only 3/2/5 context passages, word-side popups & switchable TTS voice/rate: [context-reading.md](./context-reading.md)
 
 Route the current learning goal's knowledge type to one default interactive expression (`LessonAssets`, §2):
 
